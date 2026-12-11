@@ -1,8 +1,8 @@
 const IT = {
   skip: "Vai al contenuto",
-  nav_editor: "Editor",
+  nav_workspace: "Interfaccia",
   nav_features: "Funzioni",
-  nav_install: "Installa",
+  nav_download: "Download",
   nav_questions: "Domande",
   menu_writing: "Scrittura",
   menu_storage: "Archiviazione",
@@ -16,21 +16,49 @@ const IT = {
   hero_lead: "Very Good Notes per tablet Android 13+: inchiostro a bassa latenza, annotazione PDF, audio sincronizzato e backup AES-256 offline. Libera sotto GNU GPLv3, 58,8 MB.",
   hero_secondary: "Vedi codice sorgente",
   hero_proof: "v1.0.0-beta.2 · tablet arm64-v8a · Zero telemetria, nessun account.",
-  editor_h2: "Note, PDF e ricerca in un'unica vista",
-  editor_lead: "Apri PDF impaginati o tele infinite con la Pen Box flottante, i segnalibri cliccabili e lo Study Tape. Ogni tratto resta indicizzato in locale sul tuo tablet.",
-  editor_link: "Vedi i passaggi di installazione",
+  hero_card_title: "Pen Box · Attiva",
+  hero_card_chip: "Locale",
+  hero_card_1: "<b>Jetpack Ink</b> · pressione e inclinazione",
+  hero_card_2: "<b>Barra audio</b> · sincronizzata ai tratti",
+  hero_card_3: "<b>Indice manoscritto</b> · ricerca offline",
   screens_h2: "VGnotes su un tablet Android reale",
-  screens_lead: "Catture reali da Redmi Pad 2 Pro con la build firmata v1.0.0-beta.1: foglio a quadretti beige con Pen Box flottante a sinistra, libreria tablet a destra.",
+  screens_lead: "Catture reali da Redmi Pad 2 Pro con v1.0.0-beta.2: libreria quaderni con anteprime dal vivo a sinistra, Split Screen affiancato con Pen Box ruotata automaticamente a destra.",
+  screens_link: "Scarica sul tuo tablet",
   features_h2: 'Pensata per lunghe sessioni di studio. <span class="muted">Quattro strumenti dentro ogni quaderno.</span>',
-  feat1_t: "Cerca nel manoscritto e nelle trascrizioni",
+  feat1_t: "Cerca in note, PDF e manoscritto",
   feat1_p: "Filtra la ricerca globale tra note, PDF, trascrizioni audio offline e scrittura a mano ML Kit.",
-  feat2_t: "Registra audio sincronizzato ai tratti",
+  feat2_t: "Barra audio VGnotes su ogni pagina",
   feat2_p: "Cattura lezioni in .m4a con filtro anti-ticchettio e trascrivi offline sul dispositivo con sherpa-onnx.",
-  feat3_t: "Apri l'AI in schermo diviso",
+  feat3_t: "Usa l'AI in schermo diviso accanto alla nota",
   feat3_p: "Collega la tua chiave Gemini, OpenRouter o OpenAI-compatibile accanto alla nota, oppure tienila spenta.",
   feat4_t: "Controlla ogni opzione di privacy",
   feat4_p: "Proteggi i quaderni con biometria e FLAG_SECURE, cifra i backup in AES-256 e gestisci gli aggiornamenti.",
-  arch_h2: "File locali, formati aperti",
+  ui_all: "Tutto",
+  ui_matches: "Risultati · 3 fonti",
+  ui_hwr: "Manoscritto",
+  ui_transcript: "Trascrizione",
+  ui_tap: "Tocca per aprire",
+  ui_offline: "100% offline",
+  ui_audio_dock: "Barra Audio",
+  ui_asr: "FastConformer offline",
+  ui_voice_cap: "Tocca un tratto scritto per saltare subito a quel punto della registrazione.",
+  ui_optin: "Opzionale",
+  ui_split_page: "Vista divisa · Pagina 1",
+  ui_chat_q: "Crea 2 domande di ripasso da questa pagina.",
+  ui_chat_a: "1. Come si ricavano gli autovalori dal <b>polinomio caratteristico</b>? 2. A cosa equivale il prodotto degli autovalori?",
+  ui_chat_ph: "Chiedi su questa pagina",
+  ui_sec_title: "Sicurezza VGnotes",
+  ui_tg1: "Blocco app biometrico",
+  ui_tg1_s: "Impronta, volto o PIN",
+  ui_tg2: "Protezione FLAG_SECURE",
+  ui_tg2_s: "Oscura le note protette nei Recenti",
+  ui_tg3: "Chiave backup AES-256",
+  ui_tg3_s: "Password opzionale su .vgbackup",
+  ui_tg4: "Controllo aggiornamenti in-app",
+  ui_tg4_s: "Una volta al giorno, zero dati",
+  ui_tg5: "AI Studio opzionale",
+  ui_tg5_s: "Spento finché non aggiungi una chiave",
+  arch_h2: "Backup VGnotes e formati PDF aperti",
   arch_lead: "Importa PDF, quaderni StarNote, slide PowerPoint e sticker .excalidrawlib offline. Esporta su cartella locale, WebDAV Nextcloud o drive come archivi .vgbackup cifrati.",
   arch_r1: "Formati export",
   arch_r2: "Import offline",
@@ -38,32 +66,29 @@ const IT = {
   arch_link: "Leggi l'informativa privacy",
   priv_h2: "I tuoi appunti restano sul tablet",
   priv_lead: "Nessun account, nessun SDK di analisi e nessun vincolo cloud. Le credenziali WebDAV e le chiavi AI opzionali sono cifrate in Android Keystore e mai incluse nei backup.",
-  priv_c1_t: "Database sul dispositivo",
+  priv_c1_t: "Database locale SQLite",
   priv_c1_p: "Quaderni, tratti, tracce audio e indici di ricerca restano in archiviazione locale SQLite e Protobuf.",
-  priv_c2_t: "Zero tracciamento",
-  priv_c2_p: "Il controllo aggiornamenti giornaliero legge solo i metadati pubblici di GitHub ed è disattivabile.",
-  priv_c3_t: "Verificabile sotto GPLv3",
+  priv_c2_t: "Aggiornamenti senza telemetria",
+  priv_c2_p: "Il controllo aggiornamenti giornaliero legge solo i metadati pubblici ed è disattivabile in Impostazioni.",
+  priv_c3_t: "Codice open-source GPLv3",
   priv_c3_p: "Controlla permessi, regole ProGuard e dipendenze direttamente nel repository pacale/vgnotes su GitHub.",
-  inst_h2: "Installa sul tablet in 3 passaggi",
-  inst_lead: "Richiede un tablet Android 13+ arm64-v8a (schermo 600dp+). I layout per telefono non sono supportati.",
-  inst_s1_t: "Scarica l'APK firmato",
-  inst_s1_p: "Scarica il pacchetto arm64 ufficiale firmato da pacale direttamente sul tablet.",
-  inst_s1_btn: "Scarica APK arm64",
-  inst_s2_t: "Installa sul tablet",
-  inst_s2_p: "Apri il file APK scaricato dal browser o dal Gestore File e tocca Installa.",
-  inst_s2_link: "Controlla i requisiti",
-  inst_s3_t: "Aggiorna direttamente in-app",
-  inst_s3_p: "VGnotes controlla ogni giorno e installa gli aggiornamenti dentro l'app senza aprire il browser.",
-  inst_s3_link: "Vedi tutte le release",
-  copy_repo: "Copia URL Obtainium",
-  checksum_prefix: "Per chi vuole verificare il file: confronta",
-  checksum_mid: "o il certificato",
+  inst_h2: "Scarica VGnotes sul tuo tablet",
+  inst_lead: "Scarica l'APK firmato direttamente sul tuo tablet Android 13+ e tocca Installa. I futuri aggiornamenti si scaricano e installano direttamente dentro VGnotes.",
+  inst_r1: "Ultima versione",
+  inst_r2: "Requisiti",
+  inst_r2_v: "Android 13+ · tablet arm64 (600dp+)",
+  inst_r3: "Aggiornamenti",
+  inst_r3_v: "Integrati in-app (Obtainium opzionale)",
+  inst_btn: "Scarica APK arm64",
+  inst_all: "Vedi tutte le release",
+  checksum_prefix: "Verifica opzionale:",
+  checksum_mid: "· cert",
   copy_hash: "Copia",
   copied_btn: "Copiato",
-  faq_badge: "GNU GPLv3 · Issue e release pubbliche",
   faq_h2: "Domande",
   faq_lead: "Compatibilità dispositivi, aggiornamenti, privacy e segnalazione bug tablet o pennino.",
   faq_link: "Segnala un problema su GitHub",
+  faq_badge: "GNU GPLv3 · Issue e release pubbliche",
   q1_t: "Quali tablet Android sono supportati?",
   q1_p: "Qualsiasi tablet ARM 64-bit con Android 13 (API 33) o successivo e schermo da almeno 600dp, inclusi Galaxy Tab, Redmi Pad, Xiaomi Pad, OnePlus Pad e Lenovo Tab. I telefoni non sono supportati.",
   q2_t: "Come funzionano gli aggiornamenti senza Play Store?",
@@ -79,7 +104,7 @@ const IT = {
   footer_lede: "Very Good Notes — app open-source locale per appunti su tablet Android.",
   col_app: "App",
   col_formats: "Formati",
-  col_steps: "Guida in 3 passi",
+  col_apk: "APK diretto",
   col_project: "Progetto",
   col_contrib: "Contribuisci",
   col_legal: "Legale",
@@ -114,6 +139,9 @@ function applyLang(lang) {
   }
 }
 
+const MOON_SVG = '<path d="M13.2 10.4A5.5 5.5 0 0 1 5.6 2.8a5.5 5.5 0 1 0 7.6 7.6Z"/>';
+const SUN_SVG = '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/>';
+
 function applyTheme(theme) {
   const isDark = theme === "dark";
   if (isDark) {
@@ -123,15 +151,29 @@ function applyTheme(theme) {
   }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", isDark ? "#0e1014" : "#eef0f3");
+  const icon = document.getElementById("vg-theme-icon");
+  if (icon) icon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+  const toggleBtn = document.getElementById("vg-theme-toggle");
+  if (toggleBtn) {
+    toggleBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+  }
+  // Sync ALL real tablet screenshots between Light & Dark captures!
+  document.querySelectorAll("img[data-shot-dark]").forEach((img) => {
+    const lg = isDark ? img.dataset.shotDark : img.dataset.shotLight;
+    const sm = isDark ? img.dataset.shotDarkSm : img.dataset.shotLightSm;
+    if (lg) img.setAttribute("src", lg);
+    if (sm && lg) img.setAttribute("srcset", `${sm} 680w, ${lg} 1280w`);
+  });
 }
 
-const savedLang = (() => { try { return localStorage.getItem("vg_lang"); } catch { return null; } })();
 const isLocalPreview = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+const savedLang = (() => { try { return localStorage.getItem("vg_lang"); } catch { return null; } })();
 const autoIt = !savedLang && !isLocalPreview && (navigator.language || "").toLowerCase().startsWith("it");
 if (savedLang === "it" || autoIt) applyLang("it");
 
 const savedTheme = (() => { try { return localStorage.getItem("vg_theme"); } catch { return null; } })();
-if (savedTheme === "dark") applyTheme("dark");
+const autoDark = !savedTheme && !isLocalPreview && window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+if (savedTheme === "dark" || autoDark) applyTheme("dark");
 
 document.getElementById("vg-lang-toggle")?.addEventListener("click", () => {
   const next = currentLang === "it" ? "en" : "it";
@@ -158,7 +200,7 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
   });
 });
 
-// Live GitHub Releases sync (falls back cleanly to pre-rendered v1.0.0-beta.1 links)
+// Live GitHub Releases sync (falls back cleanly to pre-rendered v1.0.0-beta.2 links)
 fetch("https://api.github.com/repos/pacale/vgnotes/releases?per_page=5", {
   headers: { Accept: "application/vnd.github+json" },
 })
@@ -180,11 +222,6 @@ fetch("https://api.github.com/repos/pacale/vgnotes/releases?per_page=5", {
       document.querySelectorAll("[data-apk-link]").forEach((el) => {
         el.setAttribute("href", apk.browser_download_url);
       });
-      if (apk.name) {
-        document.querySelectorAll("[data-release-filename]").forEach((el) => {
-          el.textContent = apk.name;
-        });
-      }
       if (typeof apk.size === "number" && apk.size > 0) {
         const mb = (apk.size / (1024 * 1024)).toFixed(1) + " MB";
         document.querySelectorAll("[data-release-size]").forEach((el) => {
