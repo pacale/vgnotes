@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Ricerca globale</string>
+    <string name="search_back">Indietro</string>
+    <string name="search_hint">Cerca titoli, tag, testo…</string>
+    <string name="search_no_results">Nessun risultato.</string>
+    <string name="search_type_notebook">Quaderno</string>
+    <string name="search_type_section">Sezione</string>
+    <string name="search_type_document">Documento</string>
+    <string name="search_type_object">Oggetto</string>
+</resources>

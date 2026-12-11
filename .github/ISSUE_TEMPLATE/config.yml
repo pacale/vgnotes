@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Report)
+    url: https://github.com/pacale/vgnotes/security/advisories/new
+    about: Report a security issue privately instead of opening a public issue.
+  - name: Official Website & Installation Guide
+    url: https://pacale.github.io/vgnotes/
+    about: Download the latest APK, verify SHA-256, and read the privacy overview.

@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Gomma: blocco inclinato + base, icona chiara e riconoscibile -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M16.24,3.56l4.2,4.2c0.78,0.78 0.78,2.05 0,2.83l-9.9,9.9c-0.78,0.78 -2.05,0.78 -2.83,0l-4.2,-4.2c-0.78,-0.78 -0.78,-2.05 0,-2.83l9.9,-9.9c0.78,-0.78 2.05,-0.78 2.83,0z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M3,21h12v-1.5H3z" />
+</vector>

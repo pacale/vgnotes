@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Android network_security_config non supporta subnet CIDR private (es. 192.168.0.0/16)
+         necessarie per Ollama/LM Studio/WebDAV in rete locale. Il trasporto cleartext è quindi
+         consentito a livello OS, ma bloccato rigorosamente a livello applicativo da
+         LanCleartextPolicy (OkHttp) per qualsiasi indirizzo/dominio pubblico su Internet. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

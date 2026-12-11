@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Global search</string>
+    <string name="search_back">Back</string>
+    <string name="search_hint">Search titles, tags, text…</string>
+    <string name="search_no_results">No results found.</string>
+    <string name="search_type_notebook">Notebook</string>
+    <string name="search_type_section">Section</string>
+    <string name="search_type_document">Document</string>
+    <string name="search_type_object">Object</string>
+</resources>

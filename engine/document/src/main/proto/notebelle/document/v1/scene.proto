@@ -1,0 +1,264 @@
+syntax = "proto3";
+
+package notebelle.document.v1;
+
+option java_package = "com.notebelle.engine.document.proto";
+option java_multiple_files = true;
+
+enum CanvasTypeProto {
+  INFINITE = 0;
+  PAGED = 1;
+  GRID_PAGES = 2;
+  // Legacy Pre-M4: rimossi dal dominio, migrati a INFINITE in decodifica.
+  // Valori conservati per compatibilità con i file esistenti (non riutilizzare).
+  BOARD = 3;
+  MIXED = 4;
+}
+
+enum TemplateProto {
+  TEMPLATE_BLANK = 0;
+  TEMPLATE_RULED = 1;
+  TEMPLATE_GRID = 2;
+  TEMPLATE_DOTS = 3;
+  TEMPLATE_CORNELL = 4;
+  TEMPLATE_TIMELINE = 5;
+  TEMPLATE_MINDMAP = 6;
+  TEMPLATE_TABLE = 7;
+  TEMPLATE_WIDE_SHEET = 8;
+  TEMPLATE_ISOMETRIC = 9;
+  TEMPLATE_STAFF = 10;
+  TEMPLATE_PLANNER_DAILY = 11;
+  TEMPLATE_PLANNER_WEEKLY = 12;
+  TEMPLATE_PLANNER_MONTHLY = 13;
+}
+
+enum PaperColorProto {
+  PAPER_WHITE = 0;
+  PAPER_BEIGE = 1;
+  PAPER_DARK = 2;
+}
+
+enum PageLayoutModeProto {
+  LAYOUT_VERTICAL = 0;
+  LAYOUT_GRID = 1;
+}
+
+enum BrushTypeProto {
+  PEN = 0;
+  PENCIL = 1;
+  HIGHLIGHTER = 2;
+  ERASER = 3;
+}
+
+enum StrokePatternProto {
+  STROKE_SOLID = 0;
+  STROKE_FOUNTAIN = 1;
+  STROKE_DASHED = 2;
+  STROKE_DOTTED = 3;
+}
+
+enum ToolTypeProto {
+  TOOL_UNKNOWN = 0;
+  TOOL_MOUSE = 1;
+  TOOL_TOUCH = 2;
+  TOOL_STYLUS = 3;
+}
+
+message AffineTransformProto {
+  float a = 1;
+  float b = 2;
+  float c = 3;
+  float d = 4;
+  float tx = 5;
+  float ty = 6;
+}
+
+message BoundsProto {
+  float min_x = 1;
+  float min_y = 2;
+  float max_x = 3;
+  float max_y = 4;
+}
+
+message StrokePointProto {
+  float x = 1;
+  float y = 2;
+  int64 t_ms = 3;
+  float pressure = 4;
+  float tilt_radians = 5;
+  float orientation_radians = 6;
+}
+
+message BrushParamsProto {
+  BrushTypeProto type = 1;
+  int32 color_argb = 2;
+  float size = 3;
+  bool has_opacity = 4;
+  float opacity = 5;
+  StrokePatternProto pattern = 6;
+}
+
+message StrokeProto {
+  BrushParamsProto brush = 1;
+  repeated StrokePointProto points = 2;
+  ToolTypeProto tool_type = 3;
+  float stroke_unit_length_cm = 4;
+  string audio_recording_id = 5;
+  int64 audio_offset_ms = 6;
+}
+
+enum ShapeKindProto {
+  SHAPE_RECT = 0;
+  SHAPE_ELLIPSE = 1;
+  SHAPE_LINE = 2;
+  SHAPE_ARROW = 3;
+  SHAPE_TRIANGLE = 4;
+  SHAPE_DIAMOND = 5;
+  SHAPE_POLYLINE = 6;
+}
+
+enum TextAlignmentProto {
+  TEXT_ALIGNMENT_LEFT = 0;
+  TEXT_ALIGNMENT_CENTER = 1;
+  TEXT_ALIGNMENT_RIGHT = 2;
+}
+
+message TextPayloadProto {
+  string text = 1;
+  float font_size = 2;
+  int32 color_argb = 3;
+  float width = 4;
+  float height = 5;
+  bool bold = 6;
+  bool italic = 7;
+  bool underline = 8;
+  TextAlignmentProto alignment = 9;
+}
+
+message ImagePayloadProto {
+  string asset_id = 1;
+  float width = 2;
+  float height = 3;
+}
+
+// Pagina PDF (M4): asset = PDF originale; bitmap solo in cache di rendering.
+message PdfPagePayloadProto {
+  string asset_id = 1;
+  int32 page_index = 2;
+  float width = 3;
+  float height = 4;
+}
+
+message ShapePayloadProto {
+  ShapeKindProto kind = 1;
+  float width = 2;
+  float height = 3;
+  int32 stroke_color_argb = 4;
+  float stroke_width = 5;
+  bool has_fill = 6;
+  int32 fill_color_argb = 7;
+  // Pennello della forma: un evidenziatore riconosciuto deve restare
+  // traslucido con fusione multiply, non diventare un tratto opaco da penna.
+  BrushTypeProto brush_type = 8;
+  bool has_opacity = 9;
+  float opacity = 10;
+  bool dashed = 11;
+  repeated float poly_points = 12;
+}
+
+message TablePayloadProto {
+  int32 rows = 1;
+  int32 cols = 2;
+  float cell_width = 3;
+  float cell_height = 4;
+  repeated string cells = 5;
+}
+
+message FramePayloadProto {
+  string title = 1;
+  float width = 2;
+  float height = 3;
+  int32 color_argb = 4;
+}
+
+message ConnectorPayloadProto {
+  string from_id = 1;
+  string to_id = 2;
+  int32 color_argb = 3;
+  float stroke_width = 4;
+  bool dashed = 5;
+  bool bidirectional = 6;
+  bool hide_arrow_head = 7;
+}
+
+message TapePayloadProto {
+  float width = 1;
+  float height = 2;
+  int32 color_argb = 3;
+  bool revealed = 4;
+}
+
+message FormulaPayloadProto {
+  string latex = 1;
+  float font_size = 2;
+  int32 color_argb = 3;
+  float width = 4;
+  float height = 5;
+}
+
+message SceneObjectProto {
+  string id = 1;
+  oneof payload {
+    StrokeProto stroke = 2;
+    TextPayloadProto text = 9;
+    ImagePayloadProto image = 10;
+    ShapePayloadProto shape = 11;
+    TablePayloadProto table = 12;
+    FramePayloadProto frame = 13;
+    ConnectorPayloadProto connector = 14;
+    PdfPagePayloadProto pdf_page = 16;
+    TapePayloadProto tape = 17;
+    FormulaPayloadProto formula = 18;
+  }
+  AffineTransformProto transform = 3;
+  sint32 z = 4;
+  bool locked = 5;
+  bool hidden = 6;
+  string group_id = 7;
+  BoundsProto bounds = 8;
+  string layer_id = 15;
+}
+
+message LayerProto {
+  string id = 1;
+  string name = 2;
+  sint32 sort_order = 3;
+  bool visible = 4;
+  bool locked = 5;
+}
+
+message PageSetupProto {
+  float width = 1;
+  float height = 2;
+  float gap = 3;
+}
+
+message SceneProto {
+  uint32 format_version = 1;
+  string document_id = 2;
+  CanvasTypeProto canvas_type = 3;
+  repeated SceneObjectProto objects = 4;
+  int64 last_seq = 5;
+  int64 updated_at_ms = 6;
+  PageSetupProto page_setup = 7;
+  TemplateProto template = 8;
+  repeated LayerProto layers = 9;
+  // Numero di pagine esplicito ('+'); 0 = deriva dal contenuto.
+  uint32 page_count = 10;
+  // Colore della carta (bianco/beige/scuro).
+  PaperColorProto paper_color = 11;
+  // Disposizione pagine PAGED (Verticale/Griglia).
+  PageLayoutModeProto page_layout_mode = 12;
+  // Colonne griglia scelte dall'utente (0 = adattive).
+  uint32 grid_columns = 13;
+}
