@@ -206,9 +206,15 @@ html[data-vg-theme="dark"] {
   .vg-step-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid rgb(0 0 0 / .06); font-size: 12px; color: #3d4247; }
   .vg-copy-link {
     background: transparent; border: 0; padding: 0; cursor: pointer;
-    font: 500 15px/1.4 var(--font-text); color: var(--action);
+    font: 500 14px/1.4 var(--font-text); color: var(--action);
     min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
   }
+  .vg-checksum-note {
+    margin-top: var(--s-5); font: 400 14px/1.5 var(--font-text); color: var(--muted);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .vg-checksum-note code { font-family: var(--font-mono); font-size: 13px; color: var(--ink); }
+  .vg-checksum-note a { color: var(--action); text-decoration: underline; text-underline-offset: 3px; }
   .vg-card-actions { display: flex; align-items: center; gap: 16px; margin-top: var(--s-4); flex-wrap: wrap; }
   .vg-faq-badge {
     display: flex; align-items: center; gap: 14px; padding: 16px 18px;
@@ -283,7 +289,7 @@ html[data-vg-theme="dark"] {
             <a class="btn btn--primary" href="#install"><span data-i18n="cta_primary">Download APK</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
             <a class="btn btn--secondary" href="https://github.com/pacale/vgnotes" target="_blank" rel="noopener noreferrer" data-i18n="hero_secondary">See source code</a>
           </div>
-          <p class="hero__proof" data-i18n="hero_proof">v1.0.0-beta.1 · arm64-v8a tablets · Zero telemetry, no account.</p>
+          <p class="hero__proof" data-i18n="hero_proof">v1.0.0-beta.2 · arm64-v8a tablets · Zero telemetry, no account.</p>
         </div>
 
         <div class="hero__art span-6 start-7" data-fx="grain-gradient" data-fx-seed="7" role="img" aria-label="VGnotes tablet library showing study notebooks, PDF decks, synced audio lectures and the floating Pen Box status card">
@@ -606,7 +612,7 @@ html[data-vg-theme="dark"] {
     </div>
   </section>
 
-  <!-- SCREEN 7: INSTALL IN 3 STEPS + LIVE GITHUB RELEASE + OBTAINIUM -->
+  <!-- SCREEN 8: INSTALL IN 3 STEPS + IN-APP UPDATES + OPTIONAL SMALL CHECKSUM NOTE -->
   <section class="section" id="install" aria-labelledby="install-h">
     <div class="wrap">
       <div class="section-head">
@@ -617,55 +623,62 @@ html[data-vg-theme="dark"] {
         <article class="card card--row span-4">
           <span class="step-num">01</span>
           <h3 data-i18n="inst_s1_t">Download the signed APK</h3>
-          <p data-i18n="inst_s1_p">Get the official arm64 package signed by pacale from GitHub Releases.</p>
+          <p data-i18n="inst_s1_p">Get the official arm64 package signed by pacale directly on your tablet.</p>
           <div class="vg-card-actions">
-            <a class="link" data-apk-link href="https://github.com/pacale/vgnotes/releases/download/v1.0.0-beta.1/VGnotes-v1.0.0-beta.1-arm64.apk" data-i18n="inst_s1_btn">Get arm64 APK</a>
+            <a class="link" data-apk-link href="https://github.com/pacale/vgnotes/releases/download/v1.0.0-beta.2/VGnotes-v1.0.0-beta.2-arm64.apk" data-i18n="inst_s1_btn">Get arm64 APK</a>
           </div>
           <div class="panel panel--inset" role="img" aria-label="VGnotes signed arm64 APK release card">
             <div class="stage"><div class="at-rise fit"><div class="vg-step-card" aria-hidden="true">
-              <div class="vg-step-head"><img src="assets/vgnotes-icon.png" alt="" width="24" height="24" loading="lazy"><b>VGnotes Release</b><span class="d-chip d-chip--ink" style="margin-left:auto" data-release-version>v1.0.0-beta.1</span></div>
-              <div class="vg-step-mono">VGnotes-v1.0.0-beta.1-arm64.apk</div>
+              <div class="vg-step-head"><img src="assets/vgnotes-icon.png" alt="" width="24" height="24" loading="lazy"><b>VGnotes Release</b><span class="d-chip d-chip--ink" style="margin-left:auto" data-release-version>v1.0.0-beta.2</span></div>
+              <div class="vg-step-mono" data-release-filename>VGnotes-v1.0.0-beta.2-arm64.apk</div>
               <div class="vg-step-row"><span>Size · ABI</span><b data-release-size>58.8 MB</b></div>
-              <div class="vg-step-row"><span>Signer DN</span><b>CN=VGnotes, O=pacale</b></div>
+              <div class="vg-step-row"><span>License</span><b>GNU GPLv3</b></div>
             </div></div></div>
           </div>
         </article>
 
         <article class="card card--row span-4">
           <span class="step-num">02</span>
-          <h3 data-i18n="inst_s2_t">Verify SHA-256 checksum</h3>
-          <p data-i18n="inst_s2_p">Match the APK against SHA256SUMS.txt and the permanent release certificate.</p>
+          <h3 data-i18n="inst_s2_t">Install on your tablet</h3>
+          <p data-i18n="inst_s2_p">Open the downloaded APK from Files or your browser and tap Install.</p>
           <div class="vg-card-actions">
-            <a class="link" data-sha-link href="https://github.com/pacale/vgnotes/releases/download/v1.0.0-beta.1/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer" data-i18n="inst_s2_link">Open SHA256SUMS.txt</a>
-            <button class="vg-copy-link" type="button" data-copy="93c2cfdaf0c75de63b8a93d54ed4a2700bb40a56005cf7efb123fcca693465cc" data-i18n="copy_hash">Copy fingerprint</button>
+            <a class="link" href="#questions" data-i18n="inst_s2_link">Check device requirements</a>
           </div>
-          <div class="panel panel--inset" role="img" aria-label="APK SHA-256 certificate verification fingerprint">
+          <div class="panel panel--inset" role="img" aria-label="Android tablet APK installation summary">
             <div class="stage"><div class="at-rise fit"><div class="vg-step-card" aria-hidden="true">
-              <div class="vg-step-head"><img src="assets/icons/github.svg" alt="" width="24" height="24" loading="lazy"><b>Certificate SHA-256</b><span class="d-chip d-chip--ok" style="margin-left:auto">Verified</span></div>
-              <div class="vg-step-mono">93c2cfdaf0c75de63b8a93d54ed4a2700bb40a56005cf7efb123fcca693465cc</div>
-              <div class="vg-step-row"><span>Key algorithm</span><b>RSA-4096 PKCS12</b></div>
+              <div class="vg-step-head"><img src="assets/vgnotes-icon.png" alt="" width="24" height="24" loading="lazy"><b>Android Tablet</b><span class="d-chip d-chip--ok" style="margin-left:auto">Ready</span></div>
+              <div class="vg-step-row"><span>Minimum OS</span><b>Android 13 (API 33)</b></div>
+              <div class="vg-step-row"><span>Screen class</span><b>Tablet (600dp+)</b></div>
+              <div class="vg-step-row"><span>First launch</span><b>Interactive setup guide</b></div>
             </div></div></div>
           </div>
         </article>
 
         <article class="card card--row span-4">
           <span class="step-num">03</span>
-          <h3 data-i18n="inst_s3_t">Track updates in Obtainium</h3>
-          <p data-i18n="inst_s3_p">Use the in-app checker in Settings or subscribe to GitHub Releases in Obtainium.</p>
+          <h3 data-i18n="inst_s3_t">Update directly inside VGnotes</h3>
+          <p data-i18n="inst_s3_p">VGnotes checks daily and installs new releases inside the app without opening a browser.</p>
           <div class="vg-card-actions">
             <a class="link" href="https://github.com/pacale/vgnotes/releases" target="_blank" rel="noopener noreferrer" data-i18n="inst_s3_link">See all releases</a>
-            <button class="vg-copy-link" type="button" data-copy="https://github.com/pacale/vgnotes" data-i18n="copy_repo">Copy repo URL</button>
+            <button class="vg-copy-link" type="button" data-copy="https://github.com/pacale/vgnotes" data-i18n="copy_repo">Copy Obtainium URL</button>
           </div>
-          <div class="panel panel--inset" role="img" aria-label="Obtainium configuration pointing to pacale/vgnotes GitHub Releases">
+          <div class="panel panel--inset" role="img" aria-label="VGnotes built-in in-app updater status">
             <div class="stage"><div class="at-rise fit"><div class="vg-step-card" aria-hidden="true">
-              <div class="vg-step-head"><img src="assets/icons/github.svg" alt="" width="24" height="24" loading="lazy"><b>Obtainium Source</b><span class="d-chip" style="margin-left:auto">Pre-release</span></div>
-              <div class="vg-step-mono">https://github.com/pacale/vgnotes</div>
-              <div class="vg-step-row"><span>Include prereleases</span><b>Enabled</b></div>
-              <div class="vg-step-row"><span>In-app check</span><b>Once every 24h</b></div>
+              <div class="vg-step-head"><img src="assets/vgnotes-icon.png" alt="" width="24" height="24" loading="lazy"><b>In-App Updater</b><span class="d-chip d-chip--ok" style="margin-left:auto">Built-in</span></div>
+              <div class="vg-step-row"><span>Download &amp; install</span><b>Directly inside VGnotes</b></div>
+              <div class="vg-step-row"><span>Automatic check</span><b>Once every 24h (toggleable)</b></div>
+              <div class="vg-step-row"><span>Optional</span><b>Obtainium compatible</b></div>
             </div></div></div>
           </div>
         </article>
       </div>
+      <p class="vg-checksum-note">
+        <span data-i18n="checksum_prefix">Want to verify the APK manually? Compare</span>
+        <a data-sha-link href="https://github.com/pacale/vgnotes/releases/download/v1.0.0-beta.2/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a>
+        <span data-i18n="checksum_mid">or release cert</span>
+        <code>93c2cfda…693465cc</code>
+        <button class="vg-copy-link" type="button" data-copy="93c2cfdaf0c75de63b8a93d54ed4a2700bb40a56005cf7efb123fcca693465cc" data-i18n="copy_hash">Copy</button>
+      </p>
     </div>
   </section>
 
@@ -692,7 +705,7 @@ html[data-vg-theme="dark"] {
           </div>
           <div class="faq__item">
             <h3 data-i18n="q2_t">How do VGnotes updates work?</h3>
-            <p data-i18n="q2_p">VGnotes checks pacale/vgnotes GitHub Releases once per day (toggleable in Settings) and links to the new signed APK. You can also add the repository to Obtainium with pre-releases enabled.</p>
+            <p data-i18n="q2_p">VGnotes checks once per day (toggleable in Settings) and downloads and installs new updates directly inside the app without opening a browser. Obtainium is also supported optionally.</p>
           </div>
           <div class="faq__item">
             <h3 data-i18n="q3_t">Do my AI keys or WebDAV passwords leave the tablet?</h3>
@@ -720,7 +733,7 @@ html[data-vg-theme="dark"] {
         <h2 id="close-h" data-i18n="close_h2">Write offline on Android tablets</h2>
         <p data-i18n="close_p">Free under GNU GPLv3. Signed arm64 APK, 58.8 MB, no account.</p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" data-apk-link href="https://github.com/pacale/vgnotes/releases/download/v1.0.0-beta.1/VGnotes-v1.0.0-beta.1-arm64.apk"><span data-i18n="cta_primary">Download APK</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <a class="btn btn--primary btn--xl btn--wide" data-apk-link href="https://github.com/pacale/vgnotes/releases/download/v1.0.0-beta.2/VGnotes-v1.0.0-beta.2-arm64.apk"><span data-i18n="cta_primary">Download APK</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <div class="closing__links">
       <div class="grid">

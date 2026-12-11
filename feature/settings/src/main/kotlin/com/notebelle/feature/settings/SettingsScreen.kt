@@ -111,9 +111,10 @@ import java.util.Locale
 data class AppUpdateUiState(
     val autoCheckEnabled: Boolean = true,
     val isChecking: Boolean = false,
+    val isDownloading: Boolean = false,
+    val downloadProgress: Float = 0f,
     val availableTag: String? = null,
     val availableNotes: String = "",
-    val downloadUrl: String? = null,
     val apkSizeBytes: Long? = null,
     val statusMessage: String? = null,
     val isError: Boolean = false,
@@ -287,7 +288,8 @@ fun SettingsScreen(
     updateUiState: AppUpdateUiState = AppUpdateUiState(),
     onAutoCheckUpdatesChange: (Boolean) -> Unit = {},
     onCheckUpdatesNow: () -> Unit = {},
-    onOpenUpdateUrl: (String) -> Unit = {},
+    onInstallUpdateNow: () -> Unit = {},
+    onCancelUpdateDownload: () -> Unit = {},
 ) {
     var selectedCategory by remember { mutableStateOf(SettingsCategory.APPEARANCE) }
     var showExportPicker by remember { mutableStateOf(false) }
@@ -818,8 +820,8 @@ fun SettingsScreen(
                                             )
                                             Text(
                                                 text = l10n(
-                                                    "Verifica una volta al giorno su GitHub Releases di pacale/vgnotes (nessun dato inviato).",
-                                                    "Checks once a day on pacale/vgnotes GitHub Releases (no personal data sent).",
+                                                    "Verifica una volta al giorno e scarica gli aggiornamenti direttamente dentro VGnotes (nessun dato inviato).",
+                                                    "Checks once a day and downloads updates directly inside VGnotes (no personal data sent).",
                                                 ),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -838,7 +840,7 @@ fun SettingsScreen(
                                     ) {
                                         FilledTonalButton(
                                             onClick = onCheckUpdatesNow,
-                                            enabled = !updateUiState.isChecking,
+                                            enabled = !updateUiState.isChecking && !updateUiState.isDownloading,
                                             modifier = Modifier.testTag("settings-check-updates"),
                                         ) {
                                             Text(
@@ -848,11 +850,6 @@ fun SettingsScreen(
                                                     l10n("Cerca aggiornamenti", "Check for updates")
                                                 },
                                             )
-                                        }
-                                        OutlinedButton(
-                                            onClick = { onOpenUpdateUrl("https://github.com/pacale/vgnotes/releases") },
-                                        ) {
-                                            Text(l10n("GitHub Releases", "GitHub Releases"))
                                         }
                                     }
                                     if (updateUiState.isChecking) {
@@ -869,7 +866,7 @@ fun SettingsScreen(
                                         ) {
                                             Column(
                                                 modifier = Modifier.padding(12.dp),
-                                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
                                             ) {
                                                 val sizeMb = updateUiState.apkSizeBytes?.let {
                                                     String.format(Locale.US, " · %.1f MB", it / (1024.0 * 1024.0))
@@ -892,12 +889,33 @@ fun SettingsScreen(
                                                         overflow = TextOverflow.Ellipsis,
                                                     )
                                                 }
-                                                val targetUrl = updateUiState.downloadUrl
-                                                    ?: "https://github.com/pacale/vgnotes/releases"
-                                                Button(
-                                                    onClick = { onOpenUpdateUrl(targetUrl) },
-                                                ) {
-                                                    Text(l10n("Scarica aggiornamento", "Download update"))
+                                                if (updateUiState.isDownloading) {
+                                                    val pct = (updateUiState.downloadProgress * 100f).toInt().coerceIn(0, 100)
+                                                    if (updateUiState.downloadProgress >= 0f) {
+                                                        LinearProgressIndicator(
+                                                            progress = { updateUiState.downloadProgress.coerceIn(0f, 1f) },
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                        )
+                                                        Text(
+                                                            text = l10n("Download in corso… $pct%", "Downloading… $pct%"),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                        )
+                                                    } else {
+                                                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                                        Text(
+                                                            text = l10n("Download in corso…", "Downloading…"),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                        )
+                                                    }
+                                                    OutlinedButton(onClick = onCancelUpdateDownload) {
+                                                        Text(l10n("Annulla download", "Cancel download"))
+                                                    }
+                                                } else {
+                                                    Button(onClick = onInstallUpdateNow) {
+                                                        Text(l10n("Aggiorna ora", "Update now"))
+                                                    }
                                                 }
                                             }
                                         }

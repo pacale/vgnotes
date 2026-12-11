@@ -166,7 +166,8 @@ fun NoteBelleNavHost(
     updateUiState: com.notebelle.feature.settings.AppUpdateUiState = com.notebelle.feature.settings.AppUpdateUiState(),
     onAutoCheckUpdatesChange: (Boolean) -> Unit = {},
     onCheckUpdatesNow: () -> Unit = {},
-    onOpenUpdateUrl: (String) -> Unit = {},
+    onInstallUpdateNow: () -> Unit = {},
+    onCancelUpdateDownload: () -> Unit = {},
     onSplitDocumentChanged: (String?) -> Unit = {},
 ) {
     NavHost(navController = navController, startDestination = Routes.HOME) {
@@ -364,7 +365,8 @@ fun NoteBelleNavHost(
                 updateUiState = updateUiState,
                 onAutoCheckUpdatesChange = onAutoCheckUpdatesChange,
                 onCheckUpdatesNow = onCheckUpdatesNow,
-                onOpenUpdateUrl = onOpenUpdateUrl,
+                onInstallUpdateNow = onInstallUpdateNow,
+                onCancelUpdateDownload = onCancelUpdateDownload,
             )
         }
     }

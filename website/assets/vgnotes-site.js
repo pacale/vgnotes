@@ -15,7 +15,7 @@ const IT = {
   hero_h1: "App di appunti per tablet Android",
   hero_lead: "Very Good Notes per tablet Android 13+: inchiostro a bassa latenza, annotazione PDF, audio sincronizzato e backup AES-256 offline. Libera sotto GNU GPLv3, 58,8 MB.",
   hero_secondary: "Vedi codice sorgente",
-  hero_proof: "v1.0.0-beta.1 · tablet arm64-v8a · Zero telemetria, nessun account.",
+  hero_proof: "v1.0.0-beta.2 · tablet arm64-v8a · Zero telemetria, nessun account.",
   editor_h2: "Note, PDF e ricerca in un'unica vista",
   editor_lead: "Apri PDF impaginati o tele infinite con la Pen Box flottante, i segnalibri cliccabili e lo Study Tape. Ogni tratto resta indicizzato in locale sul tuo tablet.",
   editor_link: "Vedi i passaggi di installazione",
@@ -47,16 +47,18 @@ const IT = {
   inst_h2: "Installa sul tablet in 3 passaggi",
   inst_lead: "Richiede un tablet Android 13+ arm64-v8a (schermo 600dp+). I layout per telefono non sono supportati.",
   inst_s1_t: "Scarica l'APK firmato",
-  inst_s1_p: "Scarica la build arm64 ufficiale firmata da pacale direttamente da GitHub Releases.",
+  inst_s1_p: "Scarica il pacchetto arm64 ufficiale firmato da pacale direttamente sul tablet.",
   inst_s1_btn: "Scarica APK arm64",
-  inst_s2_t: "Verifica il checksum SHA-256",
-  inst_s2_p: "Confronta l'APK con SHA256SUMS.txt e il certificato di rilascio permanente.",
-  inst_s2_link: "Apri SHA256SUMS.txt",
-  inst_s3_t: "Aggiorna con Obtainium",
-  inst_s3_p: "Usa il controllo integrato in Impostazioni oppure segui le release GitHub con Obtainium.",
+  inst_s2_t: "Installa sul tablet",
+  inst_s2_p: "Apri il file APK scaricato dal browser o dal Gestore File e tocca Installa.",
+  inst_s2_link: "Controlla i requisiti",
+  inst_s3_t: "Aggiorna direttamente in-app",
+  inst_s3_p: "VGnotes controlla ogni giorno e installa gli aggiornamenti dentro l'app senza aprire il browser.",
   inst_s3_link: "Vedi tutte le release",
-  copy_hash: "Copia impronta",
-  copy_repo: "Copia URL repo",
+  copy_repo: "Copia URL Obtainium",
+  checksum_prefix: "Per chi vuole verificare il file: confronta",
+  checksum_mid: "o il certificato",
+  copy_hash: "Copia",
   copied_btn: "Copiato",
   faq_badge: "GNU GPLv3 · Issue e release pubbliche",
   faq_h2: "Domande",
@@ -65,7 +67,7 @@ const IT = {
   q1_t: "Quali tablet Android sono supportati?",
   q1_p: "Qualsiasi tablet ARM 64-bit con Android 13 (API 33) o successivo e schermo da almeno 600dp, inclusi Galaxy Tab, Redmi Pad, Xiaomi Pad, OnePlus Pad e Lenovo Tab. I telefoni non sono supportati.",
   q2_t: "Come funzionano gli aggiornamenti senza Play Store?",
-  q2_p: "VGnotes verifica le GitHub Releases di pacale/vgnotes una volta al giorno (disattivabile in Impostazioni) e apre il nuovo APK firmato. Puoi anche usare Obtainium con pre-release attive.",
+  q2_p: "VGnotes verifica una volta al giorno (disattivabile in Impostazioni) e scarica e installa gli aggiornamenti direttamente dentro l'app senza passare dal browser. Supporta anche Obtainium.",
   q3_t: "Le chiavi AI o le password WebDAV lasciano il tablet?",
   q3_p: "No. Sono cifrate localmente con Android Keystore ed escluse dai backup .vgbackup. AI Studio resta spento finché non lo attivi esplicitamente.",
   q4_t: "Posso importare slide PowerPoint o file StarNote?",
@@ -178,6 +180,11 @@ fetch("https://api.github.com/repos/pacale/vgnotes/releases?per_page=5", {
       document.querySelectorAll("[data-apk-link]").forEach((el) => {
         el.setAttribute("href", apk.browser_download_url);
       });
+      if (apk.name) {
+        document.querySelectorAll("[data-release-filename]").forEach((el) => {
+          el.textContent = apk.name;
+        });
+      }
       if (typeof apk.size === "number" && apk.size > 0) {
         const mb = (apk.size / (1024 * 1024)).toFixed(1) + " MB";
         document.querySelectorAll("[data-release-size]").forEach((el) => {

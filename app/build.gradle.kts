@@ -23,8 +23,8 @@ android {
         manifestPlaceholders["appLabel"] = appLabel
         minSdk = 33
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.0.0-beta.1"
+        versionCode = 7
+        versionName = "1.0.0-beta.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += listOf("arm64-v8a")

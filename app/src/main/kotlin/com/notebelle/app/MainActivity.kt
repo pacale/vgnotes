@@ -195,13 +195,19 @@ class MainActivity : FragmentActivity() {
             var activeSplitDocId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
             val appVersionName = androidx.compose.runtime.remember {
                 BuildConfig.VERSION_NAME.ifBlank {
-                    runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.0-beta.1" }.getOrDefault("1.0.0-beta.1")
+                    runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.0-beta.2" }.getOrDefault("1.0.0-beta.2")
                 }
             }
             val autoCheckUpdates by prefs.autoCheckUpdates.collectAsStateWithLifecycle(initialValue = true)
             val lastUpdateCheckMs by prefs.lastUpdateCheckMs.collectAsStateWithLifecycle(initialValue = 0L)
             val ignoredUpdateTag by prefs.ignoredUpdateTag.collectAsStateWithLifecycle(initialValue = "")
             var updateChecking by androidx.compose.runtime.remember { mutableStateOf(false) }
+            var updateDownloading by androidx.compose.runtime.remember { mutableStateOf(false) }
+            var updateDownloadProgress by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+            var updateDownloadJob by androidx.compose.runtime.remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+            var pendingUpdateAfterInstallPerm by androidx.compose.runtime.remember {
+                mutableStateOf<com.notebelle.core.data.update.AppReleaseInfo?>(null)
+            }
             var availableUpdate by androidx.compose.runtime.remember {
                 mutableStateOf<com.notebelle.core.data.update.AppReleaseInfo?>(null)
             }
@@ -210,23 +216,102 @@ class MainActivity : FragmentActivity() {
             var updateStatusIsError by androidx.compose.runtime.remember { mutableStateOf(false) }
             var autoUpdateCheckTriggered by androidx.compose.runtime.remember { mutableStateOf(false) }
 
-            fun openExternalUrl(url: String) {
+            fun launchApkInstaller(apkFile: File) {
                 runCatching {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                        this@MainActivity,
+                        "$packageName.fileprovider",
+                        apkFile,
+                    )
+                    val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "application/vnd.android.package-archive")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                    startActivity(intent)
-                }.onFailure {
-                    android.widget.Toast.makeText(
-                        this@MainActivity,
-                        "Impossibile aprire il link nel browser",
-                        android.widget.Toast.LENGTH_SHORT,
-                    ).show()
+                    startActivity(installIntent)
+                }.onFailure { err ->
+                    updateStatusMessage = "Impossibile avviare l'installer: ${err.message ?: "errore"}"
+                    updateStatusIsError = true
                 }
             }
 
+            fun beginInAppUpdateDownload(rel: com.notebelle.core.data.update.AppReleaseInfo) {
+                if (updateDownloading) return
+                val apkUrl = rel.apkDownloadUrl
+                if (apkUrl.isNullOrBlank()) {
+                    updateStatusMessage = "Nessun APK disponibile per questa release."
+                    updateStatusIsError = true
+                    return
+                }
+                updateDownloading = true
+                updateDownloadProgress = 0f
+                updateStatusMessage = null
+                updateStatusIsError = false
+                updateDownloadJob = scope.launch {
+                    val result = com.notebelle.core.data.update.GitHubUpdateChecker.downloadApk(
+                        context = applicationContext,
+                        apkUrl = apkUrl,
+                        tagName = rel.tagName,
+                        currentVersion = appVersionName,
+                        onProgress = { prog ->
+                            scope.launch(Dispatchers.Main.immediate) {
+                                updateDownloadProgress = prog
+                            }
+                        },
+                    )
+                    updateDownloading = false
+                    updateDownloadJob = null
+                    result.onSuccess { apkFile ->
+                        showUpdateDialog = false
+                        launchApkInstaller(apkFile)
+                    }.onFailure { err ->
+                        updateStatusMessage = err.message ?: "Download aggiornamento non riuscito."
+                        updateStatusIsError = true
+                    }
+                }
+            }
+
+            val unknownSourcesLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+                contract = androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+            ) {
+                val pending = pendingUpdateAfterInstallPerm
+                pendingUpdateAfterInstallPerm = null
+                if (pending != null && packageManager.canRequestPackageInstalls()) {
+                    beginInAppUpdateDownload(pending)
+                }
+            }
+
+            fun startInAppUpdate(rel: com.notebelle.core.data.update.AppReleaseInfo) {
+                if (!packageManager.canRequestPackageInstalls()) {
+                    pendingUpdateAfterInstallPerm = rel
+                    android.widget.Toast.makeText(
+                        this@MainActivity,
+                        "Abilita \"Consenti da questa fonte\" per aggiornare VGnotes direttamente in-app",
+                        android.widget.Toast.LENGTH_LONG,
+                    ).show()
+                    val permIntent = Intent(
+                        android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:$packageName"),
+                    )
+                    runCatching { unknownSourcesLauncher.launch(permIntent) }.onFailure {
+                        pendingUpdateAfterInstallPerm = null
+                        updateStatusMessage = "Impossibile aprire le impostazioni di installazione."
+                        updateStatusIsError = true
+                    }
+                    return
+                }
+                beginInAppUpdateDownload(rel)
+            }
+
+            fun cancelInAppUpdateDownload() {
+                updateDownloadJob?.cancel()
+                updateDownloadJob = null
+                updateDownloading = false
+                updateDownloadProgress = 0f
+            }
+
             fun runUpdateCheck(manual: Boolean) {
-                if (updateChecking) return
+                if (updateChecking || updateDownloading) return
                 scope.launch {
                     updateChecking = true
                     if (manual) {
@@ -252,7 +337,14 @@ class MainActivity : FragmentActivity() {
                             prefs.setLastUpdateCheckMs(System.currentTimeMillis())
                             availableUpdate = null
                             if (manual) {
-                                updateStatusMessage = "VGnotes è aggiornato (v$appVersionName)."
+                                val lang = com.notebelle.core.designsystem.locale.readCurrentAppLanguage(this@MainActivity)
+                                val isIt = lang == com.notebelle.core.designsystem.locale.AppLanguage.ITALIAN ||
+                                    (lang == com.notebelle.core.designsystem.locale.AppLanguage.SYSTEM && java.util.Locale.getDefault().language == "it")
+                                updateStatusMessage = if (isIt) {
+                                    "VGnotes è aggiornato (v$appVersionName)."
+                                } else {
+                                    "VGnotes is up to date (v$appVersionName)."
+                                }
                                 updateStatusIsError = false
                             }
                         }
@@ -1587,9 +1679,10 @@ class MainActivity : FragmentActivity() {
                     updateUiState = com.notebelle.feature.settings.AppUpdateUiState(
                         autoCheckEnabled = autoCheckUpdates,
                         isChecking = updateChecking,
+                        isDownloading = updateDownloading,
+                        downloadProgress = updateDownloadProgress,
                         availableTag = availableUpdate?.tagName,
                         availableNotes = availableUpdate?.releaseNotes.orEmpty(),
-                        downloadUrl = availableUpdate?.apkDownloadUrl ?: availableUpdate?.htmlUrl,
                         apkSizeBytes = availableUpdate?.apkSizeBytes,
                         statusMessage = updateStatusMessage,
                         isError = updateStatusIsError,
@@ -1600,8 +1693,11 @@ class MainActivity : FragmentActivity() {
                     onCheckUpdatesNow = {
                         runUpdateCheck(manual = true)
                     },
-                    onOpenUpdateUrl = { url ->
-                        openExternalUrl(url)
+                    onInstallUpdateNow = {
+                        availableUpdate?.let { startInAppUpdate(it) }
+                    },
+                    onCancelUpdateDownload = {
+                        cancelInAppUpdateDownload()
                     },
                     onSplitDocumentChanged = { splitId ->
                         activeSplitDocId = splitId
@@ -1864,7 +1960,7 @@ class MainActivity : FragmentActivity() {
                                 String.format(java.util.Locale.US, " (%.1f MB)", it / (1024.0 * 1024.0))
                             }.orEmpty()
                             androidx.compose.material3.AlertDialog(
-                                onDismissRequest = { showUpdateDialog = false },
+                                onDismissRequest = { if (!updateDownloading) showUpdateDialog = false },
                                 title = {
                                     androidx.compose.material3.Text(
                                         com.notebelle.core.designsystem.locale.l10n(
@@ -1890,40 +1986,73 @@ class MainActivity : FragmentActivity() {
                                                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
+                                        if (updateDownloading) {
+                                            val pct = (updateDownloadProgress * 100f).toInt().coerceIn(0, 100)
+                                            if (updateDownloadProgress >= 0f) {
+                                                androidx.compose.material3.LinearProgressIndicator(
+                                                    progress = { updateDownloadProgress.coerceIn(0f, 1f) },
+                                                )
+                                                androidx.compose.material3.Text(
+                                                    text = com.notebelle.core.designsystem.locale.l10n(
+                                                        "Download in corso… $pct%",
+                                                        "Downloading update… $pct%",
+                                                    ),
+                                                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                                )
+                                            } else {
+                                                androidx.compose.material3.LinearProgressIndicator()
+                                            }
+                                        }
+                                        if (updateStatusIsError && !updateStatusMessage.isNullOrBlank()) {
+                                            androidx.compose.material3.Text(
+                                                text = updateStatusMessage!!,
+                                                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                                color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                                            )
+                                        }
                                     }
                                 },
                                 confirmButton = {
-                                    androidx.compose.material3.Button(
-                                        onClick = {
-                                            showUpdateDialog = false
-                                            openExternalUrl(rel.apkDownloadUrl ?: rel.htmlUrl)
-                                        },
-                                    ) {
-                                        androidx.compose.material3.Text(
-                                            com.notebelle.core.designsystem.locale.l10n("Scarica APK", "Download APK"),
-                                        )
+                                    if (!updateDownloading) {
+                                        androidx.compose.material3.Button(
+                                            onClick = { startInAppUpdate(rel) },
+                                        ) {
+                                            androidx.compose.material3.Text(
+                                                com.notebelle.core.designsystem.locale.l10n("Aggiorna ora", "Update now"),
+                                            )
+                                        }
                                     }
                                 },
                                 dismissButton = {
-                                    androidx.compose.foundation.layout.Row(
-                                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
-                                    ) {
+                                    if (updateDownloading) {
                                         androidx.compose.material3.TextButton(
-                                            onClick = {
-                                                showUpdateDialog = false
-                                                scope.launch { prefs.setIgnoredUpdateTag(rel.tagName) }
-                                            },
+                                            onClick = { cancelInAppUpdateDownload() },
                                         ) {
                                             androidx.compose.material3.Text(
-                                                com.notebelle.core.designsystem.locale.l10n("Ignora", "Skip"),
+                                                com.notebelle.core.designsystem.locale.l10n("Annulla", "Cancel"),
                                             )
                                         }
-                                        androidx.compose.material3.TextButton(
-                                            onClick = { showUpdateDialog = false },
+                                    } else {
+                                        androidx.compose.foundation.layout.Row(
+                                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
                                         ) {
-                                            androidx.compose.material3.Text(
-                                                com.notebelle.core.designsystem.locale.l10n("Più tardi", "Later"),
-                                            )
+                                            androidx.compose.material3.TextButton(
+                                                onClick = {
+                                                    showUpdateDialog = false
+                                                    scope.launch { prefs.setIgnoredUpdateTag(rel.tagName) }
+                                                },
+                                            ) {
+                                                androidx.compose.material3.Text(
+                                                    com.notebelle.core.designsystem.locale.l10n("Ignora", "Skip"),
+                                                )
+                                            }
+                                            androidx.compose.material3.TextButton(
+                                                onClick = { showUpdateDialog = false },
+                                            ) {
+                                                androidx.compose.material3.Text(
+                                                    com.notebelle.core.designsystem.locale.l10n("Più tardi", "Later"),
+                                                )
+                                            }
                                         }
                                     }
                                 },

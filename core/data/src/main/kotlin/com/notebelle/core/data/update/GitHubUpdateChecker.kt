@@ -1,8 +1,13 @@
 package com.notebelle.core.data.update
 
+import android.content.Context
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -28,7 +33,7 @@ sealed interface UpdateCheckResult {
 }
 
 /**
- * Controllo aggiornamenti privacy-first tramite GitHub Releases API pubblica.
+ * Controllo e download aggiornamenti 100% in-app tramite GitHub Releases API pubblica.
  * Non invia alcun identificatore personale, telemetria o dato del dispositivo.
  */
 object GitHubUpdateChecker {
@@ -46,6 +51,16 @@ object GitHubUpdateChecker {
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
             .callTimeout(15, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private val downloadClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .callTimeout(10, TimeUnit.MINUTES)
+            .followRedirects(true)
+            .followSslRedirects(true)
             .build()
     }
 
@@ -88,7 +103,7 @@ object GitHubUpdateChecker {
                         parseAndEvaluate(raw, currentVersion, includePrereleases)
                     }
                     404 -> UpdateCheckResult.UpToDate(latestTag = null)
-                    403, 429 -> UpdateCheckResult.Error("Limite richieste GitHub raggiunto. Riprova più tardi.")
+                    403, 429 -> UpdateCheckResult.Error("Limite richieste raggiunto. Riprova più tardi.")
                     else -> UpdateCheckResult.Error("Impossibile verificare aggiornamenti (HTTP ${response.code}).")
                 }
             }
@@ -97,6 +112,111 @@ object GitHubUpdateChecker {
         } catch (t: Throwable) {
             UpdateCheckResult.Error(t.message?.take(120) ?: "Errore controllo aggiornamenti.")
         }
+    }
+
+    /**
+     * Scarica l'APK firmato direttamente nella cache interna (`cacheDir/updates/`) con
+     * progresso in tempo reale, verifica host HTTPS fidato e magic header ZIP/APK (`PK\x03\x04`).
+     */
+    suspend fun downloadApk(
+        context: Context,
+        apkUrl: String,
+        tagName: String,
+        currentVersion: String,
+        onProgress: (Float) -> Unit,
+    ): Result<File> = withContext(Dispatchers.IO) {
+        if (!isTrustedDownloadUrl(apkUrl)) {
+            return@withContext Result.failure(IllegalArgumentException("URL download non valido."))
+        }
+
+        val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
+        val safeTag = tagName.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "latest" }
+        val finalFile = File(updatesDir, "VGnotes-$safeTag.apk")
+        val tmpFile = File(updatesDir, "VGnotes-$safeTag.apk.tmp")
+
+        // Pulizia APK vecchi rimasti in cache
+        updatesDir.listFiles()?.forEach { f ->
+            if (f.name != finalFile.name) runCatching { f.delete() }
+        }
+
+        val request = Request.Builder()
+            .url(apkUrl)
+            .header("User-Agent", "VGnotes/${currentVersion.ifBlank { "1.0" }}")
+            .get()
+            .build()
+
+        try {
+            downloadClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    return@withContext Result.failure(IOException("Download fallito (HTTP ${response.code})."))
+                }
+                val finalUrl = response.request.url
+                val hostOk = finalUrl.isHttps && (
+                    finalUrl.host.equals("github.com", ignoreCase = true) ||
+                        finalUrl.host.endsWith(".githubusercontent.com", ignoreCase = true)
+                    )
+                if (!hostOk) {
+                    return@withContext Result.failure(SecurityException("Host redirect non autorizzato."))
+                }
+
+                val body = response.body ?: return@withContext Result.failure(IOException("Risposta vuota."))
+                val total = body.contentLength()
+                var downloaded = 0L
+                var lastReportedAt = 0L
+                val buffer = ByteArray(32 * 1024)
+
+                FileOutputStream(tmpFile).use { out ->
+                    body.byteStream().use { input ->
+                        while (true) {
+                            currentCoroutineContext().ensureActive()
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            if (read == 0) continue
+                            out.write(buffer, 0, read)
+                            downloaded += read
+                            if (total > 0L && (downloaded - lastReportedAt >= 65536L || downloaded >= total)) {
+                                lastReportedAt = downloaded
+                                onProgress((downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f))
+                            } else if (total <= 0L && lastReportedAt == 0L) {
+                                lastReportedAt = 1L
+                                onProgress(-1f)
+                            }
+                        }
+                    }
+                    out.flush()
+                }
+
+                if (downloaded < 1024L * 1024L || !hasApkMagicHeader(tmpFile)) {
+                    runCatching { tmpFile.delete() }
+                    return@withContext Result.failure(IOException("File APK scaricato non valido o incompleto."))
+                }
+
+                if (finalFile.exists()) finalFile.delete()
+                if (!tmpFile.renameTo(finalFile)) {
+                    tmpFile.copyTo(finalFile, overwrite = true)
+                    tmpFile.delete()
+                }
+                onProgress(1f)
+                Result.success(finalFile)
+            }
+        } catch (t: Throwable) {
+            runCatching { tmpFile.delete() }
+            if (t is kotlinx.coroutines.CancellationException) throw t
+            Result.failure(t)
+        }
+    }
+
+    private fun hasApkMagicHeader(file: File): Boolean {
+        return runCatching {
+            file.inputStream().use { inp ->
+                val h = ByteArray(4)
+                inp.read(h) == 4 &&
+                    h[0] == 0x50.toByte() &&
+                    h[1] == 0x4B.toByte() &&
+                    h[2] == 0x03.toByte() &&
+                    h[3] == 0x04.toByte()
+            }
+        }.getOrDefault(false)
     }
 
     internal fun parseAndEvaluate(
@@ -144,7 +264,8 @@ object GitHubUpdateChecker {
 
     internal fun isTrustedDownloadUrl(url: String): Boolean {
         return url.startsWith("https://github.com/$REPO_OWNER/$REPO_NAME/releases/download/") ||
-            url.startsWith("https://objects.githubusercontent.com/")
+            url.startsWith("https://objects.githubusercontent.com/") ||
+            url.startsWith("https://release-assets.githubusercontent.com/")
     }
 
     /**
@@ -160,7 +281,6 @@ object GitHubUpdateChecker {
             val bi = b.core.getOrElse(i) { 0 }
             if (ai != bi) return ai.compareTo(bi)
         }
-        // Nessuna prerelease > con prerelease (es. 1.0.0 > 1.0.0-beta.1)
         val aPre = a.prerelease
         val bPre = b.prerelease
         if (aPre.isEmpty() && bPre.isEmpty()) return 0
@@ -175,7 +295,7 @@ object GitHubUpdateChecker {
             val bNum = bp.toIntOrNull()
             val cmp = when {
                 aNum != null && bNum != null -> aNum.compareTo(bNum)
-                aNum != null -> -1 // SemVer: numerico ha precedenza minore di alfanumerico
+                aNum != null -> -1
                 bNum != null -> 1
                 else -> ap.compareTo(bp, ignoreCase = true)
             }
