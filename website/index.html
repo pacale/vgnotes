@@ -163,6 +163,18 @@ html[data-vg-theme="dark"] {
   #architecture .dg-frame .dg { width: 100%; height: 100%; min-height: 420px; }
   @media (max-width: 639px) { #architecture .dg-frame, #architecture .dg-frame .dg { min-height: 290px; } }
 
+  /* Real tablet screenshots photo-pair */
+  #screens .vg-shot-frame {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+    background: var(--surface);
+  }
+  #screens .vg-shot-frame img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
   /* Privacy liquid-type statement */
   .vg-statement-wrap { display: flex; flex-direction: column; gap: var(--s-7); }
   .vg-facts-row .card { padding: var(--s-6); }
@@ -382,7 +394,43 @@ html[data-vg-theme="dark"] {
     </div>
   </section>
 
-  <!-- SCREENS 3-4: FEATURES 2x2 (.g2 = 2 screens) -->
+  <!-- SCREEN 3: REAL TABLET SCREENSHOTS (photo-pair) -->
+  <section class="section" id="screens" aria-labelledby="screens-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="screens-h" data-i18n="screens_h2">VGnotes on an Android tablet</h2>
+        <p data-i18n="screens_lead">Real captures from a Redmi Pad 2 Pro running the signed v1.0.0-beta.1 build: beige grid canvas with floating Pen Box on the left, tablet library on the right.</p>
+      </div>
+      <div class="grid">
+        <div class="frame frame--photo vg-shot-frame span-6">
+          <img
+            class="frame__img"
+            src="assets/shots/editor-tablet.webp"
+            srcset="assets/shots/editor-tablet-sm.webp 680w, assets/shots/editor-tablet.webp 1280w"
+            sizes="(max-width: 639px) 342px, 628px"
+            width="1280"
+            height="800"
+            loading="lazy"
+            alt="VGnotes editor on an Android tablet showing beige grid paper, pen toolbar and floating Pen Box"
+          >
+        </div>
+        <div class="frame frame--photo vg-shot-frame span-6">
+          <img
+            class="frame__img"
+            src="assets/shots/home-tablet.webp"
+            srcset="assets/shots/home-tablet-sm.webp 680w, assets/shots/home-tablet.webp 1280w"
+            sizes="(max-width: 639px) 342px, 628px"
+            width="1280"
+            height="800"
+            loading="lazy"
+            alt="VGnotes tablet home screen with sidebar notebooks and live rendered page thumbnails"
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENS 4-5: FEATURES 2x2 (.g2 = 2 screens) -->
   <section class="section g2" id="features" aria-labelledby="features-h">
     <div class="wrap">
       <div class="group">

@@ -20,6 +20,21 @@
 
 ---
 
+## Screenshots
+
+*Captured on a Redmi Pad 2 Pro (`2560×1600`, Android 15, signed `v1.0.0-beta.1` release build).*
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/03-editor-light.png" alt="VGnotes tablet editor with floating Pen Box and beige grid paper" /></td>
+    <td><img src="docs/screenshots/02-home-light.png" alt="VGnotes tablet library with live note thumbnails" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/04-split-screen.png" alt="VGnotes side-by-side Split Screen with auto-rotated Pen Box" /></td>
+    <td><img src="docs/screenshots/01-onboarding.png" alt="VGnotes Dark Mode interactive onboarding" /></td>
+  </tr>
+</table>
+
 ## Why VGnotes
 
 Android tablets deserve a fast, distraction-free notebook built specifically for stylus writing — without mandatory accounts, subscriptions, or cloud lock-in.

@@ -17,7 +17,7 @@ captures/
 keystore.properties
 !debug.keystore
 .taste-skill/
-shots/
+/shots/
 
 website/.taste-skill/
-website/shots/
+/website/shots/

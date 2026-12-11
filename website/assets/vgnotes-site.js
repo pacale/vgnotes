@@ -19,6 +19,8 @@ const IT = {
   editor_h2: "Note, PDF e ricerca in un'unica vista",
   editor_lead: "Apri PDF impaginati o tele infinite con la Pen Box flottante, i segnalibri cliccabili e lo Study Tape. Ogni tratto resta indicizzato in locale sul tuo tablet.",
   editor_link: "Vedi i passaggi di installazione",
+  screens_h2: "VGnotes su un tablet Android reale",
+  screens_lead: "Catture reali da Redmi Pad 2 Pro con la build firmata v1.0.0-beta.1: foglio a quadretti beige con Pen Box flottante a sinistra, libreria tablet a destra.",
   features_h2: 'Pensata per lunghe sessioni di studio. <span class="muted">Quattro strumenti dentro ogni quaderno.</span>',
   feat1_t: "Cerca nel manoscritto e nelle trascrizioni",
   feat1_p: "Filtra la ricerca globale tra note, PDF, trascrizioni audio offline e scrittura a mano ML Kit.",
