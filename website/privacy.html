@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="pill">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VGnotes Privacy Policy — 100% local Android tablet notes</title>
+<meta name="description" content="VGnotes stores all notebooks, PDFs, audio recordings and search indexes locally on your Android tablet with zero telemetry.">
+<link rel="icon" href="assets/vgnotes-icon.png" type="image/png">
+<meta name="theme-color" content="#eef0f3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<style>
+:root {
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-text: "Outfit", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+  --display-weight: 400;
+}
+body { background: var(--p-bg); color: var(--p-ink); font-family: var(--font-text); margin: 0; }
+.priv-wrap { max-width: 780px; margin: 0 auto; padding: 96px 24px 72px; }
+.priv-wrap h1 { font: 400 clamp(34px, 5vw, 52px)/1.08 var(--font-display); letter-spacing: -0.03em; margin: 24px 0 12px; }
+.priv-wrap h2 { font: 500 22px/1.3 var(--font-display); margin: 36px 0 10px; }
+.priv-wrap p, .priv-wrap li { font: 400 16px/1.65 var(--font-text); color: #272c35; }
+.priv-wrap ul { padding-left: 20px; }
+.priv-back { display: inline-flex; align-items: center; gap: 8px; color: var(--p-action); text-decoration: none; font-weight: 500; min-height: 44px; }
+.priv-meta { color: var(--p-muted); font-size: 14px; font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+<main class="priv-wrap">
+  <a class="priv-back" href="index.html">&larr; Back to VGnotes</a>
+  <h1>Privacy Policy</h1>
+  <p class="priv-meta">VGnotes · Copyright &copy; 2026 pacale · GNU GPLv3</p>
+
+  <h2>1. Zero telemetry and zero accounts</h2>
+  <p>VGnotes requires no account, contains no advertising SDKs and collects zero analytics or crash telemetry. Notebooks, handwriting strokes, imported PDFs, audio recordings, transcripts and handwriting search indexes stay strictly on your Android tablet.</p>
+
+  <h2>2. Optional network features</h2>
+  <ul>
+    <li><strong>Update checker (toggleable in Settings &rarr; About):</strong> performs a standard HTTPS GET request once every 24 hours to <code>api.github.com/repos/pacale/vgnotes/releases</code> with no personal or device identifiers.</li>
+    <li><strong>Offline model downloads:</strong> only initiated when you explicitly download an offline speech-to-text (sherpa-onnx) or handwriting recognition (ML Kit) language pack.</li>
+    <li><strong>WebDAV backup (opt-in):</strong> uploads encrypted <code>.vgbackup</code> archives only to your own server. Passwords are encrypted locally with Android Keystore.</li>
+    <li><strong>AI Studio (opt-in):</strong> disabled until you accept the explicit notice and configure your own API key (encrypted locally in Android Keystore, never included in backups) or open a Web AI tab.</li>
+  </ul>
+
+  <h2>3. Permissions</h2>
+  <ul>
+    <li><strong>Microphone:</strong> requested only when recording synced lecture audio.</li>
+    <li><strong>Biometrics:</strong> used locally to unlock protected notes and the app lock screen, paired with <code>FLAG_SECURE</code>.</li>
+    <li><strong>Storage Access Framework:</strong> accesses only files and backup folders you explicitly choose in the system picker.</li>
+  </ul>
+
+  <h2>4. Source code and contact</h2>
+  <p>Inspect the full source code or report privacy questions on <a href="https://github.com/pacale/vgnotes" target="_blank" rel="noopener noreferrer">github.com/pacale/vgnotes</a>.</p>
+</main>
+</body>
+</html>

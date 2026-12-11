@@ -18,3 +18,6 @@ keystore.properties
 !debug.keystore
 .taste-skill/
 shots/
+
+website/.taste-skill/
+website/shots/
