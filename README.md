@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/vgnotes-icon-192.png" alt="VGnotes logo" width="96" height="96" />
   <h1>VGnotes</h1>
-  <p><strong>Local-first, open-source handwriting, PDF annotation, synced audio &amp; AI note-taking for Android tablets.</strong></p>
+  <p><em>Very Good Notes</em> — <strong>Local-first, open-source handwriting, PDF annotation, synced audio &amp; AI note-taking for Android tablets.</strong></p>
 
   <p>
     <a href="https://github.com/pacale/vgnotes/releases"><img src="https://img.shields.io/github/v/release/pacale/vgnotes?include_prereleases&style=flat-square&color=1F5EFF" alt="Latest Release" /></a>
@@ -82,7 +82,7 @@ If it helps you study or work, you can support ongoing development by starring t
 
 ## Italiano
 
-**VGnotes** è un'app open-source per prendere appunti su **tablet Android (Android 13+, `arm64-v8a`)**: inchiostro nativo a bassa latenza con pressione/inclinazione, Pen Box flottante, annotazione PDF e PPTX offline, audio sincronizzato ai tratti con trascrizione 100% offline, ricerca globale (anche nel manoscritto), Split Screen con AI Studio opzionale (BYOK), backup cifrati AES-256 / WebDAV e blocco biometrico.
+**VGnotes** (*Very Good Notes*) è un'app open-source per prendere appunti su **tablet Android (Android 13+, `arm64-v8a`)**: inchiostro nativo a bassa latenza con pressione/inclinazione, Pen Box flottante, annotazione PDF e PPTX offline, audio sincronizzato ai tratti con trascrizione 100% offline, ricerca globale (anche nel manoscritto), Split Screen con AI Studio opzionale (BYOK), backup cifrati AES-256 / WebDAV e blocco biometrico.
 
 - **Download APK:** [GitHub Releases](https://github.com/pacale/vgnotes/releases) (oppure via **Obtainium** aggiungendo `https://github.com/pacale/vgnotes` con pre-release attive).
 - **Sito ufficiale:** [pacale.github.io/vgnotes](https://pacale.github.io/vgnotes/)
