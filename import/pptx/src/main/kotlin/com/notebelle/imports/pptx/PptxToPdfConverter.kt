@@ -53,7 +53,13 @@ object PptxToPdfConverter {
     ): PptxConversionResult = withContext(Dispatchers.IO) {
         val presentation = PptxParser.parse(pptxFile)
         if (presentation.slides.isEmpty()) {
-            throw IllegalStateException("La presentazione PPTX non contiene slide leggibili.")
+            throw IllegalStateException(
+                if (java.util.Locale.getDefault().language.equals("it", ignoreCase = true)) {
+                    "La presentazione PPTX non contiene slide leggibili."
+                } else {
+                    "This PPTX presentation contains no readable slides."
+                },
+            )
         }
 
         val pageW = presentation.widthPt.roundToInt().coerceIn(320, 2400)

@@ -6,6 +6,7 @@ import android.provider.DocumentsContract
 import com.notebelle.core.data.AppPreferences
 import com.notebelle.core.model.BackupManifest
 import com.notebelle.core.model.BackupProgress
+import com.notebelle.core.model.l10nText
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -44,18 +45,28 @@ class AutoBackupRunner @Inject constructor(
         }
 
         val treeUri = runCatching { Uri.parse(folderUriStr) }.getOrNull()
-            ?: return@withContext fail("URI cartella non valido.")
+            ?: return@withContext fail(l10nText(it = "URI cartella non valido.", en = "Invalid folder URI."))
 
         val resolver = context.contentResolver
         val hasPerm = resolver.persistedUriPermissions.any {
             it.uri == treeUri && it.isReadPermission && it.isWritePermission
         }
         if (!hasPerm) {
-            return@withContext fail("Permesso sulla cartella revocato dal sistema: riseleziona la cartella.")
+            return@withContext fail(
+                l10nText(
+                    it = "Permesso sulla cartella revocato dal sistema: riseleziona la cartella.",
+                    en = "Folder permission was revoked by the system: please select the folder again.",
+                ),
+            )
         }
 
         val treeDocId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()
-            ?: return@withContext fail("Impossibile leggere la cartella selezionata.")
+            ?: return@withContext fail(
+                l10nText(
+                    it = "Impossibile leggere la cartella selezionata.",
+                    en = "Unable to read the selected folder.",
+                ),
+            )
         val parentDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, treeDocId)
 
         val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
@@ -68,7 +79,12 @@ class AutoBackupRunner @Inject constructor(
                 parentDocUri,
                 "application/octet-stream",
                 fileName,
-            ) ?: return@withContext fail("Impossibile creare il file nella cartella selezionata.")
+            ) ?: return@withContext fail(
+                l10nText(
+                    it = "Impossibile creare il file nella cartella selezionata.",
+                    en = "Unable to create the file in the selected folder.",
+                ),
+            )
 
             val appVersion = runCatching {
                 context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "0.3.0"
@@ -76,7 +92,12 @@ class AutoBackupRunner @Inject constructor(
 
             val outStream = runCatching { resolver.openOutputStream(createdUri, "w") }.getOrNull()
                 ?: runCatching { resolver.openOutputStream(createdUri, "wt") }.getOrNull()
-                ?: return@withContext fail("Impossibile scrivere nel file di backup.")
+                ?: return@withContext fail(
+                    l10nText(
+                        it = "Impossibile scrivere nel file di backup.",
+                        en = "Unable to write to the backup file.",
+                    ),
+                )
 
             val manifest = backupManager.createBackup(
                 outputStream = outStream,
@@ -95,7 +116,12 @@ class AutoBackupRunner @Inject constructor(
             if (createdUri != null) {
                 runCatching { DocumentsContract.deleteDocument(resolver, createdUri) }
             }
-            fail(e.message ?: "Errore durante il backup automatico.")
+            fail(
+                e.message ?: l10nText(
+                    it = "Errore durante il backup automatico.",
+                    en = "Error during automatic backup.",
+                ),
+            )
         }
     }
 

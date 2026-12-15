@@ -50,11 +50,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.AutoBackupInterval
 import com.notebelle.core.model.BackupManifest
 import com.notebelle.core.model.BackupRestoreMode
 import com.notebelle.core.model.RemoteBackupFile
+import com.notebelle.core.model.l10nText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -135,14 +137,17 @@ internal fun BackupSettingsSection(
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
-                text = "Backup completo (.vgbackup)",
+                text = l10n(it = "Backup completo (.vgbackup)", en = "Full backup (.vgbackup)"),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Salva in un unico archivio tutti i quaderni, sezioni, note, tag, preferiti, versioni, link, segnalibri, copertine, librerie e preferenze. I modelli vocali offline non vengono inclusi (si riscaricano gratis).",
+                text = l10n(
+                    it = "Salva in un unico archivio tutti i quaderni, sezioni, note, tag, preferiti, versioni, link, segnalibri, copertine, librerie e preferenze. I modelli vocali offline non vengono inclusi (si riscaricano gratis).",
+                    en = "Save all notebooks, sections, notes, tags, favorites, versions, links, bookmarks, covers, libraries, and preferences in a single archive. Offline voice models are excluded (they can be re-downloaded for free).",
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -178,11 +183,20 @@ internal fun BackupSettingsSection(
                     Text(
                         text = when {
                             state.lastBackupAtMs <= 0L ->
-                                "Nessun backup effettuato: crea una copia per proteggere le tue note."
+                                l10n(
+                                    it = "Nessun backup effettuato: crea una copia per proteggere le tue note.",
+                                    en = "No backup yet: create a copy to protect your notes.",
+                                )
                             reminderStale ->
-                                "Ultimo backup: ${formatBackupDate(state.lastBackupAtMs)} (oltre 14 giorni fa)"
+                                l10n(
+                                    it = "Ultimo backup: ${formatBackupDate(state.lastBackupAtMs)} (oltre 14 giorni fa)",
+                                    en = "Last backup: ${formatBackupDate(state.lastBackupAtMs)} (over 14 days ago)",
+                                )
                             else ->
-                                "Ultimo backup: ${formatBackupDate(state.lastBackupAtMs)}"
+                                l10n(
+                                    it = "Ultimo backup: ${formatBackupDate(state.lastBackupAtMs)}",
+                                    en = "Last backup: ${formatBackupDate(state.lastBackupAtMs)}",
+                                )
                         },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
@@ -194,7 +208,9 @@ internal fun BackupSettingsSection(
             if (state.isBusy) {
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = state.progressLabel.ifBlank { "Elaborazione backup…" },
+                    text = state.progressLabel.ifBlank {
+                        l10n(it = "Elaborazione backup…", en = "Processing backup…")
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
@@ -232,7 +248,11 @@ internal fun BackupSettingsSection(
                             modifier = Modifier.weight(1f),
                         )
                         IconButton(onClick = onDismissBackupBanner, modifier = Modifier.size(30.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Chiudi", modifier = Modifier.size(16.dp))
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = l10n(it = "Chiudi", en = "Close"),
+                                modifier = Modifier.size(16.dp),
+                            )
                         }
                     }
                 }
@@ -248,14 +268,14 @@ internal fun BackupSettingsSection(
                     enabled = !state.isBusy,
                     modifier = Modifier.weight(1f).testTag("settings-create-backup"),
                 ) {
-                    Text("Crea backup…")
+                    Text(l10n(it = "Crea backup…", en = "Create backup…"))
                 }
                 OutlinedButton(
                     onClick = onPickRestoreBackup,
                     enabled = !state.isBusy,
                     modifier = Modifier.weight(1f).testTag("settings-restore-backup"),
                 ) {
-                    Text("Ripristina…")
+                    Text(l10n(it = "Ripristina…", en = "Restore…"))
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -266,7 +286,7 @@ internal fun BackupSettingsSection(
             ) {
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Condividi / Salva su Google Drive o Cloud…")
+                Text(l10n(it = "Condividi / Salva su Google Drive o Cloud…", en = "Share / Save to Google Drive or Cloud…"))
             }
         }
     }
@@ -280,14 +300,17 @@ internal fun BackupSettingsSection(
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Text(
-                text = "Backup automatico locale",
+                text = l10n(it = "Backup automatico locale", en = "Local automatic backup"),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Salva periodicamente un file .vgbackup nella cartella scelta (es. Download, Documenti o scheda SD) conservando automaticamente gli ultimi 3 backup.",
+                text = l10n(
+                    it = "Salva periodicamente un file .vgbackup nella cartella scelta (es. Download, Documenti o scheda SD) conservando automaticamente gli ultimi 3 backup.",
+                    en = "Periodically saves a .vgbackup file to your chosen folder (e.g. Downloads, Documents, or SD card), automatically keeping the last 3 backups.",
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -307,12 +330,23 @@ internal fun BackupSettingsSection(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (hasFolder) "Cartella di destinazione" else "Nessuna cartella selezionata",
+                            text = if (hasFolder) {
+                                l10n(it = "Cartella di destinazione", en = "Destination folder")
+                            } else {
+                                l10n(it = "Nessuna cartella selezionata", en = "No folder selected")
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = if (hasFolder) state.autoBackupFolderLabel else "Seleziona una cartella per attivare il backup automatico",
+                            text = if (hasFolder) {
+                                state.autoBackupFolderLabel
+                            } else {
+                                l10n(
+                                    it = "Seleziona una cartella per attivare il backup automatico",
+                                    en = "Select a folder to enable automatic backup",
+                                )
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (hasFolder) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 2,
@@ -324,7 +358,10 @@ internal fun BackupSettingsSection(
                         enabled = !state.isBusy,
                         modifier = Modifier.testTag("settings-autobackup-pick-folder"),
                     ) {
-                        Text(if (hasFolder) "Cambia" else "Scegli")
+                        Text(
+                            if (hasFolder) l10n(it = "Cambia", en = "Change")
+                            else l10n(it = "Scegli", en = "Choose"),
+                        )
                     }
                     if (hasFolder) {
                         var confirmClearAuto by remember { mutableStateOf(false) }
@@ -332,13 +369,27 @@ internal fun BackupSettingsSection(
                             onClick = { confirmClearAuto = true },
                             enabled = !state.isBusy,
                         ) {
-                            Text("Rimuovi", color = MaterialTheme.colorScheme.error)
+                            Text(l10n(it = "Rimuovi", en = "Remove"), color = MaterialTheme.colorScheme.error)
                         }
                         if (confirmClearAuto) {
                             AlertDialog(
                                 onDismissRequest = { confirmClearAuto = false },
-                                title = { Text("Disattiva cartella backup automatico?") },
-                                text = { Text("VGnotes non salverà più backup automatici in questa cartella. I file già creati resteranno intatti.") },
+                                title = {
+                                    Text(
+                                        l10n(
+                                            it = "Disattiva cartella backup automatico?",
+                                            en = "Disable automatic backup folder?",
+                                        ),
+                                    )
+                                },
+                                text = {
+                                    Text(
+                                        l10n(
+                                            it = "VGnotes non salverà più backup automatici in questa cartella. I file già creati resteranno intatti.",
+                                            en = "VGnotes will no longer save automatic backups to this folder. Existing files will remain untouched.",
+                                        ),
+                                    )
+                                },
                                 confirmButton = {
                                     TextButton(
                                         onClick = {
@@ -346,11 +397,13 @@ internal fun BackupSettingsSection(
                                             onClearAutoBackupFolder()
                                         },
                                     ) {
-                                        Text("Rimuovi", color = MaterialTheme.colorScheme.error)
+                                        Text(l10n(it = "Rimuovi", en = "Remove"), color = MaterialTheme.colorScheme.error)
                                     }
                                 },
                                 dismissButton = {
-                                    TextButton(onClick = { confirmClearAuto = false }) { Text("Annulla") }
+                                    TextButton(onClick = { confirmClearAuto = false }) {
+                                        Text(l10n(it = "Annulla", en = "Cancel"))
+                                    }
                                 },
                             )
                         }
@@ -360,7 +413,7 @@ internal fun BackupSettingsSection(
 
             Spacer(Modifier.height(12.dp))
             Text(
-                text = "Frequenza",
+                text = l10n(it = "Frequenza", en = "Frequency"),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
             )
@@ -411,15 +464,21 @@ internal fun BackupSettingsSection(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Includi registrazioni audio",
+                        text = l10n(it = "Includi registrazioni audio", en = "Include audio recordings"),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                     )
                     Text(
                         text = if (audioTrackCount > 0) {
-                            "Attualmente $audioTrackCount tracce (${formatBackupBytes(audioStorageBytes)}). Disattivato riduce molto lo spazio."
+                            l10n(
+                                it = "Attualmente $audioTrackCount tracce (${formatBackupBytes(audioStorageBytes)}). Disattivato riduce molto lo spazio.",
+                                en = "Currently $audioTrackCount tracks (${formatBackupBytes(audioStorageBytes)}). Turning off saves significant space.",
+                            )
                         } else {
-                            "Nessuna registrazione audio presente al momento."
+                            l10n(
+                                it = "Nessuna registrazione audio presente al momento.",
+                                en = "No audio recordings currently saved.",
+                            )
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -435,14 +494,20 @@ internal fun BackupSettingsSection(
             if (state.lastAutoBackupError.isNotBlank()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Ultimo tentativo fallito: ${state.lastAutoBackupError}",
+                    text = l10n(
+                        it = "Ultimo tentativo fallito: ${state.lastAutoBackupError}",
+                        en = "Last attempt failed: ${state.lastAutoBackupError}",
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error,
                 )
             } else if (state.lastAutoBackupAtMs > 0L) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Ultimo backup automatico: ${formatBackupDate(state.lastAutoBackupAtMs)}",
+                    text = l10n(
+                        it = "Ultimo backup automatico: ${formatBackupDate(state.lastAutoBackupAtMs)}",
+                        en = "Last automatic backup: ${formatBackupDate(state.lastAutoBackupAtMs)}",
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -457,7 +522,7 @@ internal fun BackupSettingsSection(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Esegui backup nella cartella ora")
+                    Text(l10n(it = "Esegui backup nella cartella ora", en = "Back up to folder now"))
                 }
             }
         }
@@ -495,8 +560,11 @@ internal fun BackupSettingsSection(
         CreateBackupOptionsDialog(
             audioStorageBytes = audioStorageBytes,
             audioTrackCount = audioTrackCount,
-            dialogTitle = "Condividi backup su Google Drive / Cloud",
-            confirmLabel = "Crea e condividi",
+            dialogTitle = l10n(
+                it = "Condividi backup su Google Drive / Cloud",
+                en = "Share backup to Google Drive / Cloud",
+            ),
+            confirmLabel = l10n(it = "Crea e condividi", en = "Create and share"),
             onDismiss = { showShareCloudDialog = false },
             onConfirm = { includeAudio, password ->
                 showShareCloudDialog = false
@@ -540,8 +608,8 @@ internal fun BackupSettingsSection(
 private fun CreateBackupOptionsDialog(
     audioStorageBytes: Long,
     audioTrackCount: Int,
-    dialogTitle: String = "Crea backup completo (.vgbackup)",
-    confirmLabel: String = "Scegli dove salvare",
+    dialogTitle: String = l10n(it = "Crea backup completo (.vgbackup)", en = "Create full backup (.vgbackup)"),
+    confirmLabel: String = l10n(it = "Scegli dove salvare", en = "Choose save location"),
     onDismiss: () -> Unit,
     onConfirm: (includeAudio: Boolean, password: String?) -> Unit,
 ) {
@@ -569,15 +637,18 @@ private fun CreateBackupOptionsDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Includi registrazioni audio",
+                            text = l10n(it = "Includi registrazioni audio", en = "Include audio recordings"),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
                             text = if (audioTrackCount > 0) {
-                                "$audioTrackCount tracce (${formatBackupBytes(audioStorageBytes)})"
+                                l10n(
+                                    it = "$audioTrackCount tracce (${formatBackupBytes(audioStorageBytes)})",
+                                    en = "$audioTrackCount tracks (${formatBackupBytes(audioStorageBytes)})",
+                                )
                             } else {
-                                "Nessuna registrazione salvata"
+                                l10n(it = "Nessuna registrazione salvata", en = "No recordings saved")
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -599,12 +670,18 @@ private fun CreateBackupOptionsDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Proteggi con password (AES-256)",
+                            text = l10n(
+                                it = "Proteggi con password (AES-256)",
+                                en = "Protect with password (AES-256)",
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
-                            text = "Cifra l'archivio end-to-end: utile per salvare su cloud o chiavetta USB.",
+                            text = l10n(
+                                it = "Cifra l'archivio end-to-end: utile per salvare su cloud o chiavetta USB.",
+                                en = "Encrypts the archive end-to-end: useful when saving to cloud or USB drive.",
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -636,13 +713,16 @@ private fun CreateBackupOptionsDialog(
                             confirmPassword = it
                             errorMsg = null
                         },
-                        label = { Text("Conferma password") },
+                        label = { Text(l10n(it = "Conferma password", en = "Confirm password")) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        text = "Attenzione: se dimentichi la password il backup cifrato non può essere recuperato.",
+                        text = l10n(
+                            it = "Attenzione: se dimentichi la password il backup cifrato non può essere recuperato.",
+                            en = "Warning: if you forget the password, the encrypted backup cannot be recovered.",
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -663,11 +743,17 @@ private fun CreateBackupOptionsDialog(
                     if (encryptWithPassword) {
                         when {
                             password.length < 6 -> {
-                                errorMsg = "Inserisci almeno 6 caratteri per la password (consigliati 8+)."
+                                errorMsg = l10nText(
+                                    it = "Inserisci almeno 6 caratteri per la password (consigliati 8+).",
+                                    en = "Enter at least 6 characters for the password (8+ recommended).",
+                                )
                                 return@Button
                             }
                             password != confirmPassword -> {
-                                errorMsg = "Le password non coincidono."
+                                errorMsg = l10nText(
+                                    it = "Le password non coincidono.",
+                                    en = "Passwords do not match.",
+                                )
                                 return@Button
                             }
                         }
@@ -679,7 +765,7 @@ private fun CreateBackupOptionsDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annulla") }
+            TextButton(onClick = onDismiss) { Text(l10n(it = "Annulla", en = "Cancel")) }
         },
     )
 }
@@ -713,13 +799,16 @@ private fun WebDavCloudBackupCard(
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Backup Cloud (WebDAV)",
+                text = l10n(it = "Backup Cloud (WebDAV)", en = "Cloud Backup (WebDAV)"),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "Carica e ripristina automaticamente i backup .vgbackup sul tuo server WebDAV (Nextcloud, Synology NAS, Infomaniak kDrive, Koofr, ownCloud). Conserva gli ultimi 3 backup remoti solo su Wi-Fi.",
+                text = l10n(
+                    it = "Carica e ripristina automaticamente i backup .vgbackup sul tuo server WebDAV (Nextcloud, Synology NAS, Infomaniak kDrive, Koofr, ownCloud). Conserva gli ultimi 3 backup remoti solo su Wi-Fi.",
+                    en = "Automatically upload and restore .vgbackup archives to your WebDAV server (Nextcloud, Synology NAS, Infomaniak kDrive, Koofr, ownCloud). Keeps the last 3 remote backups over Wi-Fi only.",
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -727,8 +816,15 @@ private fun WebDavCloudBackupCard(
             OutlinedTextField(
                 value = urlDraft,
                 onValueChange = { urlDraft = it },
-                label = { Text("URL cartella WebDAV (https://…)") },
-                placeholder = { Text("https://cloud.esempio.it/remote.php/dav/files/utente/VGnotes") },
+                label = { Text(l10n(it = "URL cartella WebDAV (https://…)", en = "WebDAV folder URL (https://…)")) },
+                placeholder = {
+                    Text(
+                        l10n(
+                            it = "https://cloud.esempio.it/remote.php/dav/files/utente/VGnotes",
+                            en = "https://cloud.example.com/remote.php/dav/files/user/VGnotes",
+                        ),
+                    )
+                },
                 singleLine = true,
                 enabled = !globalBusy,
                 modifier = Modifier.fillMaxWidth(),
@@ -741,7 +837,10 @@ private fun WebDavCloudBackupCard(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        text = "Connessione HTTP non cifrata: consentita solo su rete locale (LAN/localhost). Per server su Internet usa https://.",
+                        text = l10n(
+                            it = "Connessione HTTP non cifrata: consentita solo su rete locale (LAN/localhost). Per server su Internet usa https://.",
+                            en = "Unencrypted HTTP connection: allowed only on local network (LAN/localhost). For servers on the Internet, use https://.",
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = VgTheme.colors.warningFg,
                         modifier = Modifier.padding(10.dp),
@@ -752,7 +851,7 @@ private fun WebDavCloudBackupCard(
                 OutlinedTextField(
                     value = userDraft,
                     onValueChange = { userDraft = it },
-                    label = { Text("Utente") },
+                    label = { Text(l10n(it = "Utente", en = "Username")) },
                     singleLine = true,
                     enabled = !globalBusy,
                     modifier = Modifier.weight(1f),
@@ -760,7 +859,15 @@ private fun WebDavCloudBackupCard(
                 OutlinedTextField(
                     value = serverPwDraft,
                     onValueChange = { serverPwDraft = it },
-                    label = { Text(if (state.hasServerPassword) "Password (salvata)" else "Password / App-password") },
+                    label = {
+                        Text(
+                            if (state.hasServerPassword) {
+                                l10n(it = "Password (salvata)", en = "Password (saved)")
+                            } else {
+                                l10n(it = "Password / App-password", en = "Password / App password")
+                            },
+                        )
+                    },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     enabled = !globalBusy,
@@ -776,9 +883,18 @@ private fun WebDavCloudBackupCard(
                 label = {
                     Text(
                         when {
-                            clearBackupPwPending -> "Cifratura backup verrà rimossa al salvataggio"
-                            state.hasBackupPassword -> "Password cifratura .vgbackup AES-256 (attiva, lascia vuoto per mantenere)"
-                            else -> "Password cifratura .vgbackup AES-256 (opzionale)"
+                            clearBackupPwPending -> l10n(
+                                it = "Cifratura backup verrà rimossa al salvataggio",
+                                en = "Backup encryption will be removed on save",
+                            )
+                            state.hasBackupPassword -> l10n(
+                                it = "Password cifratura .vgbackup AES-256 (attiva, lascia vuoto per mantenere)",
+                                en = ".vgbackup AES-256 encryption password (active, leave blank to keep)",
+                            )
+                            else -> l10n(
+                                it = "Password cifratura .vgbackup AES-256 (opzionale)",
+                                en = ".vgbackup AES-256 encryption password (optional)",
+                            )
                         },
                     )
                 },
@@ -797,7 +913,11 @@ private fun WebDavCloudBackupCard(
                         enabled = !globalBusy,
                     ) {
                         Text(
-                            text = if (clearBackupPwPending) "Mantieni password cifratura" else "Rimuovi password cifratura",
+                            text = if (clearBackupPwPending) {
+                                l10n(it = "Mantieni password cifratura", en = "Keep encryption password")
+                            } else {
+                                l10n(it = "Rimuovi password cifratura", en = "Remove encryption password")
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (clearBackupPwPending) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                         )
@@ -814,13 +934,19 @@ private fun WebDavCloudBackupCard(
                 )
             } else if (state.lastSyncError.isNotBlank()) {
                 Text(
-                    text = "Ultimo sync fallito: ${state.lastSyncError}",
+                    text = l10n(
+                        it = "Ultimo sync fallito: ${state.lastSyncError}",
+                        en = "Last sync failed: ${state.lastSyncError}",
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
             } else if (state.lastSyncAtMs > 0L) {
                 Text(
-                    text = "Ultimo backup cloud: ${formatBackupDate(state.lastSyncAtMs)}",
+                    text = l10n(
+                        it = "Ultimo backup cloud: ${formatBackupDate(state.lastSyncAtMs)}",
+                        en = "Last cloud backup: ${formatBackupDate(state.lastSyncAtMs)}",
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -844,22 +970,29 @@ private fun WebDavCloudBackupCard(
                     enabled = !globalBusy && urlDraft.isNotBlank(),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Salva & verifica")
+                    Text(l10n(it = "Salva & verifica", en = "Save & test"))
                 }
                 if (isConfigured) {
                     TextButton(
                         onClick = { confirmClearWebDav = true },
                         enabled = !globalBusy,
                     ) {
-                        Text("Rimuovi", color = MaterialTheme.colorScheme.error)
+                        Text(l10n(it = "Rimuovi", en = "Remove"), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
             if (confirmClearWebDav) {
                 AlertDialog(
                     onDismissRequest = { confirmClearWebDav = false },
-                    title = { Text("Rimuovi configurazione WebDAV?") },
-                    text = { Text("L'URL del server e le credenziali cifrate verranno rimosse dal dispositivo. I backup già caricati sul server non saranno toccati.") },
+                    title = { Text(l10n(it = "Rimuovi configurazione WebDAV?", en = "Remove WebDAV configuration?")) },
+                    text = {
+                        Text(
+                            l10n(
+                                it = "L'URL del server e le credenziali cifrate verranno rimosse dal dispositivo. I backup già caricati sul server non saranno toccati.",
+                                en = "The server URL and encrypted credentials will be removed from this device. Backups already uploaded to the server will not be affected.",
+                            ),
+                        )
+                    },
                     confirmButton = {
                         TextButton(
                             onClick = {
@@ -872,11 +1005,13 @@ private fun WebDavCloudBackupCard(
                                 onClear()
                             },
                         ) {
-                            Text("Rimuovi", color = MaterialTheme.colorScheme.error)
+                            Text(l10n(it = "Rimuovi", en = "Remove"), color = MaterialTheme.colorScheme.error)
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = { confirmClearWebDav = false }) { Text("Annulla") }
+                        TextButton(onClick = { confirmClearWebDav = false }) {
+                            Text(l10n(it = "Annulla", en = "Cancel"))
+                        }
                     },
                 )
             }
@@ -888,21 +1023,21 @@ private fun WebDavCloudBackupCard(
                         enabled = !globalBusy,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Carica backup ora")
+                        Text(l10n(it = "Carica backup ora", en = "Upload backup now"))
                     }
                     OutlinedButton(
                         onClick = onListBackups,
                         enabled = !globalBusy,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Ripristina dal cloud…")
+                        Text(l10n(it = "Ripristina dal cloud…", en = "Restore from cloud…"))
                     }
                 }
 
                 HorizontalDivider(color = VgTheme.colors.border)
 
                 Text(
-                    text = "Backup automatico su Wi-Fi",
+                    text = l10n(it = "Backup automatico su Wi-Fi", en = "Automatic backup over Wi-Fi"),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                 )
@@ -941,15 +1076,18 @@ private fun WebDavCloudBackupCard(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Includi audio nel backup cloud",
+                            text = l10n(it = "Includi audio nel backup cloud", en = "Include audio in cloud backup"),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
                             text = if (audioTrackCount > 0) {
-                                "$audioTrackCount tracce (${formatBackupBytes(audioStorageBytes)})"
+                                l10n(
+                                    it = "$audioTrackCount tracce (${formatBackupBytes(audioStorageBytes)})",
+                                    en = "$audioTrackCount tracks (${formatBackupBytes(audioStorageBytes)})",
+                                )
                             } else {
-                                "Nessuna traccia audio presente"
+                                l10n(it = "Nessuna traccia audio presente", en = "No audio tracks saved")
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -975,11 +1113,14 @@ private fun WebDavRemoteListDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Backup trovati sul server WebDAV") },
+        title = { Text(l10n(it = "Backup trovati sul server WebDAV", en = "Backups found on WebDAV server")) },
         text = {
             if (files.isEmpty()) {
                 Text(
-                    "Nessun file .vgbackup trovato nella cartella WebDAV configurata.",
+                    l10n(
+                        it = "Nessun file .vgbackup trovato nella cartella WebDAV configurata.",
+                        en = "No .vgbackup files found in the configured WebDAV folder.",
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1006,7 +1147,11 @@ private fun WebDavRemoteListDialog(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                val datePart = if (file.lastModifiedMs > 0L) formatBackupDate(file.lastModifiedMs) else "Data n/d"
+                                val datePart = if (file.lastModifiedMs > 0L) {
+                                    formatBackupDate(file.lastModifiedMs)
+                                } else {
+                                    l10n(it = "Data n/d", en = "Date N/A")
+                                }
                                 Text(
                                     text = "$datePart · ${formatBackupBytes(file.sizeBytes)}",
                                     style = MaterialTheme.typography.labelSmall,
@@ -1020,7 +1165,7 @@ private fun WebDavRemoteListDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Chiudi") }
+            TextButton(onClick = onDismiss) { Text(l10n(it = "Chiudi", en = "Close")) }
         },
     )
 }
@@ -1038,7 +1183,7 @@ private fun RestorePasswordDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
         icon = { Icon(Icons.Default.Lock, contentDescription = null) },
-        title = { Text("Backup protetto da password") },
+        title = { Text(l10n(it = "Backup protetto da password", en = "Password-protected backup")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (fileName.isNotBlank()) {
@@ -1049,7 +1194,10 @@ private fun RestorePasswordDialog(
                     )
                 }
                 Text(
-                    text = "Inserisci la password usata durante la creazione di questo backup per visualizzarne il contenuto.",
+                    text = l10n(
+                        it = "Inserisci la password usata durante la creazione di questo backup per visualizzarne il contenuto.",
+                        en = "Enter the password used when creating this backup to view its contents.",
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedTextField(
@@ -1075,11 +1223,11 @@ private fun RestorePasswordDialog(
                 onClick = { if (password.isNotEmpty()) onSubmit(password) },
                 enabled = password.isNotEmpty(),
             ) {
-                Text("Sblocca")
+                Text(l10n(it = "Sblocca", en = "Unlock"))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annulla") }
+            TextButton(onClick = onDismiss) { Text(l10n(it = "Annulla", en = "Cancel")) }
         },
     )
 }
@@ -1097,7 +1245,7 @@ private fun RestorePreviewDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Anteprima backup") },
+        title = { Text(l10n(it = "Anteprima backup", en = "Backup preview")) },
         text = {
             Column(
                 modifier = Modifier
@@ -1125,12 +1273,25 @@ private fun RestorePreviewDialog(
                             )
                         }
                         Text(
-                            text = "Creato il ${formatBackupDate(manifest.createdAtMs)} · VGnotes ${manifest.appVersion.ifBlank { "—" }}",
+                            text = l10n(
+                                it = "Creato il ${formatBackupDate(manifest.createdAtMs)} · VGnotes ${manifest.appVersion.ifBlank { "—" }}",
+                                en = "Created on ${formatBackupDate(manifest.createdAtMs)} · VGnotes ${manifest.appVersion.ifBlank { "—" }}",
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = if (encrypted) "Protezione: cifrato AES-256-GCM" else "Protezione: archivio standard non cifrato",
+                            text = if (encrypted) {
+                                l10n(
+                                    it = "Protezione: cifrato AES-256-GCM",
+                                    en = "Protection: AES-256-GCM encrypted",
+                                )
+                            } else {
+                                l10n(
+                                    it = "Protezione: archivio standard non cifrato",
+                                    en = "Protection: standard unencrypted archive",
+                                )
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -1138,44 +1299,74 @@ private fun RestorePreviewDialog(
                             color = VgTheme.colors.border,
                             modifier = Modifier.padding(vertical = 4.dp),
                         )
-                        Text("• Quaderni: ${manifest.notebookCount} (sezioni: ${manifest.sectionCount})", style = MaterialTheme.typography.bodySmall)
-                        Text("• Note: ${manifest.documentCount}", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            l10n(
+                                it = "• Quaderni: ${manifest.notebookCount} (sezioni: ${manifest.sectionCount})",
+                                en = "• Notebooks: ${manifest.notebookCount} (sections: ${manifest.sectionCount})",
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Text(
+                            l10n(
+                                it = "• Note: ${manifest.documentCount}",
+                                en = "• Notes: ${manifest.documentCount}",
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                         Text(
                             text = if (manifest.includeAudio) {
-                                "• Registrazioni audio: ${manifest.audioTrackCount} (${formatBackupBytes(manifest.audioBytes)})"
+                                l10n(
+                                    it = "• Registrazioni audio: ${manifest.audioTrackCount} (${formatBackupBytes(manifest.audioBytes)})",
+                                    en = "• Audio recordings: ${manifest.audioTrackCount} (${formatBackupBytes(manifest.audioBytes)})",
+                                )
                             } else {
-                                "• Registrazioni audio: non incluse"
+                                l10n(
+                                    it = "• Registrazioni audio: non incluse",
+                                    en = "• Audio recordings: not included",
+                                )
                             },
                             style = MaterialTheme.typography.bodySmall,
                         )
                         if (manifest.libraryFileCount > 0 || manifest.coverFileCount > 0) {
                             Text(
-                                text = "• Librerie: ${manifest.libraryFileCount} file · Copertine: ${manifest.coverFileCount}",
+                                text = l10n(
+                                    it = "• Librerie: ${manifest.libraryFileCount} file · Copertine: ${manifest.coverFileCount}",
+                                    en = "• Libraries: ${manifest.libraryFileCount} files · Covers: ${manifest.coverFileCount}",
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
                         Text(
-                            text = "• Dimensione dati: ~${formatBackupBytes(manifest.totalUncompressedBytes)}",
+                            text = l10n(
+                                it = "• Dimensione dati: ~${formatBackupBytes(manifest.totalUncompressedBytes)}",
+                                en = "• Data size: ~${formatBackupBytes(manifest.totalUncompressedBytes)}",
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
 
                 Text(
-                    text = "Come vuoi ripristinare?",
+                    text = l10n(it = "Come vuoi ripristinare?", en = "How would you like to restore?"),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
 
                 RestoreModeOptionCard(
-                    title = "Unisci alle note attuali",
-                    subtitle = "Conserva le tue note attuali e aggiunge o aggiorna quelle presenti nel backup.",
+                    title = l10n(it = "Unisci alle note attuali", en = "Merge with current notes"),
+                    subtitle = l10n(
+                        it = "Conserva le tue note attuali e aggiunge o aggiorna quelle presenti nel backup.",
+                        en = "Keeps your current notes and adds or updates those included in the backup.",
+                    ),
                     selected = selectedMode == BackupRestoreMode.MERGE,
                     onClick = { selectedMode = BackupRestoreMode.MERGE },
                 )
                 RestoreModeOptionCard(
-                    title = "Sostituisci tutto",
-                    subtitle = "Sostituisce integralmente quaderni, note, copertine, librerie e preferenze con il backup. I modelli vocali scaricati restano intatti.",
+                    title = l10n(it = "Sostituisci tutto", en = "Replace everything"),
+                    subtitle = l10n(
+                        it = "Sostituisce integralmente quaderni, note, copertine, librerie e preferenze con il backup. I modelli vocali scaricati restano intatti.",
+                        en = "Completely replaces notebooks, notes, covers, libraries, and preferences with the backup. Downloaded voice models remain untouched.",
+                    ),
                     selected = selectedMode == BackupRestoreMode.REPLACE,
                     isDestructive = true,
                     onClick = { selectedMode = BackupRestoreMode.REPLACE },
@@ -1194,11 +1385,17 @@ private fun RestorePreviewDialog(
                     ButtonDefaults.buttonColors()
                 },
             ) {
-                Text(if (selectedMode == BackupRestoreMode.REPLACE) "Sostituisci e ripristina" else "Unisci e ripristina")
+                Text(
+                    if (selectedMode == BackupRestoreMode.REPLACE) {
+                        l10n(it = "Sostituisci e ripristina", en = "Replace and restore")
+                    } else {
+                        l10n(it = "Unisci e ripristina", en = "Merge and restore")
+                    },
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annulla") }
+            TextButton(onClick = onDismiss) { Text(l10n(it = "Annulla", en = "Cancel")) }
         },
     )
 }

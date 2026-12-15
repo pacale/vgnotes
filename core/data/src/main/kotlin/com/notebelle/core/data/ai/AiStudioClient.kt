@@ -1,6 +1,7 @@
 package com.notebelle.core.data.ai
 
 import com.notebelle.core.data.network.LanCleartextPolicy
+import com.notebelle.core.model.l10nText
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.Base64
@@ -131,7 +132,10 @@ object AiStudioClient {
 
     private fun fetchOpenRouterModels(config: AiStudioConfig): List<AiDiscoveredModel> {
         require(config.apiKey.isNotBlank()) {
-            "Inserisci prima la tua API Key OpenRouter per caricare i modelli disponibili per la tua chiave."
+            l10nText(
+                "Inserisci prima la tua API Key OpenRouter per caricare i modelli disponibili per la tua chiave.",
+                "Enter your OpenRouter API key first to load the models available for your key.",
+            )
         }
         val base = config.effectiveBaseUrl.trimEnd('/')
         val key = config.apiKey.trim()
@@ -183,7 +187,10 @@ object AiStudioClient {
 
     private suspend fun fetchGeminiModels(config: AiStudioConfig): List<AiDiscoveredModel> {
         require(config.apiKey.isNotBlank()) {
-            "Inserisci prima la tua API Key Google Gemini per caricare i modelli disponibili per la tua chiave."
+            l10nText(
+                "Inserisci prima la tua API Key Google Gemini per caricare i modelli disponibili per la tua chiave.",
+                "Enter your Google Gemini API key first to load the models available for your key.",
+            )
         }
         val key = config.apiKey.trim()
         val url = "${config.effectiveBaseUrl.trimEnd('/')}/models?pageSize=100"
@@ -262,7 +269,12 @@ object AiStudioClient {
                 }
             }
         }
-        throw primaryError ?: IllegalStateException("Nessun modello restituito dall'endpoint $modelsUrl")
+        throw primaryError ?: IllegalStateException(
+            l10nText(
+                "Nessun modello restituito dall'endpoint $modelsUrl",
+                "No models returned by endpoint $modelsUrl",
+            ),
+        )
     }
 
     private fun deriveOllamaTagsUrl(baseUrl: String): String? {
@@ -300,7 +312,7 @@ object AiStudioClient {
             val isFree = id.endsWith(":free", ignoreCase = true) ||
                 (promptPrice != null && promptPrice <= 0.0 && (completionPrice == null || completionPrice <= 0.0))
             val priceLabel = when {
-                isFree -> "Gratis"
+                isFree -> l10nText("Gratis", "Free")
                 promptPrice != null && promptPrice > 0.0 -> {
                     val perMillion = promptPrice * 1_000_000.0
                     if (perMillion < 0.01) "<\$0.01/1M"
@@ -423,8 +435,8 @@ object AiStudioClient {
                 displayName = name,
                 supportsVision = supportsVision,
                 isFree = true,
-                priceLabel = "Locale",
-                description = if (paramSize.isNotBlank()) "Ollama · $paramSize" else "Ollama locale",
+                priceLabel = l10nText("Locale", "Local"),
+                description = if (paramSize.isNotBlank()) "Ollama · $paramSize" else l10nText("Ollama locale", "Local Ollama"),
             )
         }
         return list.distinctBy { it.id }.sortedBy { it.id.lowercase() }
@@ -433,13 +445,19 @@ object AiStudioClient {
     suspend fun testConnection(config: AiStudioConfig): Result<String> = withContext(Dispatchers.IO) {
         val resp = complete(
             config = config,
-            systemPrompt = "Rispondi in una sola breve frase di conferma in italiano.",
-            userPrompt = "Rispondi esattamente: Connessione VGnotes AI Studio riuscita.",
+            systemPrompt = l10nText(
+                "Rispondi in una sola breve frase di conferma in italiano.",
+                "Reply with a single short confirmation sentence in English.",
+            ),
+            userPrompt = l10nText(
+                "Rispondi esattamente: Connessione VGnotes AI Studio riuscita.",
+                "Reply exactly: VGnotes AI Studio connection successful.",
+            ),
             history = emptyList(),
             imageJpegBytes = null,
             maxOutputTokens = 512,
         )
-        resp.map { it.text.trim().ifBlank { "Connessione riuscita." } }
+        resp.map { it.text.trim().ifBlank { l10nText("Connessione riuscita.", "Connection successful.") } }
     }
 
     suspend fun generateSummary(
@@ -448,14 +466,23 @@ object AiStudioClient {
         contextText: String,
         imageJpegBytes: ByteArray? = null,
     ): Result<AiStudioResult> = withContext(Dispatchers.IO) {
-        val sys = """Sei un tutor universitario esperto integrato in VGnotes.
+        val sys = l10nText(
+            it = """Sei un tutor universitario esperto integrato in VGnotes.
 Scrivi un riassunto chiaro, ordinato e strutturato in italiano (o nella lingua del documento se diversa).
 Usa titoli brevi e punti elenco leggibili, senza inventare concetti assenti dal materiale fornito.
-${config.responseStyle.promptDirective}"""
+${config.responseStyle.promptDirective}""",
+            en = """You are an expert university tutor built into VGnotes.
+Write a clear, well-organized, structured summary in English (or in the document's language if different).
+Use short headings and readable bullet points, without inventing concepts absent from the provided material.
+${config.responseStyle.promptDirective}""",
+        )
         val user = buildContextPrompt(
             title = documentTitle,
             contextText = contextText,
-            instruction = "Produci un riassunto strutturato completo del materiale sopra.",
+            instruction = l10nText(
+                "Produci un riassunto strutturato completo del materiale sopra.",
+                "Produce a complete structured summary of the material above.",
+            ),
             hasImage = imageJpegBytes != null && config.supportsVision,
         )
         complete(config, sys, user, emptyList(), imageJpegBytes, maxOutputTokens = 4096)
@@ -467,14 +494,23 @@ ${config.responseStyle.promptDirective}"""
         contextText: String,
         imageJpegBytes: ByteArray? = null,
     ): Result<AiStudioResult> = withContext(Dispatchers.IO) {
-        val sys = """Sei un tutor universitario integrato in VGnotes.
+        val sys = l10nText(
+            it = """Sei un tutor universitario integrato in VGnotes.
 Estrai uno schema sintetico pronto da inserire negli appunti: definizioni chiave, concetti essenziali, formule/regole e collegamenti logici.
 Usa elenchi puntati compatti (•) e frasi brevi ad alta densità informativa.
-${config.responseStyle.promptDirective}"""
+${config.responseStyle.promptDirective}""",
+            en = """You are a university tutor built into VGnotes.
+Extract a concise study outline ready to paste into notes: key definitions, essential concepts, formulas/rules, and logical connections.
+Use compact bullet points (•) and short, information-dense sentences.
+${config.responseStyle.promptDirective}""",
+        )
         val user = buildContextPrompt(
             title = documentTitle,
             contextText = contextText,
-            instruction = "Estrai i punti chiave e lo schema di studio pronti da incollare nella nota.",
+            instruction = l10nText(
+                "Estrai i punti chiave e lo schema di studio pronti da incollare nella nota.",
+                "Extract the key points and study outline ready to paste into the note.",
+            ),
             hasImage = imageJpegBytes != null && config.supportsVision,
         )
         complete(config, sys, user, emptyList(), imageJpegBytes, maxOutputTokens = 4096)
@@ -488,17 +524,29 @@ ${config.responseStyle.promptDirective}"""
         imageJpegBytes: ByteArray? = null,
     ): Result<Pair<List<AiQuizQuestion>, String?>> = withContext(Dispatchers.IO) {
         val count = questionCount.coerceIn(3, 10)
-        val sys = """Sei un docente universitario che prepara quiz di autovalutazione per VGnotes.
+        val sys = l10nText(
+            it = """Sei un docente universitario che prepara quiz di autovalutazione per VGnotes.
 Restituisci ESCLUSIVAMENTE un array JSON valido (nessun testo prima o dopo, niente markdown) con esattamente $count oggetti nel formato:
 [{"question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]
 Regole:
 - 4 opzioni plausibili per domanda, 1 sola corretta (`correctIndex` tra 0 e 3).
 - `explanation` breve e chiara (1-2 frasi).
-- Lingua: stessa lingua del materiale (italiano di default)."""
+- Lingua: stessa lingua del materiale (italiano di default).""",
+            en = """You are a university professor preparing self-assessment quizzes for VGnotes.
+Return EXCLUSIVELY a valid JSON array (no text before or after, no markdown) with exactly $count objects in this format:
+[{"question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]
+Rules:
+- 4 plausible options per question, only 1 correct (`correctIndex` between 0 and 3).
+- Brief, clear `explanation` (1-2 sentences).
+- Language: same language as the material (English by default).""",
+        )
         val user = buildContextPrompt(
             title = documentTitle,
             contextText = contextText,
-            instruction = "Genera $count domande d'esame a scelta multipla basate sul materiale sopra in puro JSON.",
+            instruction = l10nText(
+                "Genera $count domande d'esame a scelta multipla basate sul materiale sopra in puro JSON.",
+                "Generate $count multiple-choice exam questions based on the material above in pure JSON.",
+            ),
             hasImage = imageJpegBytes != null && config.supportsVision,
         )
         val res = complete(
@@ -513,7 +561,12 @@ Regole:
         res.mapCatching { out ->
             val questions = parseQuizJson(out.text)
             if (questions.isEmpty()) {
-                throw IllegalStateException("Il modello non ha restituito domande nel formato previsto. Riprova o cambia modello.")
+                throw IllegalStateException(
+                    l10nText(
+                        "Il modello non ha restituito domande nel formato previsto. Riprova o cambia modello.",
+                        "The model did not return questions in the expected format. Try again or switch models.",
+                    ),
+                )
             }
             questions to out.visionSkippedNotice
         }
@@ -528,7 +581,9 @@ Regole:
         imageJpegBytes: ByteArray? = null,
     ): Result<AiStudioResult> = withContext(Dispatchers.IO) {
         val sys = buildChatSystemPrompt(config, documentTitle, contextText)
-        val cleanQuestion = userQuestion.trim().ifBlank { "Spiegami questo contenuto." }
+        val cleanQuestion = userQuestion.trim().ifBlank {
+            l10nText("Spiegami questo contenuto.", "Explain this content to me.")
+        }
         complete(config, sys, cleanQuestion, history.takeLast(12), imageJpegBytes, maxOutputTokens = 4096)
     }
 
@@ -546,15 +601,30 @@ Regole:
         onDelta: (accumulatedText: String) -> Unit,
     ): Result<AiStudioResult> = withContext(Dispatchers.IO) {
         runCatching {
-            require(config.model.isNotBlank()) { "Nessun modello AI configurato. Apri Impostazioni → AI Studio." }
+            require(config.model.isNotBlank()) {
+                l10nText(
+                    "Nessun modello AI configurato. Apri Impostazioni → AI Studio.",
+                    "No AI model configured. Open Settings → AI Studio.",
+                )
+            }
             if (config.provider.apiKeyRequired) {
-                require(config.apiKey.isNotBlank()) { "API Key mancante per ${config.provider.label}. Inseriscila in Impostazioni → AI Studio." }
+                require(config.apiKey.isNotBlank()) {
+                    l10nText(
+                        "API Key mancante per ${config.provider.label}. Inseriscila in Impostazioni → AI Studio.",
+                        "Missing API Key for ${config.provider.label}. Enter it in Settings → AI Studio.",
+                    )
+                }
             }
             val sys = buildChatSystemPrompt(config, documentTitle, contextText)
-            val cleanQuestion = userQuestion.trim().ifBlank { "Spiegami questo contenuto." }
+            val cleanQuestion = userQuestion.trim().ifBlank {
+                l10nText("Spiegami questo contenuto.", "Explain this content to me.")
+            }
             val canSendImage = imageJpegBytes != null && imageJpegBytes.isNotEmpty() && config.supportsVision
             val visionNotice = if (imageJpegBytes != null && imageJpegBytes.isNotEmpty() && !config.supportsVision) {
-                "Il modello «${config.model}» è configurato come solo testo (Vision non disponibile): l'immagine non è stata inviata."
+                l10nText(
+                    "Il modello «${config.model}» è configurato come solo testo (Vision non disponibile): l'immagine non è stata inviata.",
+                    "Model \"${config.model}\" is configured as text-only (Vision unavailable): the image was not sent.",
+                )
             } else null
             val imageBase64 = if (canSendImage) Base64.getEncoder().encodeToString(imageJpegBytes) else null
 
@@ -591,7 +661,9 @@ Regole:
                         throw IllegalStateException(formatHttpError(response.code, rawBody, config))
                     }
                     val contentType = response.header("Content-Type").orEmpty().lowercase()
-                    val body = response.body ?: throw IllegalStateException("Risposta vuota dal server.")
+                    val body = response.body ?: throw IllegalStateException(
+                        l10nText("Risposta vuota dal server.", "Empty response from server."),
+                    )
                     if (!contentType.contains("event-stream")) {
                         // Alcuni endpoint OpenAI-compat ignorano stream=true e restituiscono JSON classico
                         val raw = body.string()
@@ -599,7 +671,14 @@ Regole:
                             AiProviderType.GEMINI -> parseGeminiResponse(raw)
                             else -> parseOpenAiResponse(raw)
                         }
-                        if (text.isBlank()) throw IllegalStateException("Il modello «${config.model}» ha restituito una risposta vuota.")
+                        if (text.isBlank()) {
+                            throw IllegalStateException(
+                                l10nText(
+                                    "Il modello «${config.model}» ha restituito una risposta vuota.",
+                                    "Model \"${config.model}\" returned an empty response.",
+                                ),
+                            )
+                        }
                         onDelta(text.trim())
                         return@runCatching AiStudioResult(text.trim(), imageBase64 != null, visionNotice)
                     }
@@ -631,7 +710,12 @@ Regole:
 
             val finalText = accumulated.toString().trim().ifBlank { fallbackReasoning.toString().trim() }
             if (finalText.isBlank()) {
-                throw IllegalStateException("Il modello «${config.model}» ha restituito una risposta vuota. Prova un altro modello.")
+                throw IllegalStateException(
+                    l10nText(
+                        "Il modello «${config.model}» ha restituito una risposta vuota. Prova un altro modello.",
+                        "Model \"${config.model}\" returned an empty response. Try another model.",
+                    ),
+                )
             }
             AiStudioResult(
                 text = finalText,
@@ -646,14 +730,19 @@ Regole:
         documentTitle: String,
         contextText: String,
     ): String = buildString {
-        append("Sei l'assistente di studio AI integrato in VGnotes. Rispondi in modo chiaro, preciso e didattico basandoti sul materiale della nota.\n")
+        append(
+            l10nText(
+                "Sei l'assistente di studio AI integrato in VGnotes. Rispondi in modo chiaro, preciso e didattico basandoti sul materiale della nota.\n",
+                "You are the AI study assistant built into VGnotes. Answer clearly, accurately, and didactically based on the note's material.\n",
+            ),
+        )
         append(config.responseStyle.promptDirective).append('\n')
-        if (documentTitle.isNotBlank()) append("Titolo nota: ").append(documentTitle).append('\n')
+        if (documentTitle.isNotBlank()) append(l10nText("Titolo nota: ", "Note title: ")).append(documentTitle).append('\n')
         val trimmedCtx = contextText.trim().take(MAX_CONTEXT_CHARS)
         if (trimmedCtx.isNotEmpty()) {
-            append("--- CONTESTO NOTA ---\n")
+            append(l10nText("--- CONTESTO NOTA ---\n", "--- NOTE CONTEXT ---\n"))
             append(trimmedCtx)
-            append("\n--- FINE CONTESTO ---")
+            append(l10nText("\n--- FINE CONTESTO ---", "\n--- END CONTEXT ---"))
         }
     }
 
@@ -663,12 +752,17 @@ Regole:
         instruction: String,
         hasImage: Boolean,
     ): String = buildString {
-        if (title.isNotBlank()) append("Titolo documento: ").append(title).append("\n\n")
+        if (title.isNotBlank()) append(l10nText("Titolo documento: ", "Document title: ")).append(title).append("\n\n")
         val trimmed = contextText.trim().take(MAX_CONTEXT_CHARS)
         if (trimmed.isNotEmpty()) {
-            append("Materiale:\n").append(trimmed).append("\n\n")
+            append(l10nText("Materiale:\n", "Material:\n")).append(trimmed).append("\n\n")
         } else if (hasImage) {
-            append("Analizza attentamente l'immagine allegata (appunti/pagina/grafico).\n\n")
+            append(
+                l10nText(
+                    "Analizza attentamente l'immagine allegata (appunti/pagina/grafico).\n\n",
+                    "Carefully analyze the attached image (notes/page/chart).\n\n",
+                ),
+            )
         }
         append(instruction)
     }
@@ -682,19 +776,34 @@ Regole:
         maxOutputTokens: Int,
         jsonResponse: Boolean = false,
     ): Result<AiStudioResult> = runCatching {
-        require(config.model.isNotBlank()) { "Nessun modello AI configurato. Apri Impostazioni → AI Studio." }
+        require(config.model.isNotBlank()) {
+            l10nText(
+                "Nessun modello AI configurato. Apri Impostazioni → AI Studio.",
+                "No AI model configured. Open Settings → AI Studio.",
+            )
+        }
         if (config.provider.apiKeyRequired) {
-            require(config.apiKey.isNotBlank()) { "API Key mancante per ${config.provider.label}. Inseriscila in Impostazioni → AI Studio." }
+            require(config.apiKey.isNotBlank()) {
+                l10nText(
+                    "API Key mancante per ${config.provider.label}. Inseriscila in Impostazioni → AI Studio.",
+                    "Missing API Key for ${config.provider.label}. Enter it in Settings → AI Studio.",
+                )
+            }
         }
 
         val canSendImage = imageJpegBytes != null && imageJpegBytes.isNotEmpty() && config.supportsVision
         val visionNotice = if (imageJpegBytes != null && imageJpegBytes.isNotEmpty() && !config.supportsVision) {
-            "Il modello «${config.model}» è configurato come solo testo (Vision non disponibile): l'immagine non è stata inviata."
+            l10nText(
+                "Il modello «${config.model}» è configurato come solo testo (Vision non disponibile): l'immagine non è stata inviata.",
+                "Model \"${config.model}\" is configured as text-only (Vision unavailable): the image was not sent.",
+            )
         } else null
         val imageBase64 = if (canSendImage) Base64.getEncoder().encodeToString(imageJpegBytes) else null
 
         if (userPrompt.isBlank() && imageBase64 == null) {
-            throw IllegalArgumentException("Nessun contenuto da inviare all'AI.")
+            throw IllegalArgumentException(
+                l10nText("Nessun contenuto da inviare all'AI.", "No content to send to the AI."),
+            )
         }
 
         val request = when (config.provider) {
@@ -727,9 +836,19 @@ Regole:
                         ?: root["candidates"]?.jsonArray?.firstOrNull()?.jsonObject?.get("finishReason")?.jsonPrimitive?.contentOrNull
                 }.getOrNull()
                 if (finishReason == "length" || finishReason == "MAX_TOKENS") {
-                    throw IllegalStateException("Il modello «${config.model}» ha esaurito i token nel ragionamento prima di rispondere. Prova un modello più veloce.")
+                    throw IllegalStateException(
+                        l10nText(
+                            "Il modello «${config.model}» ha esaurito i token nel ragionamento prima di rispondere. Prova un modello più veloce.",
+                            "Model \"${config.model}\" ran out of tokens while reasoning before answering. Try a faster model.",
+                        ),
+                    )
                 }
-                throw IllegalStateException("Il modello «${config.model}» ha restituito una risposta vuota. Prova un altro modello dal selettore in alto.")
+                throw IllegalStateException(
+                    l10nText(
+                        "Il modello «${config.model}» ha restituito una risposta vuota. Prova un altro modello dal selettore in alto.",
+                        "Model \"${config.model}\" returned an empty response. Try another model from the selector above.",
+                    ),
+                )
             }
             AiStudioResult(
                 text = text.trim(),
@@ -1014,7 +1133,10 @@ Regole:
     private fun formatHttpError(code: Int, rawBody: String, config: AiStudioConfig): String {
         val lower = rawBody.lowercase()
         if (lower.contains("image") && (lower.contains("not support") || lower.contains("unsupported") || lower.contains("multimodal") || lower.contains("vision"))) {
-            return "Il modello «${config.model}» non supporta le immagini (Vision). Disattiva l'opzione immagine o scegli un modello Vision in Impostazioni → AI Studio."
+            return l10nText(
+                "Il modello «${config.model}» non supporta le immagini (Vision). Disattiva l'opzione immagine o scegli un modello Vision in Impostazioni → AI Studio.",
+                "Model \"${config.model}\" does not support images (Vision). Disable the image option or choose a Vision model in Settings → AI Studio.",
+            )
         }
         val detail = runCatching {
             val root = jsonParser.parseToJsonElement(rawBody).jsonObject
@@ -1022,11 +1144,26 @@ Regole:
                 ?: root["message"]?.jsonPrimitive?.contentOrNull
         }.getOrNull()?.take(180)
         return when (code) {
-            401, 403 -> "API key non valida o non autorizzata ($code)${if (!detail.isNullOrBlank()) ": $detail" else ". Controllala in Impostazioni → AI Studio."}"
-            402 -> "Crediti esauriti su ${config.provider.label} ($code): scegli un modello gratuito (:free) oppure ricarica il credito."
-            404 -> "Modello «${config.model}» non disponibile ($code)${if (!detail.isNullOrBlank()) ": $detail" else ". Carica i modelli disponibili per la tua chiave."}"
-            429 -> "Quota/limite raggiunto per «${config.model}» ($code)${if (!detail.isNullOrBlank()) ": $detail" else ". Prova un altro modello o attendi."}"
-            else -> "Errore ${config.provider.label} (HTTP $code)${if (!detail.isNullOrBlank()) ": $detail" else ""}"
+            401, 403 -> l10nText(
+                "API key non valida o non autorizzata ($code)${if (!detail.isNullOrBlank()) ": $detail" else ". Controllala in Impostazioni → AI Studio."}",
+                "Invalid or unauthorized API key ($code)${if (!detail.isNullOrBlank()) ": $detail" else ". Check it in Settings → AI Studio."}",
+            )
+            402 -> l10nText(
+                "Crediti esauriti su ${config.provider.label} ($code): scegli un modello gratuito (:free) oppure ricarica il credito.",
+                "Out of credits on ${config.provider.label} ($code): choose a free model (:free) or top up your balance.",
+            )
+            404 -> l10nText(
+                "Modello «${config.model}» non disponibile ($code)${if (!detail.isNullOrBlank()) ": $detail" else ". Carica i modelli disponibili per la tua chiave."}",
+                "Model \"${config.model}\" unavailable ($code)${if (!detail.isNullOrBlank()) ": $detail" else ". Load the models available for your key."}",
+            )
+            429 -> l10nText(
+                "Quota/limite raggiunto per «${config.model}» ($code)${if (!detail.isNullOrBlank()) ": $detail" else ". Prova un altro modello o attendi."}",
+                "Quota/rate limit reached for \"${config.model}\" ($code)${if (!detail.isNullOrBlank()) ": $detail" else ". Try another model or wait."}",
+            )
+            else -> l10nText(
+                "Errore ${config.provider.label} (HTTP $code)${if (!detail.isNullOrBlank()) ": $detail" else ""}",
+                "${config.provider.label} error (HTTP $code)${if (!detail.isNullOrBlank()) ": $detail" else ""}",
+            )
         }
     }
 }

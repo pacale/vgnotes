@@ -81,6 +81,7 @@ import com.notebelle.core.designsystem.icons.NoteBelleIcons
 import com.notebelle.core.designsystem.icons.VgLineIcons
 import com.notebelle.core.designsystem.icons.VgPaperPattern
 import com.notebelle.core.designsystem.icons.VgPaperTemplateIcon
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.CanvasType
 import com.notebelle.core.model.LinkInfo
@@ -248,12 +249,12 @@ internal fun DocumentMenuSideSheet(
             SheetMenuRow(VgLineIcons.FileText, stringResource(R.string.page_settings), stringResource(R.string.desc_page_settings)) { onDismiss(); onPaper() }
             SheetMenuRow(VgLineIcons.Palette, stringResource(R.string.editor_libraries), stringResource(R.string.desc_libraries)) { onDismiss(); onLibraries() }
             SheetMenuRow(VgLineIcons.Layers, stringResource(R.string.editor_layers), stringResource(R.string.desc_layers)) { onDismiss(); onLayers() }
-            SheetMenuRow(VgLineIcons.Shapes, "Inserisci Cornice", "Contenitore titolato per mappe e schemi") { onDismiss(); onInsertFrame() }
-            SheetMenuRow(VgLineIcons.Grid, "Inserisci Tabella", "Tabella con celle modificabili e righe/colonne dinamiche") { onDismiss(); onInsertTable() }
-            SheetMenuRow(VgLineIcons.Text, "Inserisci Formula LaTeX", "Formula matematica nitida offline con simboli rapidi") { onDismiss(); onInsertFormula() }
-            SheetMenuRow(VgLineIcons.Search, "✦ AI Studio", "Riassunti, punti chiave, quiz, chat e ChatGPT/Gemini") { onDismiss(); onAiStudio() }
+            SheetMenuRow(VgLineIcons.Shapes, l10n("Inserisci Cornice", "Insert Frame"), l10n("Contenitore titolato per mappe e schemi", "Titled container for concept maps and diagrams")) { onDismiss(); onInsertFrame() }
+            SheetMenuRow(VgLineIcons.Grid, l10n("Inserisci Tabella", "Insert Table"), l10n("Tabella con celle modificabili e righe/colonne dinamiche", "Editable table with dynamic rows and columns")) { onDismiss(); onInsertTable() }
+            SheetMenuRow(VgLineIcons.Text, l10n("Inserisci Formula LaTeX", "Insert LaTeX Formula"), l10n("Formula matematica nitida offline con simboli rapidi", "Crisp offline math formula with quick symbols")) { onDismiss(); onInsertFormula() }
+            SheetMenuRow(VgLineIcons.Search, "✦ AI Studio", l10n("Riassunti, punti chiave, quiz, chat e ChatGPT/Gemini", "Summaries, key points, quizzes, chat, and ChatGPT/Gemini")) { onDismiss(); onAiStudio() }
             if (vm.listFrames().isNotEmpty()) {
-                SheetMenuRow(VgLineIcons.Bookmark, "Vai a Cornice…", "Salta rapidamente tra le sezioni della mappa") { onDismiss(); onFramesNavigator() }
+                SheetMenuRow(VgLineIcons.Bookmark, l10n("Vai a Cornice…", "Jump to Frame…"), l10n("Salta rapidamente tra le sezioni della mappa", "Quickly jump between map sections")) { onDismiss(); onFramesNavigator() }
             }
 
             SheetSectionHeader(stringResource(R.string.settings_section_ui))
@@ -276,13 +277,17 @@ internal fun DocumentMenuSideSheet(
             }
             SheetMenuRow(VgLineIcons.Swap, stringResource(R.string.editor_toolbar_customize), stringResource(R.string.desc_toolbar_customize)) { onDismiss(); onCustomizeToolbar() }
             SheetMenuRow(VgLineIcons.Eye, stringResource(R.string.editor_focus_mode), stringResource(R.string.desc_focus)) { onDismiss(); vm.toggleFocusMode() }
-            SheetMenuRow(VgLineIcons.Sparkles, "Modalità Presentazione", "Schermo intero con Penna Laser e annotazioni temporanee") { onDismiss(); vm.enterPresentationMode() }
+            SheetMenuRow(VgLineIcons.Sparkles, l10n("Modalità Presentazione", "Presentation mode"), l10n("Schermo intero con Penna Laser e annotazioni temporanee", "Full screen with laser pointer and temporary annotations")) { onDismiss(); vm.enterPresentationMode() }
 
             SheetSectionHeader(stringResource(R.string.settings_section_input))
             SheetMenuRow(
                 VgLineIcons.EditPen,
-                if (state.fingerDrawingEnabled) "Disegno con il dito: attivo" else "Disegno con il dito: disattivo",
-                "Scrivi anche con 1 dito (2 dita per scorrere e zoomare)",
+                if (state.fingerDrawingEnabled) {
+                    l10n("Disegno con il dito: attivo", "Finger drawing: on")
+                } else {
+                    l10n("Disegno con il dito: disattivo", "Finger drawing: off")
+                },
+                l10n("Scrivi anche con 1 dito (2 dita per scorrere e zoomare)", "Also draw with 1 finger (2 fingers to pan and zoom)"),
             ) { vm.setFingerDrawingEnabled(!state.fingerDrawingEnabled) }
             SheetMenuRow(
                 VgLineIcons.Sparkles,
@@ -296,7 +301,7 @@ internal fun DocumentMenuSideSheet(
             ) { vm.toggleScribbleToErase() }
 
             SheetSectionHeader(stringResource(R.string.settings_section_doc))
-            SheetMenuRow(VgLineIcons.Sparkles, "Registrazioni audio", "Visualizza e gestisci tutte le registrazioni della nota") { onDismiss(); onAudioPanel() }
+            SheetMenuRow(VgLineIcons.Sparkles, l10n("Registrazioni audio", "Audio recordings"), l10n("Visualizza e gestisci tutte le registrazioni della nota", "View and manage all recordings in this note")) { onDismiss(); onAudioPanel() }
             SheetMenuRow(VgLineIcons.CameraScan, stringResource(R.string.editor_scan_document), stringResource(R.string.desc_scan_document)) { onDismiss(); onScanDocument() }
             SheetMenuRow(VgLineIcons.ShareExport, stringResource(R.string.editor_export), stringResource(R.string.desc_export)) { onDismiss(); onExport() }
             if (vm.hasPdfPages()) {
@@ -527,9 +532,10 @@ internal fun LinksSideSheet(
     val documents = remember(allDocumentsRaw, lockedIds, currentDocId) {
         allDocumentsRaw.filter { it.id == currentDocId || it.id !in lockedIds }
     }
-    val titles = remember(allDocumentsRaw, lockedIds, currentDocId) {
+    val lockedNoteTitle = l10n("Nota protetta", "Locked note")
+    val titles = remember(allDocumentsRaw, lockedIds, currentDocId, lockedNoteTitle) {
         allDocumentsRaw.associate { doc ->
-            val safeTitle = if (doc.id != currentDocId && doc.id in lockedIds) "Nota protetta" else doc.title
+            val safeTitle = if (doc.id != currentDocId && doc.id in lockedIds) lockedNoteTitle else doc.title
             doc.id to safeTitle
         }
     }
@@ -637,7 +643,11 @@ internal fun LinksSideSheet(
                                     headlineContent = { Text(bm.title, fontWeight = FontWeight.Medium) },
                                     supportingContent = {
                                         Text(
-                                            if (bm.pageIndex != null) "Segnalibro · Pagina ${bm.pageIndex!! + 1}" else "Segnalibro · Zona tela",
+                                            if (bm.pageIndex != null) {
+                                                l10n("Segnalibro · Pagina ${bm.pageIndex!! + 1}", "Bookmark · Page ${bm.pageIndex!! + 1}")
+                                            } else {
+                                                l10n("Segnalibro · Zona tela", "Bookmark · Canvas area")
+                                            },
                                             style = MaterialTheme.typography.labelSmall,
                                         )
                                     },
@@ -1054,19 +1064,26 @@ internal fun BookmarksSideSheet(
     val allBookmarks = remember(allBookmarksRaw, lockedIds, currentDocId) {
         allBookmarksRaw.filter { it.documentId == currentDocId || it.documentId !in lockedIds }
     }
-    val docTitles = remember(docs, lockedIds, currentDocId) {
+    val lockedDocTitle = l10n("Nota protetta", "Locked note")
+    val docTitles = remember(docs, lockedIds, currentDocId, lockedDocTitle) {
         docs.associate { doc ->
-            doc.id to if (doc.id != currentDocId && doc.id in lockedIds) "Nota protetta" else doc.title
+            doc.id to if (doc.id != currentDocId && doc.id in lockedIds) lockedDocTitle else doc.title
         }
     }
     var activeTab by remember { mutableStateOf(0) } // 0 = Questa nota, 1 = Tutte le note
-    val suggestedBookmarkTitle = remember(docBookmarks.size) {
-        vm.currentPageDisplay()?.let { (cur, _) -> "Pag. $cur" } ?: "Segnalibro #${docBookmarks.size + 1}"
+    val pageShortPrefix = l10n("Pag.", "Page")
+    val bookmarkPrefix = l10n("Segnalibro", "Bookmark")
+    val suggestedBookmarkTitle = remember(docBookmarks.size, pageShortPrefix, bookmarkPrefix) {
+        vm.currentPageDisplay()?.let { (cur, _) -> "$pageShortPrefix $cur" } ?: "$bookmarkPrefix #${docBookmarks.size + 1}"
     }
     var newTitle by remember(suggestedBookmarkTitle) { mutableStateOf(suggestedBookmarkTitle) }
     var selectedColor by remember { mutableStateOf(com.notebelle.core.model.Bookmark.DEFAULT_COLOR) }
-    val quickPresets = remember(suggestedBookmarkTitle) {
-        listOf(suggestedBookmarkTitle, "Importante", "Esame", "Da rivedere", "Formula").distinct()
+    val presetImportant = l10n("Importante", "Important")
+    val presetExam = l10n("Esame", "Exam")
+    val presetReview = l10n("Da rivedere", "Review")
+    val presetFormula = l10n("Formula", "Formula")
+    val quickPresets = remember(suggestedBookmarkTitle, presetImportant, presetExam, presetReview, presetFormula) {
+        listOf(suggestedBookmarkTitle, presetImportant, presetExam, presetReview, presetFormula).distinct()
     }
 
     val displayed = if (activeTab == 0) docBookmarks else allBookmarks
@@ -1093,12 +1110,15 @@ internal fun BookmarksSideSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(
-                            text = "Mostra segnalibri visivi",
+                            text = l10n("Mostra segnalibri visivi", "Show visual bookmarks"),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
-                            text = "Linguette sul bordo destro e bandierine sul foglio",
+                            text = l10n(
+                                "Linguette sul bordo destro e bandierine sul foglio",
+                                "Right-edge tabs and on-page bookmark flags",
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

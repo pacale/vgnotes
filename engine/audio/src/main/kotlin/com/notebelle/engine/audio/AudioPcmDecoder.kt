@@ -3,6 +3,7 @@ package com.notebelle.engine.audio
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import com.notebelle.core.model.l10nText
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -30,7 +31,7 @@ object AudioPcmDecoder {
         outPcm16kFile: File,
         isCancelled: () -> Boolean = { false },
     ): Long {
-        require(audioFile.isFile) { "File audio non trovato: ${audioFile.name}" }
+        require(audioFile.isFile) { l10nText(it = "File audio non trovato: ${audioFile.name}", en = "Audio file not found: ${audioFile.name}") }
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
@@ -46,7 +47,7 @@ object AudioPcmDecoder {
                     break
                 }
             }
-            require(trackIdx >= 0 && trackFormat != null) { "Nessuna traccia audio nel file" }
+            require(trackIdx >= 0 && trackFormat != null) { l10nText(it = "Nessuna traccia audio nel file", en = "No audio track in file") }
             extractor.selectTrack(trackIdx)
 
             val mime = trackFormat.getString(MediaFormat.KEY_MIME)!!

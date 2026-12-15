@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import com.notebelle.core.designsystem.icons.VgLineIcons
 import com.notebelle.core.designsystem.icons.VgPenTipIcon
 import com.notebelle.core.designsystem.icons.VgPenTipStyle
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.ArcMenuAction
 import com.notebelle.core.model.BrushType
@@ -130,7 +131,7 @@ internal fun ArcMenuOverlay(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Chiudi Arc Menu",
+                                contentDescription = l10n("Chiudi Arc Menu", "Close Arc Menu"),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(22.dp),
                             )
@@ -244,17 +245,18 @@ private fun isArcActionSelected(action: ArcMenuAction, state: EditorUiState): Bo
     else -> false
 }
 
+@Composable
 private fun arcActionShortLabel(action: ArcMenuAction): String = when (action) {
-    ArcMenuAction.PEN -> "Penna"
-    ArcMenuAction.PENCIL -> "Matita"
-    ArcMenuAction.HIGHLIGHTER -> "Evid."
-    ArcMenuAction.ERASER -> "Gomma"
-    ArcMenuAction.SELECT -> "Selez."
-    ArcMenuAction.TEXT -> "Testo"
-    ArcMenuAction.UNDO -> "Annulla"
-    ArcMenuAction.REDO -> "Riprist."
-    ArcMenuAction.BOOKMARKS -> "Segnal."
-    ArcMenuAction.RULER -> "Righello"
-    ArcMenuAction.PEN_BOX -> "Astuccio"
+    ArcMenuAction.PEN -> l10n("Penna", "Pen")
+    ArcMenuAction.PENCIL -> l10n("Matita", "Pencil")
+    ArcMenuAction.HIGHLIGHTER -> l10n("Evid.", "Highl.")
+    ArcMenuAction.ERASER -> l10n("Gomma", "Eraser")
+    ArcMenuAction.SELECT -> l10n("Selez.", "Select")
+    ArcMenuAction.TEXT -> l10n("Testo", "Text")
+    ArcMenuAction.UNDO -> l10n("Annulla", "Undo")
+    ArcMenuAction.REDO -> l10n("Riprist.", "Redo")
+    ArcMenuAction.BOOKMARKS -> l10n("Segnal.", "Bookm.")
+    ArcMenuAction.RULER -> l10n("Righello", "Ruler")
+    ArcMenuAction.PEN_BOX -> l10n("Astuccio", "Pen Box")
     ArcMenuAction.FOCUS_MODE -> "Focus"
 }

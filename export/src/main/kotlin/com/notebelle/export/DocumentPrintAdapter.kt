@@ -111,7 +111,7 @@ object DocumentPrintHelper {
         ) {
             val file = tempPdf
             if (file == null || !file.exists()) {
-                callback.onWriteFailed("File PDF di stampa non disponibile")
+                callback.onWriteFailed(com.notebelle.core.model.l10nText("File PDF di stampa non disponibile", "Print PDF file unavailable"))
                 return
             }
             if (cancellationSignal?.isCanceled == true) {

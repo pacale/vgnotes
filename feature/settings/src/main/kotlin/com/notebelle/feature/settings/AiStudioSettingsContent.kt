@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
+import com.notebelle.core.model.l10nText
 
 data class AiModelPresetUi(
     val id: String,
@@ -113,9 +114,9 @@ fun defaultAiProvidersUi(): List<AiProviderUi> = listOf(
         defaultBaseUrl = "https://generativelanguage.googleapis.com/v1beta",
         apiKeyRequired = true,
         presets = listOf(
-            AiModelPresetUi("gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite", true, "Free tier · Veloce"),
-            AiModelPresetUi("gemini-flash-latest", "Gemini Flash (Latest)", true, "Sempre aggiornato"),
-            AiModelPresetUi("gemini-3.8-flash", "Gemini 3.8 Flash", true, "Avanzato"),
+            AiModelPresetUi("gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite", true, l10nText("Free tier · Veloce", "Free tier · Fast")),
+            AiModelPresetUi("gemini-flash-latest", "Gemini Flash (Latest)", true, l10nText("Sempre aggiornato", "Always up to date")),
+            AiModelPresetUi("gemini-3.8-flash", "Gemini 3.8 Flash", true, l10nText("Avanzato", "Advanced")),
         ),
     ),
     AiProviderUi(
@@ -125,8 +126,8 @@ fun defaultAiProvidersUi(): List<AiProviderUi> = listOf(
         defaultBaseUrl = "https://openrouter.ai/api/v1",
         apiKeyRequired = true,
         presets = listOf(
-            AiModelPresetUi("deepseek/deepseek-chat-v3-0324:free", "DeepSeek V3 (Free)", false, "Gratis · Solo testo"),
-            AiModelPresetUi("meta-llama/llama-3.3-70b-instruct:free", "Llama 3.3 70B (Free)", false, "Gratis · Solo testo"),
+            AiModelPresetUi("deepseek/deepseek-chat-v3-0324:free", "DeepSeek V3 (Free)", false, l10nText("Gratis · Solo testo", "Free · Text only")),
+            AiModelPresetUi("meta-llama/llama-3.3-70b-instruct:free", "Llama 3.3 70B (Free)", false, l10nText("Gratis · Solo testo", "Free · Text only")),
         ),
     ),
     AiProviderUi(
@@ -136,7 +137,7 @@ fun defaultAiProvidersUi(): List<AiProviderUi> = listOf(
         defaultBaseUrl = "https://api.groq.com/openai/v1",
         apiKeyRequired = false,
         presets = listOf(
-            AiModelPresetUi("llama-3.3-70b-versatile", "Groq · Llama 3.3 70B", false, "Solo testo"),
+            AiModelPresetUi("llama-3.3-70b-versatile", "Groq · Llama 3.3 70B", false, l10nText("Solo testo", "Text only")),
             AiModelPresetUi("meta-llama/llama-4-scout-17b-16e-instruct", "Groq · Llama 4 Scout", true, "Vision"),
         ),
     ),
@@ -281,14 +282,14 @@ internal fun AiStudioSettingsContent(
                         OutlinedTextField(
                             value = customUrlDraft,
                             onValueChange = { customUrlDraft = it },
-                            label = { Text("URL Chat Web") },
+                            label = { Text(l10n("URL Chat Web", "Web Chat URL")) },
                             placeholder = { Text("https://duck.ai") },
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f),
                         )
                         OutlinedButton(onClick = { onCustomWebUrlChange(customUrlDraft.trim()) }) {
-                            Text("Applica")
+                            Text(l10n("Applica", "Apply"))
                         }
                     }
                 }
@@ -417,7 +418,7 @@ internal fun AiStudioSettingsContent(
                     OutlinedTextField(
                         value = customBaseUrl,
                         onValueChange = { customBaseUrl = it },
-                        label = { Text("URL Endpoint") },
+                        label = { Text(l10n("URL Endpoint", "Endpoint URL")) },
                         placeholder = { Text("https://api.groq.com/openai/v1") },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
@@ -431,7 +432,10 @@ internal fun AiStudioSettingsContent(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                text = "Connessione HTTP non cifrata: consentita solo su rete locale (LAN/localhost). Usa https:// per server su Internet.",
+                                text = l10n(
+                                    "Connessione HTTP non cifrata: consentita solo su rete locale (LAN/localhost). Usa https:// per server su Internet.",
+                                    "Unencrypted HTTP connection: allowed only on local network (LAN/localhost). Use https:// for internet servers.",
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = VgTheme.colors.warningFg,
                                 modifier = Modifier.padding(10.dp),
@@ -447,13 +451,27 @@ internal fun AiStudioSettingsContent(
                     label = {
                         Text(
                             when {
-                                hasSavedKeyForProvider -> "API Key ${activeProvider.label} (cifrata e salvata)"
-                                !activeProvider.apiKeyRequired -> "API Key (opzionale per Ollama locale)"
+                                hasSavedKeyForProvider -> l10n(
+                                    "API Key ${activeProvider.label} (cifrata e salvata)",
+                                    "${activeProvider.label} API Key (encrypted and saved)",
+                                )
+                                !activeProvider.apiKeyRequired -> l10n(
+                                    "API Key (opzionale per Ollama locale)",
+                                    "API Key (optional for local Ollama)",
+                                )
                                 else -> "API Key (${activeProvider.label})"
                             },
                         )
                     },
-                    placeholder = { Text(if (hasSavedKeyForProvider) "Lascia vuoto per mantenere quella salvata" else "Incolla la tua API Key…") },
+                    placeholder = {
+                        Text(
+                            if (hasSavedKeyForProvider) {
+                                l10n("Lascia vuoto per mantenere quella salvata", "Leave blank to keep saved key")
+                            } else {
+                                l10n("Incolla la tua API Key…", "Paste your API Key…")
+                            },
+                        )
+                    },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
@@ -467,7 +485,11 @@ internal fun AiStudioSettingsContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("Modello attivo", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            l10n("Modello attivo", "Active model"),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
                         TextButton(
                             onClick = {
                                 onFetchModels(providerId, customBaseUrl, apiKeyDraft.trim().takeIf { it.isNotEmpty() })
@@ -482,8 +504,11 @@ internal fun AiStudioSettingsContent(
                                 Spacer(Modifier.size(4.dp))
                             }
                             Text(
-                                if (hasLiveForProvider) "${state.discoveredModels.size} modelli disponibili"
-                                else "Cerca modelli disponibili",
+                                if (hasLiveForProvider) {
+                                    l10n("${state.discoveredModels.size} modelli disponibili", "${state.discoveredModels.size} models available")
+                                } else {
+                                    l10n("Cerca modelli disponibili", "Browse available models")
+                                },
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }
@@ -532,7 +557,7 @@ internal fun AiStudioSettingsContent(
                                 color = if (supportsVision) VgTheme.colors.infoBg else VgTheme.colors.warningBg,
                             ) {
                                 Text(
-                                    text = if (supportsVision) "Vision ✓" else "Solo testo",
+                                    text = if (supportsVision) "Vision ✓" else l10n("Solo testo", "Text only"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (supportsVision) VgTheme.colors.infoFg else VgTheme.colors.warningFg,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -540,7 +565,7 @@ internal fun AiStudioSettingsContent(
                             }
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = "Scegli modello",
+                                contentDescription = l10n("Scegli modello", "Choose model"),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -553,7 +578,11 @@ internal fun AiStudioSettingsContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            text = if (supportsVision) "Supporto immagini (Vision) attivo" else "Modello solo testo (Vision disattiva)",
+                            text = if (supportsVision) {
+                                l10n("Supporto immagini (Vision) attivo", "Image support (Vision) enabled")
+                            } else {
+                                l10n("Modello solo testo (Vision disattiva)", "Text-only model (Vision disabled)")
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -665,8 +694,22 @@ internal fun AiStudioSettingsContent(
     if (confirmClearKey) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmClearKey = false },
-            title = { Text("Rimuovi API Key ${activeProvider.label}?") },
-            text = { Text("La chiave cifrata salvata per ${activeProvider.label} verrà eliminata dal dispositivo.") },
+            title = {
+                Text(
+                    l10n(
+                        "Rimuovi API Key ${activeProvider.label}?",
+                        "Remove ${activeProvider.label} API Key?",
+                    ),
+                )
+            },
+            text = {
+                Text(
+                    l10n(
+                        "La chiave cifrata salvata per ${activeProvider.label} verrà eliminata dal dispositivo.",
+                        "The saved encrypted key for ${activeProvider.label} will be removed from this device.",
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -674,11 +717,11 @@ internal fun AiStudioSettingsContent(
                         onClearApiKey(providerId)
                     },
                 ) {
-                    Text("Rimuovi", color = MaterialTheme.colorScheme.error)
+                    Text(l10n("Rimuovi", "Remove"), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClearKey = false }) { Text("Annulla") }
+                TextButton(onClick = { confirmClearKey = false }) { Text(l10n("Annulla", "Cancel")) }
             },
         )
     }
@@ -686,8 +729,22 @@ internal fun AiStudioSettingsContent(
     if (confirmClearWebCookies) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmClearWebCookies = false },
-            title = { Text("Cancella cookie e sessioni Web AI?") },
-            text = { Text("Verranno disconnessi tutti gli account web (ChatGPT, Gemini, Claude, Perplexity) aperti nel pannello laterale.") },
+            title = {
+                Text(
+                    l10n(
+                        "Cancella cookie e sessioni Web AI?",
+                        "Clear Web AI cookies and sessions?",
+                    ),
+                )
+            },
+            text = {
+                Text(
+                    l10n(
+                        "Verranno disconnessi tutti gli account web (ChatGPT, Gemini, Claude, Perplexity) aperti nel pannello laterale.",
+                        "All web accounts (ChatGPT, Gemini, Claude, Perplexity) signed in through the side panel will be signed out.",
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -695,11 +752,11 @@ internal fun AiStudioSettingsContent(
                         onClearWebAiCookies()
                     },
                 ) {
-                    Text("Cancella", color = MaterialTheme.colorScheme.error)
+                    Text(l10n("Cancella", "Clear"), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClearWebCookies = false }) { Text("Annulla") }
+                TextButton(onClick = { confirmClearWebCookies = false }) { Text(l10n("Annulla", "Cancel")) }
             },
         )
     }

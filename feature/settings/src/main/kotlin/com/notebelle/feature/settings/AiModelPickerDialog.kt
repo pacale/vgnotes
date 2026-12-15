@@ -1,5 +1,6 @@
 package com.notebelle.feature.settings
 
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -134,7 +135,7 @@ fun AiModelPickerDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Modelli · $providerLabel",
+                            text = l10n("Modelli · $providerLabel", "Models · $providerLabel"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -142,9 +143,18 @@ fun AiModelPickerDialog(
                         )
                         Text(
                             text = when {
-                                loading -> "Verifica modelli disponibili per questa chiave API…"
-                                isLiveList -> "${models.size} modelli disponibili per la tua chiave"
-                                else -> "Inserisci la chiave API e premi Aggiorna per vedere i modelli disponibili"
+                                loading -> l10n(
+                                    "Verifica modelli disponibili per questa chiave API…",
+                                    "Checking available models for this API key…",
+                                )
+                                isLiveList -> l10n(
+                                    "${models.size} modelli disponibili per la tua chiave",
+                                    "${models.size} models available for your key",
+                                )
+                                else -> l10n(
+                                    "Inserisci la chiave API e premi Aggiorna per vedere i modelli disponibili",
+                                    "Enter your API key and tap Refresh to see available models",
+                                )
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -157,11 +167,14 @@ fun AiModelPickerDialog(
                         )
                     } else {
                         IconButton(onClick = onRefresh, modifier = Modifier.testTag("ai-models-refresh")) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Aggiorna modelli dall'API")
+                            Icon(
+                                Icons.Default.Refresh,
+                                contentDescription = l10n("Aggiorna modelli dall'API", "Refresh models from API"),
+                            )
                         }
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Chiudi")
+                        Icon(Icons.Default.Close, contentDescription = l10n("Chiudi", "Close"))
                     }
                 }
 
@@ -175,12 +188,23 @@ fun AiModelPickerDialog(
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Cerca modello (es. gemini, claude, gpt, free, qwen)…") },
+                        placeholder = {
+                            Text(
+                                l10n(
+                                    "Cerca modello (es. gemini, claude, gpt, free, qwen)…",
+                                    "Search model (e.g. gemini, claude, gpt, free, qwen)…",
+                                ),
+                            )
+                        },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { query = "" }, modifier = Modifier.size(28.dp)) {
-                                    Icon(Icons.Default.Close, contentDescription = "Pulisci", modifier = Modifier.size(16.dp))
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = l10n("Pulisci", "Clear"),
+                                        modifier = Modifier.size(16.dp),
+                                    )
                                 }
                             }
                         },
@@ -196,7 +220,12 @@ fun AiModelPickerDialog(
                         FilterChip(
                             selected = filter == ModelFilter.ALL,
                             onClick = { filter = ModelFilter.ALL },
-                            label = { Text("Tutti (${models.size})", style = MaterialTheme.typography.labelSmall) },
+                            label = {
+                                Text(
+                                    l10n("Tutti (${models.size})", "All (${models.size})"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            },
                         )
                         FilterChip(
                             selected = filter == ModelFilter.VISION,
@@ -207,7 +236,7 @@ fun AiModelPickerDialog(
                             FilterChip(
                                 selected = filter == ModelFilter.FREE,
                                 onClick = { filter = ModelFilter.FREE },
-                                label = { Text("Gratis", style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(l10n("Gratis", "Free"), style = MaterialTheme.typography.labelSmall) },
                             )
                         }
                     }
@@ -246,9 +275,12 @@ fun AiModelPickerDialog(
                         ) {
                             Text(
                                 text = when {
-                                    loading -> "Verifica dei modelli abilitati in corso…"
-                                    query.isNotBlank() -> "Nessun modello trovato per «$query»"
-                                    else -> "Nessun modello caricato: inserisci la chiave API e premi il tasto Aggiorna in alto."
+                                    loading -> l10n("Verifica dei modelli abilitati in corso…", "Checking enabled models…")
+                                    query.isNotBlank() -> l10n("Nessun modello trovato per «$query»", "No models found for \"$query\"")
+                                    else -> l10n(
+                                        "Nessun modello caricato: inserisci la chiave API e premi il tasto Aggiorna in alto.",
+                                        "No models loaded: enter your API key and tap Refresh above.",
+                                    )
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -272,7 +304,7 @@ fun AiModelPickerDialog(
                                         )
                                     },
                                 ) {
-                                    Text("Usa ID personalizzato «$customId»")
+                                    Text(l10n("Usa ID personalizzato «$customId»", "Use custom ID \"$customId\""))
                                 }
                             }
                         }
@@ -358,7 +390,7 @@ private fun AiModelRowCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ModelMetaPill(
-                        text = if (model.supportsVision) "Vision ✓" else "Solo testo",
+                        text = if (model.supportsVision) "Vision ✓" else l10n("Solo testo", "Text only"),
                         bg = if (model.supportsVision) VgTheme.colors.infoBg else VgTheme.colors.warningBg,
                         fg = if (model.supportsVision) VgTheme.colors.infoFg else VgTheme.colors.warningFg,
                     )
@@ -381,7 +413,7 @@ private fun AiModelRowCard(
             if (selected) {
                 Icon(
                     imageVector = Icons.Default.Check,
-                    contentDescription = "Selezionato",
+                    contentDescription = l10n("Selezionato", "Selected"),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                 )

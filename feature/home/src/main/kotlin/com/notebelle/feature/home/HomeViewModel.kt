@@ -15,6 +15,7 @@ import com.notebelle.core.model.Tag
 import com.notebelle.core.model.TargetType
 import com.notebelle.core.model.Template
 import com.notebelle.core.model.TrashItem
+import com.notebelle.core.model.l10nText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -227,7 +228,7 @@ class HomeViewModel(
         viewModelScope.launch {
             val nb = orgRepo.createNotebook(title)
             // Crea una sezione di default trasparente così l'utente può subito aggiungere note.
-            val defaultSec = orgRepo.createSection(nb.id, DEFAULT_SECTION_TITLE)
+            val defaultSec = orgRepo.createSection(nb.id, defaultSectionTitle)
             selectedNotebook.value = nb.id
             selectedSection.value = defaultSec.id
             selectedTag.value = null
@@ -290,7 +291,7 @@ class HomeViewModel(
 
     private suspend fun ensureDefaultSectionForNotebook(notebookId: String): String {
         val existing = orgRepo.sections(notebookId).first().firstOrNull()
-        return existing?.id ?: orgRepo.createSection(notebookId, DEFAULT_SECTION_TITLE).id
+        return existing?.id ?: orgRepo.createSection(notebookId, defaultSectionTitle).id
     }
 
     fun createDocument(
@@ -308,7 +309,7 @@ class HomeViewModel(
                 ?: selectedNotebook.value
                 ?: uiState.value.selectedNotebookId
                 ?: orgRepo.notebooks.first().firstOrNull()?.id
-                ?: orgRepo.createNotebook(DEFAULT_NOTEBOOK_TITLE).id
+                ?: orgRepo.createNotebook(defaultNotebookTitle).id
             val sectionId = ensureDefaultSectionForNotebook(nbId)
             selectedNotebook.value = nbId
             selectedSection.value = sectionId
@@ -331,11 +332,11 @@ class HomeViewModel(
                 ?: selectedNotebook.value
                 ?: uiState.value.selectedNotebookId
                 ?: orgRepo.notebooks.first().firstOrNull()?.id
-                ?: orgRepo.createNotebook(DEFAULT_NOTEBOOK_TITLE).id
+                ?: orgRepo.createNotebook(defaultNotebookTitle).id
             val sectionId = ensureDefaultSectionForNotebook(nbId)
             selectedNotebook.value = nbId
             selectedSection.value = sectionId
-            val cleanTitle = title.trim().ifBlank { "Documento PDF" }
+            val cleanTitle = title.trim().ifBlank { l10nText(it = "Documento PDF", en = "PDF document") }
             val doc = orgRepo.createDocument(
                 sectionId = sectionId,
                 title = cleanTitle,
@@ -377,17 +378,17 @@ class HomeViewModel(
                         return@withContext HomeImportSummary(
                             documentId = null,
                             title = fallbackTitle,
-                            format = "Sconosciuto",
+                            format = l10nText(it = "Sconosciuto", en = "Unknown"),
                             objectCount = 0,
                             notes = emptyList(),
-                            warnings = listOf("Impossibile leggere il file selezionato."),
+                            warnings = listOf(l10nText(it = "Impossibile leggere il file selezionato.", en = "Unable to read the selected file.")),
                         )
                     }
                     val nbId = targetNotebookId
                         ?: selectedNotebook.value
                         ?: uiState.value.selectedNotebookId
                         ?: orgRepo.notebooks.first().firstOrNull()?.id
-                        ?: orgRepo.createNotebook(DEFAULT_NOTEBOOK_TITLE).id
+                        ?: orgRepo.createNotebook(defaultNotebookTitle).id
                     val sectionId = ensureDefaultSectionForNotebook(nbId)
                     selectedNotebook.value = nbId
                     selectedSection.value = sectionId
@@ -409,7 +410,7 @@ class HomeViewModel(
                     if (isVgDoc) {
                         val createdDoc = orgRepo.createDocument(
                             sectionId = sectionId,
-                            title = fallbackTitle.ifBlank { "Nota VGnotes" },
+                            title = fallbackTitle.ifBlank { l10nText(it = "Nota VGnotes", en = "VGnotes note") },
                             canvasType = CanvasType.PAGED,
                         )
                         val imported = runCatching {
@@ -426,7 +427,7 @@ class HomeViewModel(
                             orgRepo.deleteDocument(createdDoc.id)
                             return@withContext HomeImportSummary(
                                 null, fallbackTitle, "VGnotes (.vgdoc)", 0, emptyList(),
-                                listOf("Archivio .vgdoc/.nbdoc danneggiato o non valido."),
+                                listOf(l10nText(it = "Archivio .vgdoc/.nbdoc danneggiato o non valido.", en = "Corrupted or invalid .vgdoc/.nbdoc archive.")),
                             )
                         }
                         if (imported.importedAudioFiles > 0) {
@@ -441,8 +442,14 @@ class HomeViewModel(
                             format = "VGnotes (.vgdoc)",
                             objectCount = imported.scene.objects.size,
                             notes = listOf(
-                                "${imported.scene.objects.size} elementi importati",
-                                "${imported.importedAssetIds.size} asset preservati",
+                                l10nText(
+                                    it = "${imported.scene.objects.size} elementi importati",
+                                    en = "${imported.scene.objects.size} items imported",
+                                ),
+                                l10nText(
+                                    it = "${imported.importedAssetIds.size} asset preservati",
+                                    en = "${imported.importedAssetIds.size} assets preserved",
+                                ),
                             ),
                             warnings = emptyList(),
                         )
@@ -451,7 +458,7 @@ class HomeViewModel(
                     // Altrimenti importa come StarNote (.note) offline in streaming da disco
                     val createdDoc = orgRepo.createDocument(
                         sectionId = sectionId,
-                        title = fallbackTitle.ifBlank { "Nota StarNote" },
+                        title = fallbackTitle.ifBlank { l10nText(it = "Nota StarNote", en = "StarNote note") },
                         canvasType = CanvasType.PAGED,
                         template = Template.BLANK,
                         paperColor = PaperColor.WHITE,
@@ -573,7 +580,7 @@ class HomeViewModel(
     }
 
     private companion object {
-        const val DEFAULT_NOTEBOOK_TITLE = "Personale"
-        const val DEFAULT_SECTION_TITLE = "Generale"
+        val defaultNotebookTitle: String get() = l10nText(it = "Personale", en = "Personal")
+        val defaultSectionTitle: String get() = l10nText(it = "Generale", en = "General")
     }
 }

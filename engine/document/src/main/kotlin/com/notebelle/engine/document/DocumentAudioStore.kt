@@ -4,6 +4,7 @@ import com.notebelle.core.model.AudioMarker
 import com.notebelle.core.model.AudioTrackMeta
 import com.notebelle.core.model.AudioTranscript
 import com.notebelle.core.model.DocumentAudioManifest
+import com.notebelle.core.model.l10nText
 import java.io.File
 import java.util.UUID
 import kotlinx.serialization.encodeToString
@@ -82,7 +83,7 @@ class DocumentAudioStore(private val rootDir: File) {
         val marker = AudioMarker(
             id = UUID.randomUUID().toString(),
             positionMs = positionMs.coerceAtLeast(0L),
-            label = label.trim().ifBlank { "Segnalibro" },
+            label = label.trim().ifBlank { l10nText(it = "Segnalibro", en = "Bookmark") },
             createdAtMs = System.currentTimeMillis(),
         )
         val updated = readManifestRaw(documentId).tracks.map { t ->

@@ -5,6 +5,7 @@ import com.notebelle.core.data.db.BookmarkEntity
 import com.notebelle.core.data.db.BookmarkPinEntity
 import com.notebelle.core.model.Bookmark
 import com.notebelle.core.model.BookmarkPin
+import com.notebelle.core.model.l10nText
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,7 +38,7 @@ class BookmarkRepository @Inject constructor(
         val bookmark = Bookmark(
             id = UUID.randomUUID().toString(),
             documentId = documentId,
-            title = title.trim().ifBlank { "Segnalibro" },
+            title = title.trim().ifBlank { l10nText("Segnalibro", "Bookmark") },
             colorArgb = colorArgb,
             worldX = worldX,
             worldY = worldY,

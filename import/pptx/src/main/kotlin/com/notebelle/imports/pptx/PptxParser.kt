@@ -73,7 +73,13 @@ object PptxParser {
         ZipFile(pptxFile).use { zip ->
             val themeColors = parseThemeColors(zip)
             val presDoc = readXml(zip, "ppt/presentation.xml")
-                ?: throw IllegalArgumentException("File PPTX non valido: ppt/presentation.xml mancante")
+                ?: throw IllegalArgumentException(
+                    if (java.util.Locale.getDefault().language.equals("it", ignoreCase = true)) {
+                        "File PPTX non valido: ppt/presentation.xml mancante"
+                    } else {
+                        "Invalid PPTX file: missing ppt/presentation.xml"
+                    },
+                )
             val presRels = readRels(zip, "ppt/_rels/presentation.xml.rels", "ppt/")
 
             // Dimensioni reali della presentazione (default 16:9 960x540 pt)

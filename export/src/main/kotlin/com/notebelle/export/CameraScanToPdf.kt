@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import com.notebelle.core.model.l10nText
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
@@ -53,7 +54,7 @@ object CameraScanToPdf {
         bitmaps: List<Bitmap>,
         enhance: Boolean = true,
     ): ByteArray {
-        require(bitmaps.isNotEmpty()) { "Nessuna immagine da convertire in PDF" }
+        require(bitmaps.isNotEmpty()) { l10nText(it = "Nessuna immagine da convertire in PDF", en = "No images to convert to PDF") }
         runCatching { PDFBoxResourceLoader.init(context.applicationContext) }
         val doc = PDDocument()
         try {

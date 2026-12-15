@@ -4,6 +4,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.notebelle.core.model.l10nText
 import java.nio.charset.StandardCharsets
 import java.security.InvalidKeyException
 import java.security.KeyStore
@@ -33,13 +34,17 @@ object AiCredentialStore {
     fun decryptResult(stored: String): Result<String> {
         if (stored.isEmpty()) return Result.success("")
         if (!stored.startsWith(PREFIX_GCM)) {
-            return Result.failure(IllegalArgumentException("Formato chiave cifrata non valido"))
+            return Result.failure(
+                IllegalArgumentException(
+                    l10nText("Formato chiave cifrata non valido", "Invalid encrypted key format"),
+                ),
+            )
         }
         return runCatching {
             val raw = Base64.decode(stored.removePrefix(PREFIX_GCM), Base64.NO_WRAP)
-            if (raw.size < 14) error("Dati cifrati troncati")
+            if (raw.size < 14) error(l10nText("Dati cifrati troncati", "Truncated encrypted data"))
             val ivLen = raw[0].toInt() and 0xFF
-            if (ivLen <= 0 || 1 + ivLen >= raw.size) error("IV non valido")
+            if (ivLen <= 0 || 1 + ivLen >= raw.size) error(l10nText("IV non valido", "Invalid IV"))
             val iv = raw.copyOfRange(1, 1 + ivLen)
             val cipherBytes = raw.copyOfRange(1 + ivLen, raw.size)
             val key = getOrCreateKey(forceRecreate = false)

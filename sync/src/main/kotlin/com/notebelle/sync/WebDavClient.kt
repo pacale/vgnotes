@@ -2,6 +2,7 @@ package com.notebelle.sync
 
 import com.notebelle.core.data.network.LanCleartextPolicy
 import com.notebelle.core.model.RemoteBackupFile
+import com.notebelle.core.model.l10nText
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -42,10 +43,15 @@ class WebDavClient(
 
     fun normalizeBaseUrl(raw: String): String {
         val trimmed = raw.trim()
-        require(trimmed.isNotEmpty()) { "Inserisci l'URL del server WebDAV" }
+        require(trimmed.isNotEmpty()) {
+            l10nText(it = "Inserisci l'URL del server WebDAV", en = "Enter the WebDAV server URL")
+        }
         val lower = trimmed.lowercase(Locale.US)
         require(lower.startsWith("https://") || lower.startsWith("http://")) {
-            "L'URL deve iniziare con https:// (o http:// in rete locale)"
+            l10nText(
+                it = "L'URL deve iniziare con https:// (o http:// in rete locale)",
+                en = "URL must start with https:// (or http:// on a local network)",
+            )
         }
         val normalized = if (trimmed.endsWith("/")) trimmed else "$trimmed/"
         LanCleartextPolicy.requireHttpsOrPrivateLan(normalized)
@@ -71,19 +77,50 @@ class WebDavClient(
                 .build()
             http.newCall(req).execute().use { resp ->
                 when (resp.code) {
-                    in 200..299 -> "Connessione WebDAV riuscita (${resp.code})"
-                    401 -> error("Autenticazione fallita (401): controlla utente e password/app-password")
-                    403 -> error("Accesso negato (403): verifica i permessi sulla cartella")
-                    404 -> error("Cartella non trovata (404): verifica il percorso dell'URL")
+                    in 200..299 -> l10nText(
+                        it = "Connessione WebDAV riuscita (${resp.code})",
+                        en = "WebDAV connection successful (${resp.code})",
+                    )
+                    401 -> error(
+                        l10nText(
+                            it = "Autenticazione fallita (401): controlla utente e password/app-password",
+                            en = "Authentication failed (401): check username and password/app password",
+                        ),
+                    )
+                    403 -> error(
+                        l10nText(
+                            it = "Accesso negato (403): verifica i permessi sulla cartella",
+                            en = "Access denied (403): check folder permissions",
+                        ),
+                    )
+                    404 -> error(
+                        l10nText(
+                            it = "Cartella non trovata (404): verifica il percorso dell'URL",
+                            en = "Folder not found (404): check the URL path",
+                        ),
+                    )
                     405 -> {
                         // Alcuni server rispondono 405 su Depth:0 ma accettano OPTIONS
                         val optReq = Request.Builder().url(url).method("OPTIONS", null).withAuth(config).build()
                         http.newCall(optReq).execute().use { optResp ->
-                            if (optResp.isSuccessful) "Connessione WebDAV riuscita"
-                            else error("Risposta server non valida (HTTP ${optResp.code})")
+                            if (optResp.isSuccessful) {
+                                l10nText(it = "Connessione WebDAV riuscita", en = "WebDAV connection successful")
+                            } else {
+                                error(
+                                    l10nText(
+                                        it = "Risposta server non valida (HTTP ${optResp.code})",
+                                        en = "Invalid server response (HTTP ${optResp.code})",
+                                    ),
+                                )
+                            }
                         }
                     }
-                    else -> error("Errore server WebDAV (HTTP ${resp.code})")
+                    else -> error(
+                        l10nText(
+                            it = "Errore server WebDAV (HTTP ${resp.code})",
+                            en = "WebDAV server error (HTTP ${resp.code})",
+                        ),
+                    )
                 }
             }
         }
@@ -104,10 +141,15 @@ class WebDavClient(
                         val xml = resp.body?.string().orEmpty()
                         parsePropfindXml(xml, url)
                     }
-                    401 -> error("Credenziali WebDAV non valide (401)")
-                    403 -> error("Accesso negato alla cartella WebDAV (403)")
-                    404 -> error("Cartella remota non trovata (404)")
-                    else -> error("Impossibile elencare i backup (HTTP ${resp.code})")
+                    401 -> error(l10nText(it = "Credenziali WebDAV non valide (401)", en = "Invalid WebDAV credentials (401)"))
+                    403 -> error(l10nText(it = "Accesso negato alla cartella WebDAV (403)", en = "Access denied to WebDAV folder (403)"))
+                    404 -> error(l10nText(it = "Cartella remota non trovata (404)", en = "Remote folder not found (404)"))
+                    else -> error(
+                        l10nText(
+                            it = "Impossibile elencare i backup (HTTP ${resp.code})",
+                            en = "Unable to list backups (HTTP ${resp.code})",
+                        ),
+                    )
                 }
             }
         }
@@ -151,11 +193,16 @@ class WebDavClient(
             http.newCall(req).execute().use { resp ->
                 when (resp.code) {
                     in 200..299 -> targetUrl
-                    401 -> error("Credenziali WebDAV non valide (401)")
-                    403 -> error("Permesso di scrittura negato (403)")
-                    409, 404 -> error("Cartella di destinazione inesistente (${resp.code})")
-                    507 -> error("Spazio esaurito sul server WebDAV (507)")
-                    else -> error("Upload fallito (HTTP ${resp.code})")
+                    401 -> error(l10nText(it = "Credenziali WebDAV non valide (401)", en = "Invalid WebDAV credentials (401)"))
+                    403 -> error(l10nText(it = "Permesso di scrittura negato (403)", en = "Write permission denied (403)"))
+                    409, 404 -> error(
+                        l10nText(
+                            it = "Cartella di destinazione inesistente (${resp.code})",
+                            en = "Destination folder does not exist (${resp.code})",
+                        ),
+                    )
+                    507 -> error(l10nText(it = "Spazio esaurito sul server WebDAV (507)", en = "Insufficient storage on WebDAV server (507)"))
+                    else -> error(l10nText(it = "Upload fallito (HTTP ${resp.code})", en = "Upload failed (HTTP ${resp.code})"))
                 }
             }
         }
@@ -178,9 +225,9 @@ class WebDavClient(
                 .build()
             http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {
-                    error("Download fallito (HTTP ${resp.code})")
+                    error(l10nText(it = "Download fallito (HTTP ${resp.code})", en = "Download failed (HTTP ${resp.code})"))
                 }
-                val body = resp.body ?: error("Risposta vuota dal server")
+                val body = resp.body ?: error(l10nText(it = "Risposta vuota dal server", en = "Empty response from server"))
                 val expectedBytes = body.contentLength().takeIf { it > 0L } ?: remoteFile.sizeBytes.coerceAtLeast(1L)
                 val buf = ByteArray(STREAM_BUFFER_BYTES)
                 var downloaded = 0L
@@ -222,7 +269,12 @@ class WebDavClient(
                 .build()
             http.newCall(req).execute().use { resp ->
                 if (resp.code !in 200..299 && resp.code != 404) {
-                    error("Eliminazione remota fallita (HTTP ${resp.code})")
+                    error(
+                        l10nText(
+                            it = "Eliminazione remota fallita (HTTP ${resp.code})",
+                            en = "Remote deletion failed (HTTP ${resp.code})",
+                        ),
+                    )
                 }
             }
         }
@@ -283,11 +335,14 @@ class WebDavClient(
 
     private fun requireSameOrigin(targetUrl: String, baseUrl: String) {
         val targetUri = runCatching { URI(targetUrl) }.getOrNull()
-            ?: error("URL remoto non valido")
+            ?: error(l10nText(it = "URL remoto non valido", en = "Invalid remote URL"))
         val baseUri = runCatching { URI(baseUrl) }.getOrNull()
-            ?: error("URL base WebDAV non valido")
+            ?: error(l10nText(it = "URL base WebDAV non valido", en = "Invalid WebDAV base URL"))
         require(isSameOrigin(targetUri, baseUri)) {
-            "URL remoto bloccato: dominio o protocollo diverso dal server WebDAV configurato"
+            l10nText(
+                it = "URL remoto bloccato: dominio o protocollo diverso dal server WebDAV configurato",
+                en = "Remote URL blocked: domain or protocol differs from the configured WebDAV server",
+            )
         }
     }
 

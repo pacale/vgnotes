@@ -9,6 +9,7 @@ import com.notebelle.core.model.SceneObject
 import com.notebelle.core.model.ShapeKind
 import com.notebelle.core.model.StrokeData
 import com.notebelle.core.model.StrokePoint
+import com.notebelle.core.model.l10nText
 import java.util.UUID
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -42,7 +43,7 @@ object ExcalidrawLibParser {
         if (v2Items != null) {
             v2Items.forEachIndexed { idx, elem ->
                 val obj = runCatching { elem.jsonObject }.getOrNull() ?: return@forEachIndexed
-                val name = obj.str("name")?.takeIf { it.isNotBlank() } ?: "Elemento ${idx + 1}"
+                val name = obj.str("name")?.takeIf { it.isNotBlank() } ?: l10nText(it = "Elemento ${idx + 1}", en = "Item ${idx + 1}")
                 val elements = obj["elements"]?.let { runCatching { it.jsonArray }.getOrNull() } ?: return@forEachIndexed
                 val sceneObjects = convertElements(elements)
                 if (sceneObjects.isNotEmpty()) entries += ParsedLibraryEntry(name, sceneObjects)

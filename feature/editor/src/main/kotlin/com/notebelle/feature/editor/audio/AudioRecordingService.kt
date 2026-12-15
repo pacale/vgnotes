@@ -16,6 +16,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import com.notebelle.core.model.AudioQuality
 import com.notebelle.core.model.AudioTrackMeta
+import com.notebelle.core.model.l10nText
 import com.notebelle.engine.document.DocumentAudioStore
 import com.notebelle.feature.editor.R
 import java.io.File
@@ -112,12 +113,12 @@ class AudioRecordingService : Service() {
         }
         ensureChannel()
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            _state.value = RecordingSessionState(error = "Permesso microfono negato o revocato")
+            _state.value = RecordingSessionState(error = l10nText(it = "Permesso microfono negato o revocato", en = "Microphone permission denied or revoked"))
             promoteBrieflyAndStop()
             return
         }
         val stamp = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(Date())
-        val title = customTitle.trim().ifBlank { "Lezione $stamp" }
+        val title = customTitle.trim().ifBlank { l10nText(it = "Lezione $stamp", en = "Lecture $stamp") }
         currentTitle = title
         // Chiama startForeground subito per non superare il timeout di 5s di Android in caso di init audio lenta
         val fgStarted = runCatching {
@@ -128,7 +129,7 @@ class AudioRecordingService : Service() {
             )
             true
         }.getOrElse { err ->
-            _state.value = RecordingSessionState(error = err.message ?: "Impossibile avviare il servizio microfono")
+            _state.value = RecordingSessionState(error = err.message ?: l10nText(it = "Impossibile avviare il servizio microfono", en = "Unable to start microphone service"))
             stopSelf()
             false
         }
@@ -194,7 +195,7 @@ class AudioRecordingService : Service() {
                         runCatching { target.delete() }
                     }
                 }
-                recorder = startedMr ?: throw (lastErr ?: IllegalStateException("MediaRecorder non disponibile"))
+                recorder = startedMr ?: throw (lastErr ?: IllegalStateException(l10nText(it = "MediaRecorder non disponibile", en = "MediaRecorder unavailable")))
             }
             outputFile = target
             currentDocId = docId
@@ -237,7 +238,7 @@ class AudioRecordingService : Service() {
             runCatching { target.delete() }
             recorder = null
             pcmRecorder = null
-            _state.value = RecordingSessionState(error = err.message ?: "Impossibile avviare il microfono")
+            _state.value = RecordingSessionState(error = err.message ?: l10nText(it = "Impossibile avviare il microfono", en = "Unable to start microphone"))
             runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
             stopSelf()
         }
@@ -293,7 +294,7 @@ class AudioRecordingService : Service() {
             accumulatedMs + (SystemClock.uptimeMillis() - segmentStartUptimeMs).coerceAtLeast(0L)
         }
         val totalSec = (elapsed / 1000L).toInt()
-        val label = String.format(Locale.US, "Segnalibro %02d:%02d", totalSec / 60, totalSec % 60)
+        val label = String.format(Locale.US, l10nText(it = "Segnalibro %02d:%02d", en = "Bookmark %02d:%02d"), totalSec / 60, totalSec % 60)
         audioStore().addMarker(currentDocId, currentTrackId, elapsed, label)
         _quickMarkerEvents.tryEmit(currentDocId to label)
     }
@@ -375,10 +376,10 @@ class AudioRecordingService : Service() {
         if (nm.getNotificationChannel(CHANNEL_ID) == null) {
             val ch = NotificationChannel(
                 CHANNEL_ID,
-                "Registrazione audio VGnotes",
+                l10nText(it = "Registrazione audio VGnotes", en = "VGnotes audio recording"),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Mantiene attiva la registrazione audio durante le lezioni"
+                description = l10nText(it = "Mantiene attiva la registrazione audio durante le lezioni", en = "Keeps audio recording active during lectures")
                 setShowBadge(false)
             }
             nm.createNotificationChannel(ch)
@@ -393,7 +394,11 @@ class AudioRecordingService : Service() {
     private fun buildNotification(paused: Boolean, elapsedMs: Long): Notification {
         val totalSec = (elapsedMs / 1000L).toInt()
         val clock = String.format(Locale.US, "%02d:%02d", totalSec / 60, totalSec % 60)
-        val statusText = if (paused) "Registrazione in pausa · $clock" else "Registrazione attiva · tocca per tornare alla nota"
+        val statusText = if (paused) {
+            l10nText(it = "Registrazione in pausa · $clock", en = "Recording paused · $clock")
+        } else {
+            l10nText(it = "Registrazione attiva · tocca per tornare alla nota", en = "Recording active · tap to return to note")
+        }
         val accent = if (paused) 0xFFE8A33D.toInt() else 0xFFD32F2F.toInt()
 
         val toggleIntent = Intent(this, AudioRecordingService::class.java).apply {
@@ -432,7 +437,7 @@ class AudioRecordingService : Service() {
             .setColor(accent)
             .setColorized(true)
             .setSubText("VGnotes · Audio sync")
-            .setContentTitle(currentTitle.ifBlank { "Registrazione lezione" })
+            .setContentTitle(currentTitle.ifBlank { l10nText(it = "Registrazione lezione", en = "Lecture recording") })
             .setContentText(statusText)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -444,14 +449,14 @@ class AudioRecordingService : Service() {
             .addAction(
                 Notification.Action.Builder(
                     null,
-                    if (paused) "Riprendi" else "Pausa",
+                    if (paused) l10nText(it = "Riprendi", en = "Resume") else l10nText(it = "Pausa", en = "Pause"),
                     togglePi,
                 ).build(),
             )
             .addAction(
                 Notification.Action.Builder(
                     null,
-                    "Segnalibro",
+                    l10nText(it = "Segnalibro", en = "Bookmark"),
                     markerPi,
                 ).build(),
             )
@@ -510,7 +515,7 @@ class AudioRecordingService : Service() {
             if (documentId.isBlank() ||
                 context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
             ) {
-                _state.value = RecordingSessionState(error = "Permesso microfono necessario")
+                _state.value = RecordingSessionState(error = l10nText(it = "Permesso microfono necessario", en = "Microphone permission required"))
                 return
             }
             val intent = Intent(context, AudioRecordingService::class.java).apply {
@@ -525,7 +530,7 @@ class AudioRecordingService : Service() {
             runCatching {
                 context.startForegroundService(intent)
             }.onFailure { err ->
-                _state.value = RecordingSessionState(error = err.message ?: "Impossibile avviare la registrazione")
+                _state.value = RecordingSessionState(error = err.message ?: l10nText(it = "Impossibile avviare la registrazione", en = "Unable to start recording"))
             }
         }
 

@@ -68,6 +68,7 @@ import com.notebelle.core.designsystem.icons.NoteBelleIcons
 import com.notebelle.core.designsystem.icons.VgLineIcons
 import com.notebelle.core.designsystem.icons.VgPenTipIcon
 import com.notebelle.core.designsystem.icons.VgPenTipStyle
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.BrushType
 import com.notebelle.core.model.ObjectPayload
@@ -164,21 +165,21 @@ internal fun EditorTopBar(
                         onDismissRequest = { splitMenuOpen = false },
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Cambia nota pannello attivo") },
+                            text = { Text(l10n("Cambia nota pannello attivo", "Switch active panel note")) },
                             onClick = {
                                 splitMenuOpen = false
                                 onSplitView()
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Scambia sinistra ↔ destra") },
+                            text = { Text(l10n("Scambia sinistra ↔ destra", "Swap left ↔ right")) },
                             onClick = {
                                 splitMenuOpen = false
                                 onSplitSwap()
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Ripristina divisione 50 / 50") },
+                            text = { Text(l10n("Ripristina divisione 50 / 50", "Reset 50 / 50 split")) },
                             onClick = {
                                 splitMenuOpen = false
                                 onSplitResetHalf()
@@ -186,7 +187,7 @@ internal fun EditorTopBar(
                         )
                         HorizontalDivider()
                         DropdownMenuItem(
-                            text = { Text("✕ Chiudi vista divisa", color = MaterialTheme.colorScheme.error) },
+                            text = { Text(l10n("✕ Chiudi vista divisa", "✕ Close split view"), color = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 splitMenuOpen = false
                                 onSplitClose()
@@ -620,7 +621,7 @@ internal fun SelectionBar(
                 TextButton(
                     onClick = onCropSticker,
                     modifier = Modifier.testTag("selection-crop-sticker-locked"),
-                ) { Text("Ritaglia Sticker") }
+                ) { Text(l10n("Ritaglia Sticker", "Crop Sticker")) }
                 TextButton(
                     onClick = { vm.setSelectionLocked(false) },
                     modifier = Modifier.testTag("selection-unlock"),
@@ -632,28 +633,28 @@ internal fun SelectionBar(
                 }
                 if (singleTableId != null) {
                     TextButton(onClick = { onEditTable(singleTableId) }, modifier = Modifier.testTag("selection-edit-table")) {
-                        Text("Modifica celle")
+                        Text(l10n("Modifica celle", "Edit cells"))
                     }
-                    TextButton(onClick = { vm.addTableRow(singleTableId) }) { Text("+ Riga") }
+                    TextButton(onClick = { vm.addTableRow(singleTableId) }) { Text(l10n("+ Riga", "+ Row")) }
                     TextButton(onClick = { vm.addTableColumn(singleTableId) }) { Text("+ Col") }
                 }
                 if (singleFrameId != null) {
                     TextButton(onClick = { onRenameFrame(singleFrameId) }, modifier = Modifier.testTag("selection-rename-frame")) {
-                        Text("Rinomina")
+                        Text(l10n("Rinomina", "Rename"))
                     }
                 }
                 if (singleArrowId != null) {
                     TextButton(onClick = { onEditArrow(singleArrowId) }, modifier = Modifier.testTag("selection-edit-arrow")) {
-                        Text("Modifica freccia")
+                        Text(l10n("Modifica freccia", "Edit arrow"))
                     }
                 }
                 if (singleFormulaId != null) {
                     TextButton(onClick = { onEditFormula(singleFormulaId) }, modifier = Modifier.testTag("selection-edit-formula")) {
-                        Text("Modifica formula")
+                        Text(l10n("Modifica formula", "Edit formula"))
                     }
                 }
                 TextButton(onClick = onAskAi, modifier = Modifier.testTag("selection-ask-ai")) {
-                    Text("✦ Chiedi all'AI")
+                    Text(l10n("✦ Chiedi all'AI", "✦ Ask AI"))
                 }
                 if (audioTarget != null) {
                     TextButton(

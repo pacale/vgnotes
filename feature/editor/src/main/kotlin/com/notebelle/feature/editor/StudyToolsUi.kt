@@ -61,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.notebelle.core.designsystem.icons.VgLineIcons
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.Bookmark
 import com.notebelle.core.model.Bounds
@@ -119,7 +120,7 @@ internal fun TapeSubContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            modeChip(if (state.tapeRectMode) "Riquadro" else "Striscia", true) {
+            modeChip(if (state.tapeRectMode) l10n("Riquadro", "Box") else l10n("Striscia", "Strip"), true) {
                 vm.setTapeRectMode(!state.tapeRectMode)
             }
             if (!state.tapeRectMode) {
@@ -144,7 +145,7 @@ internal fun TapeSubContent(
                 ) {
                     Icon(
                         VgLineIcons.Eye,
-                        contentDescription = if (allRevealed) "Copri tutti" else "Rivela tutti",
+                        contentDescription = if (allRevealed) l10n("Copri tutti", "Hide all") else l10n("Rivela tutti", "Reveal all"),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(8.dp).size(18.dp),
                     )
@@ -156,8 +157,8 @@ internal fun TapeSubContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            modeChip("Striscia", !state.tapeRectMode) { vm.setTapeRectMode(false) }
-            modeChip("Riquadro", state.tapeRectMode) { vm.setTapeRectMode(true) }
+            modeChip(l10n("Striscia", "Strip"), !state.tapeRectMode) { vm.setTapeRectMode(false) }
+            modeChip(l10n("Riquadro", "Box"), state.tapeRectMode) { vm.setTapeRectMode(true) }
             if (!state.tapeRectMode) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -187,7 +188,7 @@ internal fun TapeSubContent(
                     modifier = Modifier.testTag("tape-toggle-all"),
                 ) {
                     Text(
-                        text = if (allRevealed) "Copri tutti" else "Rivela tutti",
+                        text = if (allRevealed) l10n("Copri tutti", "Hide all") else l10n("Rivela tutti", "Reveal all"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -215,8 +216,9 @@ internal fun StickerCropPreviewDialog(
 ) {
     var saveLibraryExpanded by remember { mutableStateOf(false) }
     var stickerName by remember { mutableStateOf("Sticker") }
-    val categories = remember(existingCategories) {
-        (listOf("Sticker", "Personali") + existingCategories).distinct()
+    val personalCategory = l10n("Personali", "Personal")
+    val categories = remember(existingCategories, personalCategory) {
+        (listOf("Sticker", personalCategory) + existingCategories).distinct()
     }
     var selectedCategory by remember { mutableStateOf(categories.first()) }
     var categoryMenuOpen by remember { mutableStateOf(false) }
@@ -225,7 +227,7 @@ internal fun StickerCropPreviewDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Ritaglia come Sticker") },
+        title = { Text(l10n("Ritaglia come Sticker", "Crop as Sticker")) },
         text = {
             Column(
                 modifier = Modifier
@@ -247,7 +249,7 @@ internal fun StickerCropPreviewDialog(
                     ) {
                         Image(
                             bitmap = previewImg,
-                            contentDescription = "Anteprima sticker",
+                            contentDescription = l10n("Anteprima sticker", "Sticker preview"),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.heightIn(max = 196.dp),
                         )
@@ -258,7 +260,7 @@ internal fun StickerCropPreviewDialog(
                     OutlinedTextField(
                         value = stickerName,
                         onValueChange = { stickerName = it },
-                        label = { Text("Nome sticker") },
+                        label = { Text(l10n("Nome sticker", "Sticker name")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -267,7 +269,7 @@ internal fun StickerCropPreviewDialog(
                             onClick = { categoryMenuOpen = true },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("Categoria: $selectedCategory")
+                            Text(l10n("Categoria: $selectedCategory", "Category: $selectedCategory"))
                         }
                         DropdownMenu(
                             expanded = categoryMenuOpen,
@@ -288,7 +290,7 @@ internal fun StickerCropPreviewDialog(
                         onClick = { onSaveToLibrary(stickerName.trim(), selectedCategory) },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Conferma salvataggio in Libreria")
+                        Text(l10n("Conferma salvataggio in Libreria", "Confirm save to Library"))
                     }
                 } else {
                     Row(
@@ -299,13 +301,13 @@ internal fun StickerCropPreviewDialog(
                             onClick = onPasteInNote,
                             modifier = Modifier.weight(1f).testTag("sticker-paste-in-note"),
                         ) {
-                            Text("Incolla qui")
+                            Text(l10n("Incolla qui", "Paste here"))
                         }
                         FilledTonalButton(
                             onClick = { saveLibraryExpanded = true },
                             modifier = Modifier.weight(1f).testTag("sticker-save-to-library"),
                         ) {
-                            Text("In Libreria")
+                            Text(l10n("In Libreria", "To Library"))
                         }
                     }
                 }
@@ -313,7 +315,7 @@ internal fun StickerCropPreviewDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Chiudi") }
+            TextButton(onClick = onDismiss) { Text(l10n("Chiudi", "Close")) }
         },
     )
 }
@@ -363,7 +365,7 @@ internal fun ClickableBookmarkRail(
         ) {
             Icon(
                 imageVector = if (expanded) Icons.Default.KeyboardArrowRight else Icons.Default.KeyboardArrowLeft,
-                contentDescription = if (expanded) "Comprimi segnalibri" else "Espandi segnalibri",
+                contentDescription = if (expanded) l10n("Comprimi segnalibri", "Collapse bookmarks") else l10n("Espandi segnalibri", "Expand bookmarks"),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 3.dp).size(16.dp),
             )
@@ -491,13 +493,13 @@ internal fun EditBookmarkQuickDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Modifica segnalibro") },
+        title = { Text(l10n("Modifica segnalibro", "Edit bookmark")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Titolo") },
+                    label = { Text(l10n("Titolo", "Title")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -526,7 +528,7 @@ internal fun EditBookmarkQuickDialog(
         },
         confirmButton = {
             Button(onClick = { onSave(title.trim().ifBlank { bookmark.title }, colorArgb) }) {
-                Text("Salva")
+                Text(l10n("Salva", "Save"))
             }
         },
         dismissButton = {
@@ -535,9 +537,9 @@ internal fun EditBookmarkQuickDialog(
                     onClick = onDelete,
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
-                    Text("Elimina")
+                    Text(l10n("Elimina", "Delete"))
                 }
-                TextButton(onClick = onDismiss) { Text("Annulla") }
+                TextButton(onClick = onDismiss) { Text(l10n("Annulla", "Cancel")) }
             }
         },
     )
@@ -594,7 +596,7 @@ internal fun EditorSearchNavBar(
             )
             Text(
                 text = if (hits.isEmpty()) {
-                    "Ricerca…"
+                    l10n("Ricerca…", "Searching…")
                 } else {
                     "${currentIndex + 1}/${hits.size}${if (scanning) "+" else ""}$pagePart"
                 },
@@ -603,14 +605,14 @@ internal fun EditorSearchNavBar(
             )
             if (hits.isNotEmpty()) {
                 IconButton(onClick = onPrev, modifier = Modifier.size(30.dp)) {
-                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Precedente", modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = l10n("Precedente", "Previous"), modifier = Modifier.size(18.dp))
                 }
                 IconButton(onClick = onNext, modifier = Modifier.size(30.dp)) {
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Successivo", modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = l10n("Successivo", "Next"), modifier = Modifier.size(18.dp))
                 }
             }
             IconButton(onClick = onClose, modifier = Modifier.size(30.dp)) {
-                Icon(Icons.Default.Close, contentDescription = "Chiudi ricerca", modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Close, contentDescription = l10n("Chiudi ricerca", "Close search"), modifier = Modifier.size(16.dp))
             }
         }
     }

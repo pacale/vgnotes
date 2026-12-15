@@ -186,10 +186,16 @@ enum class BackupRestoreMode {
     REPLACE,
 }
 
-enum class AutoBackupInterval(val days: Int, val label: String) {
-    OFF(0, "Spento"),
-    DAILY(1, "Giornaliero"),
-    WEEKLY(7, "Settimanale");
+enum class AutoBackupInterval(
+    val days: Int,
+    private val labelIt: String,
+    private val labelEn: String,
+) {
+    OFF(0, "Spento", "Off"),
+    DAILY(1, "Giornaliero", "Daily"),
+    WEEKLY(7, "Settimanale", "Weekly");
+
+    val label: String get() = l10nText(it = labelIt, en = labelEn)
 
     companion object {
         fun fromDays(days: Int): AutoBackupInterval = when {

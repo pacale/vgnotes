@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.notebelle.core.model.AudioTranscript
+import com.notebelle.core.model.l10nText
 import java.io.File
 
 enum class AudioShareMode {
@@ -34,7 +35,7 @@ object AudioShareHelper {
         mode: AudioShareMode = AudioShareMode.AUDIO_ONLY,
     ): Boolean = runCatching {
         val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val baseName = sanitizeFileName(entry.title).ifBlank { "Registrazione_VGnotes" }
+        val baseName = sanitizeFileName(entry.title).ifBlank { l10nText(it = "Registrazione_VGnotes", en = "Recording_VGnotes") }
         val authority = "${context.packageName}.fileprovider"
 
         val uris = ArrayList<Uri>()
@@ -58,7 +59,7 @@ object AudioShareHelper {
         if (uris.isEmpty()) return false
 
         val intent = buildShareIntent(uris, mimeType, entry.title)
-        val chooser = Intent.createChooser(intent, "Condividi ${entry.title}").apply {
+        val chooser = Intent.createChooser(intent, l10nText(it = "Condividi ${entry.title}", en = "Share ${entry.title}")).apply {
             if (!hasActivityContext(context)) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(chooser)
@@ -87,7 +88,7 @@ object AudioShareHelper {
         var hasText = false
 
         entries.forEachIndexed { idx, entry ->
-            var base = sanitizeFileName(entry.title).ifBlank { "Registrazione_${idx + 1}" }
+            var base = sanitizeFileName(entry.title).ifBlank { l10nText(it = "Registrazione_${idx + 1}", en = "Recording_${idx + 1}") }
             if (!usedNames.add(base)) {
                 var n = 2
                 while (!usedNames.add("${base}_$n")) n++
@@ -108,9 +109,9 @@ object AudioShareHelper {
         if (uris.isEmpty()) return false
 
         val mime = if (hasText) "*/*" else "audio/mp4"
-        val subject = "${entries.size} registrazioni audio VGnotes"
+        val subject = l10nText(it = "${entries.size} registrazioni audio VGnotes", en = "${entries.size} VGnotes audio recordings")
         val intent = buildShareIntent(uris, mime, subject)
-        val chooser = Intent.createChooser(intent, "Condividi ${entries.size} registrazioni").apply {
+        val chooser = Intent.createChooser(intent, l10nText(it = "Condividi ${entries.size} registrazioni", en = "Share ${entries.size} recordings")).apply {
             if (!hasActivityContext(context)) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(chooser)

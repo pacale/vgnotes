@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import com.notebelle.core.data.ai.AiWebServicePref
+import com.notebelle.core.model.l10nText
 
 /**
  * Apre l'app nativa Android ufficiale (ChatGPT / Gemini / Claude / Perplexity) affiancata
@@ -15,7 +16,14 @@ internal fun launchNativeAiAppAdjacent(
     service: AiWebServicePref,
 ) {
     if (service.packageName.isBlank()) {
-        Toast.makeText(context, "Nessuna app nativa associata a ${service.label}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            context,
+            l10nText(
+                "Nessuna app nativa associata a ${service.label}",
+                "No native app associated with ${service.label}",
+            ),
+            Toast.LENGTH_SHORT,
+        ).show()
         return
     }
     val pm = context.packageManager
@@ -32,7 +40,10 @@ internal fun launchNativeAiAppAdjacent(
     }
     Toast.makeText(
         context,
-        "App ${service.label} non installata su questo dispositivo",
+        l10nText(
+            "App ${service.label} non installata su questo dispositivo",
+            "${service.label} app is not installed on this device",
+        ),
         Toast.LENGTH_SHORT,
     ).show()
 }

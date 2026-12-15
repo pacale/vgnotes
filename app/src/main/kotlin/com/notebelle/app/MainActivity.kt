@@ -43,6 +43,7 @@ import com.notebelle.core.data.backup.AutoBackupOutcome
 import com.notebelle.core.data.backup.AutoBackupRunner
 import com.notebelle.core.data.backup.AutoBackupScheduler
 import com.notebelle.core.data.backup.VgBackupManager
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.NoteBelleTheme
 import com.notebelle.core.designsystem.theme.ThemeMode
 import com.notebelle.core.model.AppLockTimeout
@@ -57,6 +58,7 @@ import com.notebelle.core.model.PageLayoutMode
 import com.notebelle.core.model.PaperColor
 import com.notebelle.core.model.Template
 import com.notebelle.core.model.ToolbarConfigCodec
+import com.notebelle.core.model.l10nText
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import javax.inject.Inject
@@ -230,7 +232,10 @@ class MainActivity : FragmentActivity() {
                     }
                     startActivity(installIntent)
                 }.onFailure { err ->
-                    updateStatusMessage = "Impossibile avviare l'installer: ${err.message ?: "errore"}"
+                    updateStatusMessage = l10nText(
+                        it = "Impossibile avviare l'installer: ${err.message ?: "errore"}",
+                        en = "Unable to launch installer: ${err.message ?: "error"}",
+                    )
                     updateStatusIsError = true
                 }
             }
@@ -239,7 +244,10 @@ class MainActivity : FragmentActivity() {
                 if (updateDownloading) return
                 val apkUrl = rel.apkDownloadUrl
                 if (apkUrl.isNullOrBlank()) {
-                    updateStatusMessage = "Nessun APK disponibile per questa release."
+                    updateStatusMessage = l10nText(
+                        it = "Nessun APK disponibile per questa release.",
+                        en = "No APK available for this release.",
+                    )
                     updateStatusIsError = true
                     return
                 }
@@ -265,7 +273,10 @@ class MainActivity : FragmentActivity() {
                         showUpdateDialog = false
                         launchApkInstaller(apkFile)
                     }.onFailure { err ->
-                        updateStatusMessage = err.message ?: "Download aggiornamento non riuscito."
+                        updateStatusMessage = err.message ?: l10nText(
+                            it = "Download aggiornamento non riuscito.",
+                            en = "Update download failed.",
+                        )
                         updateStatusIsError = true
                     }
                 }
@@ -286,7 +297,10 @@ class MainActivity : FragmentActivity() {
                     pendingUpdateAfterInstallPerm = rel
                     android.widget.Toast.makeText(
                         this@MainActivity,
-                        "Abilita \"Consenti da questa fonte\" per aggiornare VGnotes direttamente in-app",
+                        l10nText(
+                            it = "Abilita \"Consenti da questa fonte\" per aggiornare VGnotes direttamente in-app",
+                            en = "Enable \"Allow from this source\" to update VGnotes directly in-app",
+                        ),
                         android.widget.Toast.LENGTH_LONG,
                     ).show()
                     val permIntent = Intent(
@@ -295,7 +309,10 @@ class MainActivity : FragmentActivity() {
                     )
                     runCatching { unknownSourcesLauncher.launch(permIntent) }.onFailure {
                         pendingUpdateAfterInstallPerm = null
-                        updateStatusMessage = "Impossibile aprire le impostazioni di installazione."
+                        updateStatusMessage = l10nText(
+                            it = "Impossibile aprire le impostazioni di installazione.",
+                            en = "Unable to open install settings.",
+                        )
                         updateStatusIsError = true
                     }
                     return
@@ -432,8 +449,11 @@ class MainActivity : FragmentActivity() {
                     appLockError = null
                     BiometricAuthHelper.authenticate(
                         activity = this@MainActivity,
-                        title = "Sblocca VGnotes",
-                        subtitle = "Usa biometria o PIN di sistema per accedere alle tue note",
+                        title = l10nText(it = "Sblocca VGnotes", en = "Unlock VGnotes"),
+                        subtitle = l10nText(
+                            it = "Usa biometria o PIN di sistema per accedere alle tue note",
+                            en = "Use biometrics or system PIN to access your notes",
+                        ),
                         onSuccess = {
                             isAppUnlocked = true
                             appLockError = null
@@ -448,8 +468,11 @@ class MainActivity : FragmentActivity() {
                     lockedNoteError = null
                     BiometricAuthHelper.authenticate(
                         activity = this@MainActivity,
-                        title = "Sblocca nota protetta",
-                        subtitle = "Autenticati per continuare a visualizzare questa nota",
+                        title = l10nText(it = "Sblocca nota protetta", en = "Unlock protected note"),
+                        subtitle = l10nText(
+                            it = "Autenticati per continuare a visualizzare questa nota",
+                            en = "Authenticate to continue viewing this note",
+                        ),
                         onSuccess = {
                             lockedNoteNeedsReauth = false
                             lockedNoteError = null
@@ -568,7 +591,11 @@ class MainActivity : FragmentActivity() {
                 fun inspectSelectedBackup(uri: Uri, password: String?) {
                     scope.launch {
                         backupBusy = true
-                        backupProgressLabel = if (password.isNullOrEmpty()) "Lettura backup…" else "Verifica password…"
+                        backupProgressLabel = if (password.isNullOrEmpty()) {
+                            l10nText(it = "Lettura backup…", en = "Reading backup…")
+                        } else {
+                            l10nText(it = "Verifica password…", en = "Verifying password…")
+                        }
                         backupProgressFraction = 0.25f
                         val result = backupManager.inspectBackup(
                             openInputStream = { contentResolver.openInputStream(uri) },
@@ -584,7 +611,10 @@ class MainActivity : FragmentActivity() {
                             }
                             BackupInspectResult.WrongPassword -> {
                                 pendingRestorePasswordRequired = true
-                                pendingRestorePasswordError = "Password errata. Riprova."
+                                pendingRestorePasswordError = l10nText(
+                                    it = "Password errata. Riprova.",
+                                    en = "Wrong password. Try again.",
+                                )
                             }
                             is BackupInspectResult.InvalidFile -> {
                                 clearRestoreFlow()
@@ -609,12 +639,12 @@ class MainActivity : FragmentActivity() {
                     if (outUri != null && opts != null) {
                         scope.launch {
                             backupBusy = true
-                            backupProgressLabel = "Creazione backup…"
+                            backupProgressLabel = l10nText(it = "Creazione backup…", en = "Creating backup…")
                             backupProgressFraction = 0.04f
                             backupStatusBanner = null
                             val outcome = runCatching {
                                 val out = contentResolver.openOutputStream(outUri, "wt")
-                                    ?: error("Impossibile aprire il file di destinazione.")
+                                    ?: error(l10nText(it = "Impossibile aprire il file di destinazione.", en = "Unable to open destination file."))
                                 backupManager.createBackup(
                                     outputStream = out,
                                     appVersion = appVersionName,
@@ -631,10 +661,20 @@ class MainActivity : FragmentActivity() {
                             backupProgressFraction = 0f
                             outcome.onSuccess { manifest ->
                                 prefs.setLastBackupAtMs(manifest.createdAtMs)
-                                val encLabel = if (!opts.second.isNullOrEmpty()) " (cifrato AES-256)" else ""
-                                backupStatusBanner = "Backup salvato$encLabel: ${manifest.notebookCount} quaderni, ${manifest.documentCount} note." to false
+                                val encLabel = if (!opts.second.isNullOrEmpty()) {
+                                    l10nText(it = " (cifrato AES-256)", en = " (AES-256 encrypted)")
+                                } else {
+                                    ""
+                                }
+                                backupStatusBanner = l10nText(
+                                    it = "Backup salvato$encLabel: ${manifest.notebookCount} quaderni, ${manifest.documentCount} note.",
+                                    en = "Backup saved$encLabel: ${manifest.notebookCount} notebooks, ${manifest.documentCount} notes.",
+                                ) to false
                             }.onFailure { err ->
-                                backupStatusBanner = "Errore backup: ${err.message ?: "operazione fallita"}" to true
+                                backupStatusBanner = l10nText(
+                                    it = "Errore backup: ${err.message ?: "operazione fallita"}",
+                                    en = "Backup error: ${err.message ?: "operation failed"}",
+                                ) to true
                             }
                         }
                     }
@@ -664,7 +704,10 @@ class MainActivity : FragmentActivity() {
                             val targetDays = if (autoBackupIntervalDays <= 0) AutoBackupInterval.WEEKLY.days else autoBackupIntervalDays
                             if (autoBackupIntervalDays <= 0) prefs.setAutoBackupIntervalDays(targetDays)
                             AutoBackupScheduler.sync(this@MainActivity, targetDays, true)
-                            backupStatusBanner = "Cartella backup automatico impostata: $label" to false
+                            backupStatusBanner = l10nText(
+                                it = "Cartella backup automatico impostata: $label",
+                                en = "Auto-backup folder set: $label",
+                            ) to false
                         }
                     }
                 }
@@ -713,7 +756,11 @@ class MainActivity : FragmentActivity() {
                             }
                             android.widget.Toast.makeText(
                                 this@MainActivity,
-                                if (ok) "Nota esportata in .vgdoc" else "Errore durante l'esportazione",
+                                if (ok) {
+                                    l10nText(it = "Nota esportata in .vgdoc", en = "Note exported as .vgdoc")
+                                } else {
+                                    l10nText(it = "Errore durante l'esportazione", en = "Export failed")
+                                },
                                 android.widget.Toast.LENGTH_SHORT,
                             ).show()
                         }
@@ -866,7 +913,7 @@ class MainActivity : FragmentActivity() {
                             if (!ok) {
                                 android.widget.Toast.makeText(
                                     this@MainActivity,
-                                    "Impossibile condividere la registrazione",
+                                    l10nText(it = "Impossibile condividere la registrazione", en = "Unable to share recording"),
                                     android.widget.Toast.LENGTH_SHORT,
                                 ).show()
                             }
@@ -895,7 +942,10 @@ class MainActivity : FragmentActivity() {
                             if (!ok) {
                                 android.widget.Toast.makeText(
                                     this@MainActivity,
-                                    "Impossibile condividere le registrazioni selezionate",
+                                    l10nText(
+                                        it = "Impossibile condividere le registrazioni selezionate",
+                                        en = "Unable to share selected recordings",
+                                    ),
                                     android.widget.Toast.LENGTH_SHORT,
                                 ).show()
                             }
@@ -913,8 +963,11 @@ class MainActivity : FragmentActivity() {
                         if (docId in lockedDocumentIds) {
                             BiometricAuthHelper.authenticate(
                                 activity = this@MainActivity,
-                                title = "Esporta nota protetta",
-                                subtitle = "Autenticati per esportare \"$title\" in formato .vgdoc",
+                                title = l10nText(it = "Esporta nota protetta", en = "Export protected note"),
+                                subtitle = l10nText(
+                                    it = "Autenticati per esportare \"$title\" in formato .vgdoc",
+                                    en = "Authenticate to export \"$title\" as .vgdoc",
+                                ),
                                 onSuccess = startExport,
                                 onError = { err ->
                                     if (!err.isNullOrBlank()) {
@@ -965,7 +1018,7 @@ class MainActivity : FragmentActivity() {
                         if (uri != null) {
                             scope.launch {
                                 backupBusy = true
-                                backupProgressLabel = "Avvio ripristino…"
+                                backupProgressLabel = l10nText(it = "Avvio ripristino…", en = "Starting restore…")
                                 backupProgressFraction = 0.05f
                                 backupStatusBanner = null
                                 val outcome = runCatching {
@@ -997,10 +1050,20 @@ class MainActivity : FragmentActivity() {
                                     savedAudioRecordings = withContext(Dispatchers.IO) {
                                         loadLocalSavedAudioRecordings(refreshedDocs, refreshedLocked)
                                     }
-                                    val modeLabel = if (summary.mode == BackupRestoreMode.REPLACE) "Sostituzione completata" else "Unione completata"
-                                    backupStatusBanner = "$modeLabel: ${summary.notebooksRestored} quaderni, ${summary.documentsRestored} note (${summary.filesRestored} file)." to false
+                                    val modeLabel = if (summary.mode == BackupRestoreMode.REPLACE) {
+                                        l10nText(it = "Sostituzione completata", en = "Replace complete")
+                                    } else {
+                                        l10nText(it = "Unione completata", en = "Merge complete")
+                                    }
+                                    backupStatusBanner = l10nText(
+                                        it = "$modeLabel: ${summary.notebooksRestored} quaderni, ${summary.documentsRestored} note (${summary.filesRestored} file).",
+                                        en = "$modeLabel: ${summary.notebooksRestored} notebooks, ${summary.documentsRestored} notes (${summary.filesRestored} files).",
+                                    ) to false
                                 }.onFailure { err ->
-                                    backupStatusBanner = "Errore ripristino: ${err.message ?: "archivio non valido"}" to true
+                                    backupStatusBanner = l10nText(
+                                        it = "Errore ripristino: ${err.message ?: "archivio non valido"}",
+                                        en = "Restore error: ${err.message ?: "invalid archive"}",
+                                    ) to true
                                 }
                             }
                         }
@@ -1020,7 +1083,10 @@ class MainActivity : FragmentActivity() {
                             }
                             prefs.clearAutoBackupFolder()
                             AutoBackupScheduler.sync(this@MainActivity, 0, false)
-                            backupStatusBanner = "Backup automatico disattivato." to false
+                            backupStatusBanner = l10nText(
+                                it = "Backup automatico disattivato.",
+                                en = "Auto-backup disabled.",
+                            ) to false
                         }
                     },
                     onAutoBackupIntervalChange = { interval ->
@@ -1035,7 +1101,7 @@ class MainActivity : FragmentActivity() {
                     onRunAutoBackupNow = {
                         scope.launch {
                             backupBusy = true
-                            backupProgressLabel = "Backup automatico in corso…"
+                            backupProgressLabel = l10nText(it = "Backup automatico in corso…", en = "Auto-backup in progress…")
                             backupProgressFraction = 0.05f
                             backupStatusBanner = null
                             val outcome = autoBackupRunner.runBackup(
@@ -1050,10 +1116,16 @@ class MainActivity : FragmentActivity() {
                             backupProgressFraction = 0f
                             when (outcome) {
                                 is AutoBackupOutcome.Success -> {
-                                    backupStatusBanner = "Backup automatico salvato (${outcome.fileName}): ${outcome.manifest.documentCount} note." to false
+                                    backupStatusBanner = l10nText(
+                                        it = "Backup automatico salvato (${outcome.fileName}): ${outcome.manifest.documentCount} note.",
+                                        en = "Auto-backup saved (${outcome.fileName}): ${outcome.manifest.documentCount} notes.",
+                                    ) to false
                                 }
                                 AutoBackupOutcome.SkippedNotConfigured -> {
-                                    backupStatusBanner = "Seleziona prima una cartella di destinazione." to true
+                                    backupStatusBanner = l10nText(
+                                        it = "Seleziona prima una cartella di destinazione.",
+                                        en = "Select a destination folder first.",
+                                    ) to true
                                 }
                                 is AutoBackupOutcome.Failed -> {
                                     backupStatusBanner = outcome.message to true
@@ -1065,7 +1137,10 @@ class MainActivity : FragmentActivity() {
                     onStartShareCloudBackup = { includeAudio, password ->
                         scope.launch {
                             backupBusy = true
-                            backupProgressLabel = "Preparazione backup da condividere…"
+                            backupProgressLabel = l10nText(
+                                it = "Preparazione backup da condividere…",
+                                en = "Preparing backup to share…",
+                            )
                             backupProgressFraction = 0.05f
                             backupStatusBanner = null
                             val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmm", java.util.Locale.US).format(java.util.Date())
@@ -1105,11 +1180,25 @@ class MainActivity : FragmentActivity() {
                                     clipData = android.content.ClipData.newRawUri(fileName, shareUri)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
-                                startActivity(Intent.createChooser(sendIntent, "Salva su Google Drive, OneDrive o Cloud"))
-                                backupStatusBanner = "Backup pronto per la condivisione ($fileName)." to false
+                                startActivity(
+                                    Intent.createChooser(
+                                        sendIntent,
+                                        l10nText(
+                                            it = "Salva su Google Drive, OneDrive o Cloud",
+                                            en = "Save to Google Drive, OneDrive, or Cloud",
+                                        ),
+                                    ),
+                                )
+                                backupStatusBanner = l10nText(
+                                    it = "Backup pronto per la condivisione ($fileName).",
+                                    en = "Backup ready to share ($fileName).",
+                                ) to false
                             }.onFailure { err ->
                                 runCatching { tmpFile.delete() }
-                                backupStatusBanner = "Errore creazione backup: ${err.message ?: "fallita"}" to true
+                                backupStatusBanner = l10nText(
+                                    it = "Errore creazione backup: ${err.message ?: "fallita"}",
+                                    en = "Backup creation error: ${err.message ?: "failed"}",
+                                ) to true
                             }
                         }
                     },
@@ -1130,11 +1219,17 @@ class MainActivity : FragmentActivity() {
                     onSaveAndTestWebDav = { url, username, newServerPw, newBackupPw ->
                         scope.launch {
                             webDavBusy = true
-                            webDavStatus = "Verifica connessione WebDAV…" to false
+                            webDavStatus = l10nText(
+                                it = "Verifica connessione WebDAV…",
+                                en = "Testing WebDAV connection…",
+                            ) to false
                             val encServer = if (newServerPw != null) {
                                 val resEnc = com.notebelle.sync.WebDavCredentialStore.encryptResult(newServerPw)
                                 if (resEnc.isFailure) {
-                                    webDavStatus = "Errore cifratura Keystore: ${resEnc.exceptionOrNull()?.message ?: "impossibile salvare la password"}" to true
+                                    webDavStatus = l10nText(
+                                        it = "Errore cifratura Keystore: ${resEnc.exceptionOrNull()?.message ?: "impossibile salvare la password"}",
+                                        en = "Keystore encryption error: ${resEnc.exceptionOrNull()?.message ?: "unable to save password"}",
+                                    ) to true
                                     webDavBusy = false
                                     return@launch
                                 }
@@ -1148,7 +1243,10 @@ class MainActivity : FragmentActivity() {
                                 else -> {
                                     val resEnc = com.notebelle.sync.WebDavCredentialStore.encryptResult(newBackupPw)
                                     if (resEnc.isFailure) {
-                                        webDavStatus = "Errore cifratura password backup: ${resEnc.exceptionOrNull()?.message ?: "fallita"}" to true
+                                        webDavStatus = l10nText(
+                                            it = "Errore cifratura password backup: ${resEnc.exceptionOrNull()?.message ?: "fallita"}",
+                                            en = "Backup password encryption error: ${resEnc.exceptionOrNull()?.message ?: "failed"}",
+                                        ) to true
                                         webDavBusy = false
                                         return@launch
                                     }
@@ -1167,7 +1265,10 @@ class MainActivity : FragmentActivity() {
                                 )
                                 webDavStatus = msg to false
                             }.onFailure { err ->
-                                webDavStatus = (err.message ?: "Connessione WebDAV fallita") to true
+                                webDavStatus = (err.message ?: l10nText(
+                                    it = "Connessione WebDAV fallita",
+                                    en = "WebDAV connection failed",
+                                )) to true
                             }
                             webDavBusy = false
                         }
@@ -1176,7 +1277,10 @@ class MainActivity : FragmentActivity() {
                         scope.launch {
                             prefs.clearWebDavConfig()
                             com.notebelle.sync.WebDavAutoBackupScheduler.sync(this@MainActivity, 0, false)
-                            webDavStatus = "Configurazione WebDAV rimossa." to false
+                            webDavStatus = l10nText(
+                                it = "Configurazione WebDAV rimossa.",
+                                en = "WebDAV configuration removed.",
+                            ) to false
                         }
                     },
                     onWebDavAutoIntervalChange = { interval ->
@@ -1196,7 +1300,7 @@ class MainActivity : FragmentActivity() {
                         scope.launch {
                             webDavBusy = true
                             backupBusy = true
-                            backupProgressLabel = "Avvio upload WebDAV…"
+                            backupProgressLabel = l10nText(it = "Avvio upload WebDAV…", en = "Starting WebDAV upload…")
                             backupProgressFraction = 0.05f
                             webDavStatus = null
                             val outcome = webDavRunner.uploadBackupNow(
@@ -1212,10 +1316,16 @@ class MainActivity : FragmentActivity() {
                             webDavBusy = false
                             when (outcome) {
                                 is com.notebelle.sync.WebDavUploadOutcome.Success -> {
-                                    webDavStatus = "Backup caricato (${outcome.fileName}): ${outcome.manifest.documentCount} note." to false
+                                    webDavStatus = l10nText(
+                                        it = "Backup caricato (${outcome.fileName}): ${outcome.manifest.documentCount} note.",
+                                        en = "Backup uploaded (${outcome.fileName}): ${outcome.manifest.documentCount} notes.",
+                                    ) to false
                                 }
                                 com.notebelle.sync.WebDavUploadOutcome.SkippedNotConfigured -> {
-                                    webDavStatus = "Configura prima il server WebDAV." to true
+                                    webDavStatus = l10nText(
+                                        it = "Configura prima il server WebDAV.",
+                                        en = "Configure the WebDAV server first.",
+                                    ) to true
                                 }
                                 is com.notebelle.sync.WebDavUploadOutcome.Failed -> {
                                     webDavStatus = outcome.message to true
@@ -1226,7 +1336,10 @@ class MainActivity : FragmentActivity() {
                     onListWebDavBackups = {
                         scope.launch {
                             webDavBusy = true
-                            webDavStatus = "Lettura elenco backup remoti…" to false
+                            webDavStatus = l10nText(
+                                it = "Lettura elenco backup remoti…",
+                                en = "Loading remote backups…",
+                            ) to false
                             val cfg = webDavRunner.loadSavedConfig()
                             val res = webDavRunner.listRemoteBackups(cfg)
                             webDavBusy = false
@@ -1234,7 +1347,10 @@ class MainActivity : FragmentActivity() {
                                 webDavStatus = null
                                 webDavRemoteFiles = files
                             }.onFailure { err ->
-                                webDavStatus = (err.message ?: "Impossibile leggere i backup remoti") to true
+                                webDavStatus = (err.message ?: l10nText(
+                                    it = "Impossibile leggere i backup remoti",
+                                    en = "Unable to load remote backups",
+                                )) to true
                             }
                         }
                     },
@@ -1244,7 +1360,10 @@ class MainActivity : FragmentActivity() {
                         scope.launch {
                             webDavBusy = true
                             backupBusy = true
-                            backupProgressLabel = "Download ${remote.fileName}…"
+                            backupProgressLabel = l10nText(
+                                it = "Download ${remote.fileName}…",
+                                en = "Downloading ${remote.fileName}…",
+                            )
                             backupProgressFraction = 0.1f
                             val cfg = webDavRunner.loadSavedConfig()
                             val dl = webDavRunner.downloadRemoteBackup(
@@ -1265,7 +1384,7 @@ class MainActivity : FragmentActivity() {
                                 pendingRestoreFileName = remote.fileName
                                 inspectSelectedBackup(fileUri, password = null)
                             }.onFailure { err ->
-                                webDavStatus = (err.message ?: "Download fallito") to true
+                                webDavStatus = (err.message ?: l10nText(it = "Download fallito", en = "Download failed")) to true
                             }
                         }
                     },
@@ -1283,11 +1402,21 @@ class MainActivity : FragmentActivity() {
                     onToggleAppLock = { wantEnabled ->
                         BiometricAuthHelper.authenticate(
                             activity = this@MainActivity,
-                            title = if (wantEnabled) "Attiva blocco app" else "Disattiva blocco app",
-                            subtitle = if (wantEnabled) {
-                                "Conferma la tua identità per proteggere l'avvio di VGnotes"
+                            title = if (wantEnabled) {
+                                l10nText(it = "Attiva blocco app", en = "Enable app lock")
                             } else {
-                                "Conferma la tua identità per disattivare il blocco all'avvio"
+                                l10nText(it = "Disattiva blocco app", en = "Disable app lock")
+                            },
+                            subtitle = if (wantEnabled) {
+                                l10nText(
+                                    it = "Conferma la tua identità per proteggere l'avvio di VGnotes",
+                                    en = "Confirm your identity to protect VGnotes at launch",
+                                )
+                            } else {
+                                l10nText(
+                                    it = "Conferma la tua identità per disattivare il blocco all'avvio",
+                                    en = "Confirm your identity to disable launch lock",
+                                )
                             },
                             onSuccess = {
                                 if (wantEnabled) isAppUnlocked = true
@@ -1344,7 +1473,7 @@ class MainActivity : FragmentActivity() {
                             scope.launch {
                                 hwrReindexing = true
                                 hwrReindexProgress = 0.02f
-                                hwrReindexStatus = "Preparazione indice…"
+                                hwrReindexStatus = l10nText(it = "Preparazione indice…", en = "Preparing index…")
                                 val result = runCatching {
                                     withContext(Dispatchers.Default) {
                                         val docs = orgRepo.allDocuments().first()
@@ -1360,7 +1489,10 @@ class MainActivity : FragmentActivity() {
                                             for ((idx, doc) in docs.withIndex()) {
                                                 withContext(Dispatchers.Main) {
                                                     hwrReindexProgress = (idx + 1f) / total.toFloat()
-                                                    hwrReindexStatus = "Indicizzazione ${idx + 1} / ${docs.size}: ${doc.title}"
+                                                    hwrReindexStatus = l10nText(
+                                                        it = "Indicizzazione ${idx + 1} / ${docs.size}: ${doc.title}",
+                                                        en = "Indexing ${idx + 1} / ${docs.size}: ${doc.title}",
+                                                    )
                                                 }
                                                 val scene = runCatching { docStore.readScene(doc.id) }.getOrNull()
                                                 if (scene != null) {
@@ -1443,9 +1575,15 @@ class MainActivity : FragmentActivity() {
                                 hwrReindexing = false
                                 hwrReindexProgress = 1f
                                 result.onSuccess { counts ->
-                                    hwrReindexStatus = "Completato: ${counts[0]} note, ${counts[1]} PDF, ${counts[2]} trascrizioni, ${counts[3]} con scrittura a mano."
+                                    hwrReindexStatus = l10nText(
+                                        it = "Completato: ${counts[0]} note, ${counts[1]} PDF, ${counts[2]} trascrizioni, ${counts[3]} con scrittura a mano.",
+                                        en = "Done: ${counts[0]} notes, ${counts[1]} PDFs, ${counts[2]} transcripts, ${counts[3]} handwritten.",
+                                    )
                                 }.onFailure { err ->
-                                    hwrReindexStatus = "Errore indicizzazione: ${err.message ?: "fallita"}"
+                                    hwrReindexStatus = l10nText(
+                                        it = "Errore indicizzazione: ${err.message ?: "fallita"}",
+                                        en = "Indexing error: ${err.message ?: "failed"}",
+                                    )
                                 }
                             }
                         }
@@ -1479,7 +1617,10 @@ class MainActivity : FragmentActivity() {
                             val encKey = if (newApiKey != null) {
                                 val resEnc = com.notebelle.core.data.ai.AiCredentialStore.encryptResult(newApiKey)
                                 if (resEnc.isFailure) {
-                                    aiErrorMessage = "Errore Android Keystore durante la cifratura della chiave: ${resEnc.exceptionOrNull()?.message ?: "riprova"}"
+                                    aiErrorMessage = l10nText(
+                                        "Errore Android Keystore durante la cifratura della chiave: ${resEnc.exceptionOrNull()?.message ?: "riprova"}",
+                                        "Android Keystore error while encrypting API key: ${resEnc.exceptionOrNull()?.message ?: "please try again"}",
+                                    )
                                     aiTesting = false
                                     return@launch
                                 }
@@ -1723,19 +1864,25 @@ class MainActivity : FragmentActivity() {
                     )
                     if (appLockEnabled && !isAppUnlocked) {
                         PrivacyLockOverlay(
-                            title = "VGnotes è bloccata",
-                            subtitle = "Autenticati con impronta, volto o PIN di sistema per accedere alle tue note.",
-                            unlockButtonLabel = "Sblocca",
+                            title = l10n("VGnotes è bloccata", "VGnotes is locked"),
+                            subtitle = l10n(
+                                "Autenticati con impronta, volto o PIN di sistema per accedere alle tue note.",
+                                "Authenticate with fingerprint, face, or device PIN to access your notes.",
+                            ),
+                            unlockButtonLabel = l10n("Sblocca", "Unlock"),
                             errorMessage = appLockError,
                             onUnlockClick = { launchAppUnlockPrompt() },
                         )
                     } else if (lockedNoteNeedsReauth && isCurrentEditorDocLocked) {
                         PrivacyLockOverlay(
-                            title = "Nota protetta ri-bloccata",
-                            subtitle = "La nota è stata protetta automaticamente al passaggio in background.",
-                            unlockButtonLabel = "Sblocca nota",
+                            title = l10n("Nota protetta ri-bloccata", "Locked note re-locked"),
+                            subtitle = l10n(
+                                "La nota è stata protetta automaticamente al passaggio in background.",
+                                "This note was automatically locked when the app moved to the background.",
+                            ),
+                            unlockButtonLabel = l10n("Sblocca nota", "Unlock note"),
                             errorMessage = lockedNoteError,
-                            secondaryActionLabel = "Torna alla Home",
+                            secondaryActionLabel = l10n("Torna alla Home", "Back to Home"),
                             onUnlockClick = { launchLockedNoteReauthPrompt() },
                             onSecondaryAction = {
                                 lockedNoteNeedsReauth = false
@@ -2062,11 +2209,13 @@ class MainActivity : FragmentActivity() {
                     settingsImportReport?.let { rep ->
                         androidx.compose.material3.AlertDialog(
                             onDismissRequest = { settingsImportReport = null },
-                            title = { androidx.compose.material3.Text("Riepilogo importazione") },
+                            title = { androidx.compose.material3.Text(l10n("Riepilogo importazione", "Import summary")) },
                             text = {
                                 androidx.compose.foundation.layout.Column {
                                     androidx.compose.material3.Text("${rep.title} (${rep.format})")
-                                    androidx.compose.material3.Text("Elementi importati: ${rep.objectCount}")
+                                    androidx.compose.material3.Text(
+                                        l10n("Elementi importati: ${rep.objectCount}", "Imported items: ${rep.objectCount}"),
+                                    )
                                     rep.notes.forEach { n -> androidx.compose.material3.Text("• $n") }
                                     rep.warnings.forEach { w -> androidx.compose.material3.Text("⚠ $w") }
                                 }
@@ -2079,13 +2228,13 @@ class MainActivity : FragmentActivity() {
                                             settingsImportReport = null
                                             navController.navigate(Routes.editor(docId))
                                         },
-                                    ) { androidx.compose.material3.Text("Apri nota") }
+                                    ) { androidx.compose.material3.Text(l10n("Apri nota", "Open note")) }
                                 }
                             },
                             dismissButton = {
                                 androidx.compose.material3.TextButton(
                                     onClick = { settingsImportReport = null },
-                                ) { androidx.compose.material3.Text("Chiudi") }
+                                ) { androidx.compose.material3.Text(l10n("Chiudi", "Close")) }
                             },
                         )
                     }
@@ -2198,8 +2347,8 @@ class MainActivity : FragmentActivity() {
                 }
             } ?: return@launch
             val (title, localUri) = cached
-            val nb = orgRepo.notebooks.first().firstOrNull() ?: orgRepo.createNotebook("Quaderno")
-            val sec = orgRepo.sections(nb.id).first().firstOrNull() ?: orgRepo.createSection(nb.id, "Generale")
+            val nb = orgRepo.notebooks.first().firstOrNull() ?: orgRepo.createNotebook(l10nText("Quaderno", "Notebook"))
+            val sec = orgRepo.sections(nb.id).first().firstOrNull() ?: orgRepo.createSection(nb.id, l10nText("Generale", "General"))
             val doc = orgRepo.createDocument(
                 sectionId = sec.id,
                 title = title,
@@ -2242,12 +2391,12 @@ class MainActivity : FragmentActivity() {
             }.getOrDefault(0L)
             if (copiedBytes <= 0L || !tmpImport.isFile) {
                 return@withContext SettingsImportReport(
-                    null, fallbackTitle, "Sconosciuto", 0, emptyList(),
-                    listOf("Impossibile leggere il file selezionato."),
+                    null, fallbackTitle, l10nText("Sconosciuto", "Unknown"), 0, emptyList(),
+                    listOf(l10nText("Impossibile leggere il file selezionato.", "Unable to read the selected file.")),
                 )
             }
-            val nb = orgRepo.notebooks.first().firstOrNull() ?: orgRepo.createNotebook("Quaderno")
-            val sec = orgRepo.sections(nb.id).first().firstOrNull() ?: orgRepo.createSection(nb.id, "Generale")
+            val nb = orgRepo.notebooks.first().firstOrNull() ?: orgRepo.createNotebook(l10nText("Quaderno", "Notebook"))
+            val sec = orgRepo.sections(nb.id).first().firstOrNull() ?: orgRepo.createSection(nb.id, l10nText("Generale", "General"))
 
             val isVgDoc = runCatching {
                 var hasScenePb = false
@@ -2263,7 +2412,7 @@ class MainActivity : FragmentActivity() {
             }.getOrDefault(false)
 
             if (isVgDoc) {
-                val createdDoc = orgRepo.createDocument(sec.id, fallbackTitle.ifBlank { "Nota VGnotes" }, CanvasType.PAGED)
+                val createdDoc = orgRepo.createDocument(sec.id, fallbackTitle.ifBlank { l10nText("Nota VGnotes", "VGnotes note") }, CanvasType.PAGED)
                 val imported = runCatching {
                     java.io.BufferedInputStream(java.io.FileInputStream(tmpImport)).use { ins ->
                         com.notebelle.export.NbDocExporter.importNbDoc(
@@ -2278,7 +2427,7 @@ class MainActivity : FragmentActivity() {
                     orgRepo.deleteDocument(createdDoc.id)
                     return@withContext SettingsImportReport(
                         null, fallbackTitle, "VGnotes (.vgdoc)", 0, emptyList(),
-                        listOf("Archivio .vgdoc/.nbdoc danneggiato o non valido."),
+                        listOf(l10nText("Archivio .vgdoc/.nbdoc danneggiato o non valido.", "Corrupted or invalid .vgdoc/.nbdoc archive.")),
                     )
                 }
                 if (imported.importedAudioFiles > 0) {
@@ -2293,8 +2442,8 @@ class MainActivity : FragmentActivity() {
                     format = "VGnotes (.vgdoc)",
                     objectCount = imported.scene.objects.size,
                     notes = listOf(
-                        "${imported.scene.objects.size} elementi importati",
-                        "${imported.importedAssetIds.size} asset preservati",
+                        l10nText("${imported.scene.objects.size} elementi importati", "${imported.scene.objects.size} items imported"),
+                        l10nText("${imported.importedAssetIds.size} asset preservati", "${imported.importedAssetIds.size} assets preserved"),
                     ),
                     warnings = emptyList(),
                 )
@@ -2302,7 +2451,7 @@ class MainActivity : FragmentActivity() {
 
             val createdDoc = orgRepo.createDocument(
                 sectionId = sec.id,
-                title = fallbackTitle.ifBlank { "Nota StarNote" },
+                title = fallbackTitle.ifBlank { l10nText("Nota StarNote", "StarNote note") },
                 canvasType = CanvasType.PAGED,
                 template = Template.BLANK,
                 paperColor = PaperColor.WHITE,
@@ -2382,7 +2531,7 @@ class MainActivity : FragmentActivity() {
             val docId = docDir.name
             // Non esporre mai audio/trascrizioni di note protette da biometria nelle Impostazioni
             if (docId in lockedDocIds) return@forEach
-            val docTitle = docTitlesById[docId].orEmpty().ifBlank { "Nota locale" }
+            val docTitle = docTitlesById[docId].orEmpty().ifBlank { l10nText("Nota locale", "Local note") }
             val audioDir = File(docDir, "audio")
             if (!audioDir.isDirectory) return@forEach
             val manifestTracks = docStore.audio.listTracks(docId)
@@ -2439,10 +2588,14 @@ class MainActivity : FragmentActivity() {
 
     private fun formatTreeFolderLabel(treeUri: Uri): String {
         val docId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull().orEmpty()
-        if (docId.isBlank()) return treeUri.lastPathSegment ?: "Cartella selezionata"
+        if (docId.isBlank()) return treeUri.lastPathSegment ?: l10nText("Cartella selezionata", "Selected folder")
         val parts = docId.split(':', limit = 2)
         if (parts.size == 2) {
-            val volume = if (parts[0].equals("primary", ignoreCase = true)) "Memoria interna" else parts[0]
+            val volume = if (parts[0].equals("primary", ignoreCase = true)) {
+                l10nText("Memoria interna", "Internal storage")
+            } else {
+                parts[0]
+            }
             val subPath = parts[1].trim('/')
             return if (subPath.isBlank()) volume else "$volume / $subPath"
         }
@@ -2455,6 +2608,7 @@ class MainActivity : FragmentActivity() {
                 if (c.moveToFirst()) c.getString(0) else null
             }
         }.getOrNull() ?: uri.lastPathSegment
-        return raw?.substringAfterLast('/')?.substringBeforeLast('.')?.trim()?.takeIf { it.isNotBlank() } ?: "Documento PDF"
+        return raw?.substringAfterLast('/')?.substringBeforeLast('.')?.trim()?.takeIf { it.isNotBlank() }
+            ?: l10nText("Documento PDF", "PDF document")
     }
 }

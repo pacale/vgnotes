@@ -3217,14 +3217,14 @@ private fun eraserModeLabel(mode: EraserMode): String = when (mode) {
 }
 
 private fun penBoxBrushLabel(type: com.notebelle.core.model.BrushType): String = when (type) {
-    com.notebelle.core.model.BrushType.PEN -> "Penna"
-    com.notebelle.core.model.BrushType.PENCIL -> "Matita"
-    com.notebelle.core.model.BrushType.HIGHLIGHTER -> "Evidenziatore"
-    com.notebelle.core.model.BrushType.ERASER -> "Gomma"
+    com.notebelle.core.model.BrushType.PEN -> com.notebelle.core.model.l10nText("Penna", "Pen")
+    com.notebelle.core.model.BrushType.PENCIL -> com.notebelle.core.model.l10nText("Matita", "Pencil")
+    com.notebelle.core.model.BrushType.HIGHLIGHTER -> com.notebelle.core.model.l10nText("Evidenziatore", "Highlighter")
+    com.notebelle.core.model.BrushType.ERASER -> com.notebelle.core.model.l10nText("Gomma", "Eraser")
 }
 
 private fun formatVersionDate(millis: Long): String =
-    java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.ITALIAN).format(java.util.Date(millis))
+    java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault()).format(java.util.Date(millis))
 
 /**
  * Anteprima grafica disegnata dello stile di tratto per il menu a cascata (B.4).
@@ -3459,7 +3459,11 @@ private fun SaveToLibraryDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = if (customCategoryMode) "+ Nuovo pacchetto..." else selectedCategory,
+                                    text = if (customCategoryMode) {
+                                        com.notebelle.core.designsystem.locale.l10n("+ Nuovo pacchetto…", "+ New pack…")
+                                    } else {
+                                        selectedCategory
+                                    },
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,

@@ -18,6 +18,7 @@ import com.notebelle.core.model.ToolbarConfigCodec
 import com.notebelle.core.model.ToolbarItemConfig
 import com.notebelle.core.model.TranscriptLanguage
 import com.notebelle.core.model.WhisperModelOption
+import com.notebelle.core.model.l10nText
 import com.notebelle.feature.editor.EditorRoute
 import com.notebelle.feature.home.HomeRoute
 import com.notebelle.feature.search.SearchRoute
@@ -209,7 +210,10 @@ fun NoteBelleNavHost(
                 onOpenLink = { targetDocId, targetObjectId, targetX, targetY ->
                     val route = Routes.editorLink(targetDocId, targetObjectId, targetX, targetY)
                     if (targetDocId in lockedDocumentIds) {
-                        onRequestBiometricAuth("Nota bloccata", "Autenticati per aprire la nota collegata") {
+                        onRequestBiometricAuth(
+                            l10nText(it = "Nota bloccata", en = "Locked note"),
+                            l10nText(it = "Autenticati per aprire la nota collegata", en = "Authenticate to open the linked note"),
+                        ) {
                             navController.navigate(route)
                         }
                     } else {
@@ -304,7 +308,10 @@ fun NoteBelleNavHost(
                 savedAudioRecordings = savedAudioRecordings,
                 onOpenAudioDocument = { docId ->
                     if (docId in lockedDocumentIds) {
-                        onRequestBiometricAuth("Nota protetta", "Autenticati per aprire la nota collegata a questa registrazione") {
+                        onRequestBiometricAuth(
+                            l10nText(it = "Nota protetta", en = "Protected note"),
+                            l10nText(it = "Autenticati per aprire la nota collegata a questa registrazione", en = "Authenticate to open the note linked to this recording"),
+                        ) {
                             navController.navigate(Routes.editor(docId))
                         }
                     } else {

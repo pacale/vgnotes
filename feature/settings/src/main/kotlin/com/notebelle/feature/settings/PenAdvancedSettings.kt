@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.model.ArcMenuAction
 import com.notebelle.core.model.ArcMenuConfigCodec
 import com.notebelle.core.model.StylusButtonAction
@@ -104,9 +105,9 @@ fun PenAdvancedSettingsPanel(
         Text(
             text = stringResource(
                 R.string.settings_stylus_caps,
-                if (stylusHasPressure) "sì" else "no",
-                if (stylusHasTilt) "sì" else "no",
-                if (stylusHasButtons) "sì" else "no",
+                if (stylusHasPressure) l10n(it = "sì", en = "yes") else "no",
+                if (stylusHasTilt) l10n(it = "sì", en = "yes") else "no",
+                if (stylusHasButtons) l10n(it = "sì", en = "yes") else "no",
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -171,9 +172,12 @@ fun PenAdvancedSettingsPanel(
         }
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = "Disegno con il dito")
+                Text(text = l10n(it = "Disegno con il dito", en = "Finger drawing"))
                 Text(
-                    text = "Consenti di scrivere e disegnare anche con 1 dito (2 dita restano per scorrere e zoomare). Disattivato di default.",
+                    text = l10n(
+                        it = "Consenti di scrivere e disegnare anche con 1 dito (2 dita restano per scorrere e zoomare). Disattivato di default.",
+                        en = "Allow writing and drawing with 1 finger (2 fingers remain for panning and zooming). Disabled by default.",
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

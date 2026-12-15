@@ -12,6 +12,7 @@ import com.notebelle.core.model.AudioTranscript
 import com.notebelle.core.model.AudioTranscriptSegment
 import com.notebelle.core.model.TranscriptLanguage
 import com.notebelle.core.model.WhisperModelOption
+import com.notebelle.core.model.l10nText
 import com.notebelle.engine.document.DocumentAudioStore
 import java.io.File
 import java.util.UUID
@@ -77,7 +78,7 @@ object WhisperOfflineTranscriber {
                 _state.value = TranscriptionJobState(
                     documentId = documentId,
                     trackId = trackId,
-                    error = "Modello ${model.displayName} non scaricato",
+                    error = l10nText(it = "Modello ${model.displayName} non scaricato", en = "Model ${model.displayName} not downloaded"),
                 )
                 return@launch
             }
@@ -85,7 +86,7 @@ object WhisperOfflineTranscriber {
                 _state.value = TranscriptionJobState(
                     documentId = documentId,
                     trackId = trackId,
-                    error = "File audio non trovato",
+                    error = l10nText(it = "File audio non trovato", en = "Audio file not found"),
                 )
                 return@launch
             }
@@ -98,7 +99,10 @@ object WhisperOfflineTranscriber {
                 _state.value = TranscriptionJobState(
                     documentId = documentId,
                     trackId = trackId,
-                    error = "RAM libera insufficiente per ${model.displayName}. Seleziona FastConformer EU o Whisper Base nelle Impostazioni.",
+                    error = l10nText(
+                        it = "RAM libera insufficiente per ${model.displayName}. Seleziona FastConformer EU o Whisper Base nelle Impostazioni.",
+                        en = "Insufficient free RAM for ${model.displayName}. Select FastConformer EU or Whisper Base in Settings.",
+                    ),
                 )
                 return@launch
             }
@@ -111,7 +115,7 @@ object WhisperOfflineTranscriber {
                     documentId = documentId,
                     trackId = trackId,
                     progress = 0.03f,
-                    statusText = "Decodifica audio in streaming…",
+                    statusText = l10nText(it = "Decodifica audio in streaming…", en = "Streaming audio decoding…"),
                 )
                 val totalSamples = AudioPcmDecoder.streamDecodeTo16kPcmFile(
                     audioFile = audioFile,
@@ -123,14 +127,14 @@ object WhisperOfflineTranscriber {
                     _state.value = TranscriptionJobState(
                         documentId = documentId,
                         trackId = trackId,
-                        error = "Audio vuoto o illeggibile",
+                        error = l10nText(it = "Audio vuoto o illeggibile", en = "Empty or unreadable audio"),
                     )
                     return@launch
                 }
 
                 _state.value = _state.value.copy(
                     progress = 0.10f,
-                    statusText = "Analisi pause e segmenti…",
+                    statusText = l10nText(it = "Analisi pause e segmenti…", en = "Analyzing pauses and segments…"),
                 )
                 val ranges = SpeechChunker.scanChunksFromPcmFile(
                     pcmFile = tempPcmFile,
@@ -141,7 +145,7 @@ object WhisperOfflineTranscriber {
 
                 _state.value = _state.value.copy(
                     progress = 0.14f,
-                    statusText = "Caricamento ${model.displayName}…",
+                    statusText = l10nText(it = "Caricamento ${model.displayName}…", en = "Loading ${model.displayName}…"),
                 )
                 val dir = WhisperModelManager.modelDir(appCtx, model)
                 val maxThreads = if (isLowRamTablet) 2 else 6
@@ -196,7 +200,7 @@ object WhisperOfflineTranscriber {
                     }
                     _state.value = _state.value.copy(
                         progress = pct.coerceIn(0.16f, 0.98f),
-                        statusText = "Trascrizione ${idx + 1}/${ranges.size}…",
+                        statusText = l10nText(it = "Trascrizione ${idx + 1}/${ranges.size}…", en = "Transcribing ${idx + 1}/${ranges.size}…"),
                         etaMs = etaMs,
                     )
                     val chunkSamples = AudioPcmDecoder.readFloatRange(
@@ -252,7 +256,7 @@ object WhisperOfflineTranscriber {
                     isRunning = false,
                     documentId = documentId,
                     trackId = trackId,
-                    error = t.message ?: "Errore durante la trascrizione offline",
+                    error = t.message ?: l10nText(it = "Errore durante la trascrizione offline", en = "Error during offline transcription"),
                 )
             } finally {
                 runCatching { recognizer?.release() }

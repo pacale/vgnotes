@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.notebelle.core.designsystem.icons.VgLineIcons
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.model.CanvasType
 
 /**
@@ -101,7 +102,7 @@ internal fun LaserSubContent(
                 color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Text(
-                    text = "Presenta",
+                    text = l10n("Presenta", "Present"),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -152,14 +153,14 @@ internal fun PresentationFloatingBar(
             ) {
                 LaserToolGlyph(beamColor = Color(activeColorArgb), selected = true)
                 Text(
-                    text = "Presentazione",
+                    text = l10n("Presentazione", "Presentation"),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White,
                     fontWeight = FontWeight.Medium,
                 )
                 Icon(
                     Icons.Default.KeyboardArrowUp,
-                    contentDescription = "Espandi controlli",
+                    contentDescription = l10n("Espandi controlli", "Expand controls"),
                     tint = Color.White.copy(alpha = 0.8f),
                     modifier = Modifier.size(18.dp),
                 )
@@ -202,13 +203,13 @@ internal fun PresentationFloatingBar(
             ) {
                 Icon(
                     Icons.Default.Edit,
-                    contentDescription = "Penna temporanea",
+                    contentDescription = l10n("Penna temporanea", "Temporary pen"),
                     tint = Color(state.presentationTempPenColorArgb),
                     modifier = Modifier.size(17.dp),
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    text = if (tempCount > 0) "Annota ($tempCount)" else "Annota",
+                    text = if (tempCount > 0) l10n("Annota ($tempCount)", "Annotate ($tempCount)") else l10n("Annota", "Annotate"),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White,
                 )
@@ -259,7 +260,7 @@ internal fun PresentationFloatingBar(
                 ) {
                     Icon(
                         VgLineIcons.Undo,
-                        contentDescription = "Annulla ultimo tratto temporaneo",
+                        contentDescription = l10n("Annulla ultimo tratto temporaneo", "Undo last temporary stroke"),
                         tint = Color.White,
                         modifier = Modifier.size(18.dp),
                     )
@@ -270,7 +271,7 @@ internal fun PresentationFloatingBar(
                 ) {
                     Icon(
                         Icons.Default.Delete,
-                        contentDescription = "Cancella annotazioni temporanee",
+                        contentDescription = l10n("Cancella annotazioni temporanee", "Clear temporary annotations"),
                         tint = Color(0xFFFF8A80),
                         modifier = Modifier.size(18.dp),
                     )
@@ -291,7 +292,7 @@ internal fun PresentationFloatingBar(
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        contentDescription = "Pagina precedente",
+                        contentDescription = l10n("Pagina precedente", "Previous page"),
                         tint = Color.White,
                         modifier = Modifier.size(20.dp),
                     )
@@ -302,7 +303,7 @@ internal fun PresentationFloatingBar(
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "Pagina successiva",
+                        contentDescription = l10n("Pagina successiva", "Next page"),
                         tint = Color.White,
                         modifier = Modifier.size(20.dp),
                     )
@@ -316,7 +317,7 @@ internal fun PresentationFloatingBar(
             ) {
                 Icon(
                     Icons.Default.KeyboardArrowDown,
-                    contentDescription = "Riduci barra",
+                    contentDescription = l10n("Riduci barra", "Collapse bar"),
                     tint = Color.White.copy(alpha = 0.75f),
                     modifier = Modifier.size(18.dp),
                 )
@@ -336,12 +337,12 @@ internal fun PresentationFloatingBar(
                 ) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Esci",
+                        contentDescription = l10n("Esci", "Exit"),
                         tint = Color.White,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = "Esci",
+                        text = l10n("Esci", "Exit"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
@@ -384,25 +385,28 @@ internal fun PresentationExitConfirmDialog(
     AlertDialog(
         onDismissRequest = onStay,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Salvare le annotazioni temporanee?") },
+        title = { Text(l10n("Salvare le annotazioni temporanee?", "Save temporary annotations?")) },
         text = {
             Text(
-                "Hai disegnato $tempStrokeCount ${if (tempStrokeCount == 1) "tratto temporaneo" else "tratti temporanei"} durante la presentazione. Vuoi salvarli definitivamente nella nota oppure scartarli?",
+                l10n(
+                    "Hai disegnato $tempStrokeCount ${if (tempStrokeCount == 1) "tratto temporaneo" else "tratti temporanei"} durante la presentazione. Vuoi salvarli definitivamente nella nota oppure scartarli?",
+                    "You drew $tempStrokeCount ${if (tempStrokeCount == 1) "temporary stroke" else "temporary strokes"} during the presentation. Do you want to save them permanently to the note or discard them?",
+                ),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
             Button(onClick = onSave) {
-                Text("Salva nella nota")
+                Text(l10n("Salva nella nota", "Save to note"))
             }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = onStay) {
-                    Text("Resta")
+                    Text(l10n("Resta", "Stay"))
                 }
                 TextButton(onClick = onDiscard) {
-                    Text("Scarta", color = MaterialTheme.colorScheme.error)
+                    Text(l10n("Scarta", "Discard"), color = MaterialTheme.colorScheme.error)
                 }
             }
         },

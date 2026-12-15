@@ -39,6 +39,7 @@ import com.notebelle.core.model.BackupTagAssignmentDto
 import com.notebelle.core.model.BackupTagDto
 import com.notebelle.core.model.BackupVersionDto
 import com.notebelle.core.model.DocumentAudioManifest
+import com.notebelle.core.model.l10nText
 import com.notebelle.engine.document.DocumentStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.BufferedInputStream
@@ -109,7 +110,7 @@ class VgBackupManager @Inject constructor(
         password: String? = null,
         onProgress: (BackupProgress) -> Unit = {},
     ): BackupManifest = withContext(Dispatchers.IO) {
-        onProgress(BackupProgress("Preparazione dati…", 0.04f))
+        onProgress(BackupProgress(l10nText(it = "Preparazione dati…", en = "Preparing data…"), 0.04f))
         documentStore.flushAll()
 
         val notebooks = orgDao.allNotebooksRaw()
@@ -140,7 +141,7 @@ class VgBackupManager @Inject constructor(
         )
         val prefsDump = BackupPreferencesDump(entries = prefs.exportPortableEntries())
 
-        onProgress(BackupProgress("Scansione file locali…", 0.12f))
+        onProgress(BackupProgress(l10nText(it = "Scansione file locali…", en = "Scanning local files…"), 0.12f))
         val fileEntries = collectLocalFiles(filesRoot, includeAudio)
         val audioFiles = fileEntries.filter { it.isAudio && isAudioMediaFile(it.sourceFile.name) }
         val audioBytes = fileEntries.filter { it.isAudio }.sumOf { it.sourceFile.length() }
@@ -175,7 +176,7 @@ class VgBackupManager @Inject constructor(
 
         val cleanPassword = password?.takeIf { it.isNotEmpty() }
         val targetOut: OutputStream = if (cleanPassword != null) {
-            onProgress(BackupProgress("Derivazione chiave AES-256…", 0.16f))
+            onProgress(BackupProgress(l10nText(it = "Derivazione chiave AES-256…", en = "Deriving AES-256 key…"), 0.16f))
             VgBackupCrypto.openEncryptOutputStream(BufferedOutputStream(outputStream, 64 * 1024), cleanPassword)
         } else {
             BufferedOutputStream(outputStream, 64 * 1024)
@@ -191,7 +192,7 @@ class VgBackupManager @Inject constructor(
                 // 1. manifest.json SEMPRE come prima entry per anteprima immediata
                 writeBytesEntry(zos, ENTRY_MANIFEST, manifestBytes)
                 doneSteps++
-                onProgress(BackupProgress("Scrittura indice…", 0.18f))
+                onProgress(BackupProgress(l10nText(it = "Scrittura indice…", en = "Writing index…"), 0.18f))
 
                 // 2. database.json
                 writeBytesEntry(zos, ENTRY_DATABASE, dbBytes)
@@ -200,7 +201,12 @@ class VgBackupManager @Inject constructor(
                 // 3. preferences.json
                 writeBytesEntry(zos, ENTRY_PREFERENCES, prefsBytes)
                 doneSteps++
-                onProgress(BackupProgress("Salvataggio database e preferenze…", 0.22f))
+                onProgress(
+                    BackupProgress(
+                        l10nText(it = "Salvataggio database e preferenze…", en = "Saving database and preferences…"),
+                        0.22f,
+                    ),
+                )
 
                 // 4. Tutti i file (streaming a chunk da 64 KB)
                 val ioBuf = ByteArray(64 * 1024)
@@ -222,7 +228,10 @@ class VgBackupManager @Inject constructor(
                         val frac = 0.22f + 0.76f * (doneSteps.toFloat() / totalSteps.toFloat())
                         onProgress(
                             BackupProgress(
-                                phase = "Archiviazione file (${idx + 1}/${fileEntries.size})…",
+                                phase = l10nText(
+                                    it = "Archiviazione file (${idx + 1}/${fileEntries.size})…",
+                                    en = "Archiving files (${idx + 1}/${fileEntries.size})…",
+                                ),
                                 fraction = frac.coerceIn(0.22f, 0.98f),
                             ),
                         )
@@ -231,7 +240,7 @@ class VgBackupManager @Inject constructor(
             }
         }
 
-        onProgress(BackupProgress("Backup completato", 1f))
+        onProgress(BackupProgress(l10nText(it = "Backup completato", en = "Backup completed"), 1f))
         manifest
     }
 
@@ -245,7 +254,7 @@ class VgBackupManager @Inject constructor(
         password: String? = null,
     ): BackupInspectResult = withContext(Dispatchers.IO) {
         val raw = openInputStream() ?: return@withContext BackupInspectResult.InvalidFile(
-            "Impossibile aprire il file selezionato.",
+            l10nText(it = "Impossibile aprire il file selezionato.", en = "Unable to open the selected file."),
         )
         raw.use { stream ->
             val buffered = BufferedInputStream(stream, 64 * 1024)
@@ -255,7 +264,10 @@ class VgBackupManager @Inject constructor(
             }
             if (!encrypted && !VgBackupCrypto.isZipStream(buffered)) {
                 return@withContext BackupInspectResult.InvalidFile(
-                    "Il file selezionato non è un backup VGnotes (.vgbackup) valido.",
+                    l10nText(
+                        it = "Il file selezionato non è un backup VGnotes (.vgbackup) valido.",
+                        en = "The selected file is not a valid VGnotes backup (.vgbackup).",
+                    ),
                 )
             }
             val zipSource: InputStream = if (encrypted) {
@@ -264,7 +276,9 @@ class VgBackupManager @Inject constructor(
                 } catch (_: WrongBackupPasswordException) {
                     return@withContext BackupInspectResult.WrongPassword
                 } catch (e: CorruptedBackupException) {
-                    return@withContext BackupInspectResult.InvalidFile(e.message ?: "Archivio cifrato danneggiato.")
+                    return@withContext BackupInspectResult.InvalidFile(
+                        e.message ?: l10nText(it = "Archivio cifrato danneggiato.", en = "Corrupted encrypted archive."),
+                    )
                 }
             } else {
                 buffered
@@ -278,7 +292,10 @@ class VgBackupManager @Inject constructor(
                             val manifest = json.decodeFromString<BackupManifest>(bytes.toString(Charsets.UTF_8))
                             if (manifest.schemaVersion > BackupManifest.CURRENT_SCHEMA_VERSION) {
                                 return@withContext BackupInspectResult.InvalidFile(
-                                    "Backup creato con una versione più recente di VGnotes (schema v${manifest.schemaVersion}).",
+                                    l10nText(
+                                        it = "Backup creato con una versione più recente di VGnotes (schema v${manifest.schemaVersion}).",
+                                        en = "Backup created with a newer version of VGnotes (schema v${manifest.schemaVersion}).",
+                                    ),
                                 )
                             }
                             return@withContext BackupInspectResult.Ready(manifest, encrypted)
@@ -286,12 +303,22 @@ class VgBackupManager @Inject constructor(
                         zis.closeEntry()
                         entry = zis.nextEntry
                     }
-                    BackupInspectResult.InvalidFile("manifest.json mancante nell'archivio .vgbackup.")
+                    BackupInspectResult.InvalidFile(
+                        l10nText(
+                            it = "manifest.json mancante nell'archivio .vgbackup.",
+                            en = "manifest.json missing from the .vgbackup archive.",
+                        ),
+                    )
                 }
             } catch (_: WrongBackupPasswordException) {
                 BackupInspectResult.WrongPassword
             } catch (e: Exception) {
-                BackupInspectResult.InvalidFile(e.message ?: "Archivio .vgbackup danneggiato o illeggibile.")
+                BackupInspectResult.InvalidFile(
+                    e.message ?: l10nText(
+                        it = "Archivio .vgbackup danneggiato o illeggibile.",
+                        en = "Corrupted or unreadable .vgbackup archive.",
+                    ),
+                )
             }
         }
     }
@@ -308,7 +335,7 @@ class VgBackupManager @Inject constructor(
         mode: BackupRestoreMode,
         onProgress: (BackupProgress) -> Unit = {},
     ): BackupRestoreSummary = withContext(Dispatchers.IO) {
-        onProgress(BackupProgress("Verifica e apertura archivio…", 0.05f))
+        onProgress(BackupProgress(l10nText(it = "Verifica e apertura archivio…", en = "Verifying and opening archive…"), 0.05f))
         val stagingDir = File(context.cacheDir, "vgbackup_stage_${UUID.randomUUID()}").apply { mkdirs() }
         val stagingCanonical = stagingDir.canonicalPath.trimEnd(File.separatorChar) + File.separator
         val stagedFilesRoot = File(stagingDir, "files")
@@ -320,18 +347,32 @@ class VgBackupManager @Inject constructor(
 
         try {
             val raw = openInputStream()
-                ?: throw CorruptedBackupException("Impossibile aprire il file di backup.")
+                ?: throw CorruptedBackupException(
+                    l10nText(it = "Impossibile aprire il file di backup.", en = "Unable to open the backup file."),
+                )
             raw.use { stream ->
                 val buffered = BufferedInputStream(stream, 64 * 1024)
                 val encrypted = VgBackupCrypto.isEncrypted(buffered)
                 var decryptStream: VgBackupCrypto.VgBackupDecryptInputStream? = null
                 val zipSource: InputStream = if (encrypted) {
-                    if (password.isNullOrEmpty()) throw WrongBackupPasswordException("Password richiesta.")
-                    onProgress(BackupProgress("Decifratura archivio AES-256…", 0.10f))
+                    if (password.isNullOrEmpty()) {
+                        throw WrongBackupPasswordException(l10nText(it = "Password richiesta.", en = "Password required."))
+                    }
+                    onProgress(
+                        BackupProgress(
+                            l10nText(it = "Decifratura archivio AES-256…", en = "Decrypting AES-256 archive…"),
+                            0.10f,
+                        ),
+                    )
                     VgBackupCrypto.openDecryptInputStream(buffered, password).also { decryptStream = it }
                 } else {
                     if (!VgBackupCrypto.isZipStream(buffered)) {
-                        throw CorruptedBackupException("Il file non è un archivio .vgbackup valido.")
+                        throw CorruptedBackupException(
+                            l10nText(
+                                it = "Il file non è un archivio .vgbackup valido.",
+                                en = "The file is not a valid .vgbackup archive.",
+                            ),
+                        )
                     }
                     buffered
                 }
@@ -358,11 +399,21 @@ class VgBackupManager @Inject constructor(
                             }
                             isAllowedRestoreFilePath(name) -> {
                                 if (extractedFileCount >= MAX_RESTORE_FILE_COUNT) {
-                                    throw CorruptedBackupException("Il backup supera il numero massimo di file consentiti ($MAX_RESTORE_FILE_COUNT).")
+                                    throw CorruptedBackupException(
+                                        l10nText(
+                                            it = "Il backup supera il numero massimo di file consentiti ($MAX_RESTORE_FILE_COUNT).",
+                                            en = "The backup exceeds the maximum allowed number of files ($MAX_RESTORE_FILE_COUNT).",
+                                        ),
+                                    )
                                 }
                                 val outFile = File(stagingDir, name)
                                 if (!outFile.canonicalPath.startsWith(stagingCanonical)) {
-                                    throw CorruptedBackupException("Percorso non consentito nel backup: $name")
+                                    throw CorruptedBackupException(
+                                        l10nText(
+                                            it = "Percorso non consentito nel backup: $name",
+                                            en = "Disallowed path in backup: $name",
+                                        ),
+                                    )
                                 }
                                 outFile.parentFile?.mkdirs()
                                 FileOutputStream(outFile).use { fos ->
@@ -371,7 +422,12 @@ class VgBackupManager @Inject constructor(
                                         if (read <= 0) break
                                         totalExtractedBytes += read
                                         if (totalExtractedBytes > MAX_TOTAL_RESTORE_BYTES) {
-                                            throw CorruptedBackupException("Archivio backup troppo grande: supera il limite di sicurezza (2 GB).")
+                                            throw CorruptedBackupException(
+                                                l10nText(
+                                                    it = "Archivio backup troppo grande: supera il limite di sicurezza (2 GB).",
+                                                    en = "Backup archive is too large: exceeds the safety limit (2 GB).",
+                                                ),
+                                            )
                                         }
                                         fos.write(ioBuf, 0, read)
                                     }
@@ -382,7 +438,10 @@ class VgBackupManager @Inject constructor(
                                     val frac = 0.12f + 0.48f * (extractedFileCount.toFloat() / totalExpected.toFloat())
                                     onProgress(
                                         BackupProgress(
-                                            phase = "Estrazione file ($extractedFileCount/$totalExpected)…",
+                                            phase = l10nText(
+                                                it = "Estrazione file ($extractedFileCount/$totalExpected)…",
+                                                en = "Extracting files ($extractedFileCount/$totalExpected)…",
+                                            ),
                                             fraction = frac.coerceIn(0.12f, 0.60f),
                                         ),
                                     )
@@ -397,26 +456,35 @@ class VgBackupManager @Inject constructor(
                 decryptStream?.verifyTrailingEof()
             }
 
-            val parsedManifest = manifest ?: throw CorruptedBackupException("manifest.json mancante nel backup.")
+            val parsedManifest = manifest ?: throw CorruptedBackupException(
+                l10nText(it = "manifest.json mancante nel backup.", en = "manifest.json missing in backup."),
+            )
             if (parsedManifest.schemaVersion > BackupManifest.CURRENT_SCHEMA_VERSION) {
-                throw CorruptedBackupException("Schema backup v${parsedManifest.schemaVersion} non supportato.")
+                throw CorruptedBackupException(
+                    l10nText(
+                        it = "Schema backup v${parsedManifest.schemaVersion} non supportato.",
+                        en = "Backup schema v${parsedManifest.schemaVersion} is not supported.",
+                    ),
+                )
             }
-            val parsedDb = dbDump ?: throw CorruptedBackupException("database.json mancante nel backup.")
+            val parsedDb = dbDump ?: throw CorruptedBackupException(
+                l10nText(it = "database.json mancante nel backup.", en = "database.json missing in backup."),
+            )
 
-            onProgress(BackupProgress("Chiusura sessioni attive…", 0.64f))
+            onProgress(BackupProgress(l10nText(it = "Chiusura sessioni attive…", en = "Closing active sessions…"), 0.64f))
             documentStore.closeAllSessions()
 
             val filesRoot = context.filesDir
             val updatedDocIdsForMerge = mutableSetOf<String>()
 
-            onProgress(BackupProgress("Ripristino database…", 0.70f))
+            onProgress(BackupProgress(l10nText(it = "Ripristino database…", en = "Restoring database…"), 0.70f))
             val dbStats = if (mode == BackupRestoreMode.REPLACE) {
                 applyDatabaseReplace(parsedDb, filesRoot)
             } else {
                 applyDatabaseMerge(parsedDb, filesRoot, updatedDocIdsForMerge)
             }
 
-            onProgress(BackupProgress("Ripristino file e copertine…", 0.80f))
+            onProgress(BackupProgress(l10nText(it = "Ripristino file e copertine…", en = "Restoring files and covers…"), 0.80f))
             val fileStats = if (mode == BackupRestoreMode.REPLACE) {
                 applyFilesReplace(stagedFilesRoot, filesRoot)
             } else {
@@ -425,7 +493,7 @@ class VgBackupManager @Inject constructor(
 
             var prefsRestored = false
             if (prefsDump != null && prefsDump!!.entries.isNotEmpty()) {
-                onProgress(BackupProgress("Ripristino preferenze…", 0.90f))
+                onProgress(BackupProgress(l10nText(it = "Ripristino preferenze…", en = "Restoring preferences…"), 0.90f))
                 prefs.importPortableEntries(
                     entries = prefsDump!!.entries,
                     replaceExisting = mode == BackupRestoreMode.REPLACE,
@@ -433,10 +501,10 @@ class VgBackupManager @Inject constructor(
                 prefsRestored = true
             }
 
-            onProgress(BackupProgress("Aggiornamento indice di ricerca…", 0.95f))
+            onProgress(BackupProgress(l10nText(it = "Aggiornamento indice di ricerca…", en = "Updating search index…"), 0.95f))
             orgRepo.reindexAll()
 
-            onProgress(BackupProgress("Ripristino completato", 1f))
+            onProgress(BackupProgress(l10nText(it = "Ripristino completato", en = "Restore completed"), 1f))
             BackupRestoreSummary(
                 mode = mode,
                 notebooksRestored = dbStats.notebooks,
@@ -757,7 +825,9 @@ class VgBackupManager @Inject constructor(
             if (n <= 0) break
             total += n
             if (total > maxBytes) {
-                throw CorruptedBackupException("Entry JSON troppo grande nel backup.")
+                throw CorruptedBackupException(
+                    l10nText(it = "Entry JSON troppo grande nel backup.", en = "JSON entry too large in backup."),
+                )
             }
             out.write(buf, 0, n)
         }
@@ -845,7 +915,12 @@ class VgBackupManager @Inject constructor(
         }
         val resolvedPath = runCatching { candidate.canonicalPath }.getOrDefault("")
         if (!resolvedPath.startsWith(rootCanonical)) {
-            throw CorruptedBackupException("Percorso snapshot non consentito nel backup: $snapshotPath")
+            throw CorruptedBackupException(
+                l10nText(
+                    it = "Percorso snapshot non consentito nel backup: $snapshotPath",
+                    en = "Disallowed snapshot path in backup: $snapshotPath",
+                ),
+            )
         }
         return VersionEntity(id, documentId, resolvedPath, label, isManual, sizeBytes, seq, objectCount, createdAt)
     }

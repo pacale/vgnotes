@@ -94,20 +94,25 @@ import com.notebelle.core.data.ai.AiQuizQuestion
 import com.notebelle.core.data.ai.AiWebServicePref
 import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
+import com.notebelle.core.model.l10nText
 import com.notebelle.feature.settings.AiModelOptionUi
 import com.notebelle.feature.settings.AiModelPickerDialog
 
-internal enum class AiAdvancedTool(val label: String) {
-    SUMMARY("Riassunto"),
-    SCHEMA("Schema"),
-    QUIZ("Quiz"),
+internal enum class AiAdvancedTool(private val itLabel: String, private val enLabel: String) {
+    SUMMARY("Riassunto", "Summary"),
+    SCHEMA("Schema", "Outline"),
+    QUIZ("Quiz", "Quiz"),
+    ;
+
+    val label: String get() = l10nText(itLabel, enLabel)
 }
 
-private val QUICK_CHAT_PROMPTS = listOf(
-    "Spiega in modo semplice",
-    "Formule e definizioni",
-    "Domande d'esame",
-    "Collega i concetti",
+@Composable
+private fun quickChatPrompts(): List<String> = listOf(
+    l10n("Spiega in modo semplice", "Explain simply"),
+    l10n("Formule e definizioni", "Formulas and definitions"),
+    l10n("Domande d'esame", "Exam questions"),
+    l10n("Collega i concetti", "Connect concepts"),
 )
 
 /**
@@ -344,7 +349,7 @@ internal fun AiSubToolbarContent(
                     ) {
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = "Cambia servizio Chat",
+                            contentDescription = l10n("Cambia servizio Chat", "Switch chat service"),
                             modifier = Modifier.size(16.dp),
                             tint = if (chatVisible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -395,7 +400,7 @@ internal fun AiSubToolbarContent(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Studio AI",
+                        text = l10n("Studio AI", "AI Studio"),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -597,8 +602,8 @@ private fun ApiMultiSessionChatPane(
 
     fun copyText(text: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        cm?.setPrimaryClip(ClipData.newPlainText("Risposta AI", text))
-        Toast.makeText(context, "Copiato", Toast.LENGTH_SHORT).show()
+        cm?.setPrimaryClip(ClipData.newPlainText(l10nText("Risposta AI", "AI response"), text))
+        Toast.makeText(context, l10nText("Copiato", "Copied"), Toast.LENGTH_SHORT).show()
     }
 
     val modelPickerOptions = remember(discoveredModels) {
@@ -626,14 +631,14 @@ private fun ApiMultiSessionChatPane(
         ) {
             Box {
                 IconButton(onClick = { sessionsMenuOpen = true }, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Default.Menu, contentDescription = "Sessioni chat", modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Menu, contentDescription = l10n("Sessioni chat", "Chat sessions"), modifier = Modifier.size(18.dp))
                 }
                 DropdownMenu(
                     expanded = sessionsMenuOpen,
                     onDismissRequest = { sessionsMenuOpen = false },
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Nuova chat", fontWeight = FontWeight.SemiBold) },
+                        text = { Text(l10n("Nuova chat", "New chat"), fontWeight = FontWeight.SemiBold) },
                         leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         onClick = {
                             sessionsMenuOpen = false
@@ -661,7 +666,7 @@ private fun ApiMultiSessionChatPane(
                                         onClick = { vm.deleteAiChatSession(sess.id) },
                                         modifier = Modifier.size(24.dp),
                                     ) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Elimina", modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.Delete, contentDescription = l10n("Elimina", "Delete"), modifier = Modifier.size(14.dp))
                                     }
                                 },
                                 onClick = {
@@ -708,10 +713,10 @@ private fun ApiMultiSessionChatPane(
             Spacer(Modifier.weight(1f))
 
             IconButton(onClick = { vm.createNewAiChatSession() }, modifier = Modifier.size(30.dp)) {
-                Icon(Icons.Default.Add, contentDescription = "Nuova chat", modifier = Modifier.size(17.dp))
+                Icon(Icons.Default.Add, contentDescription = l10n("Nuova chat", "New chat"), modifier = Modifier.size(17.dp))
             }
             IconButton(onClick = onSwapSide, modifier = Modifier.size(30.dp).testTag("ai-chat-swap")) {
-                Icon(Icons.Default.Refresh, contentDescription = "Scambia sinistra/destra", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Default.Refresh, contentDescription = l10n("Scambia sinistra/destra", "Swap left/right"), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TextButton(
                 onClick = onMinimize,
@@ -724,7 +729,7 @@ private fun ApiMultiSessionChatPane(
                 onClick = onCloseSession,
                 modifier = Modifier.size(30.dp).testTag("ai-chat-close"),
             ) {
-                Icon(Icons.Default.Close, contentDescription = "Chiudi", modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Close, contentDescription = l10n("Chiudi", "Close"), modifier = Modifier.size(16.dp))
             }
         }
 
@@ -736,9 +741,12 @@ private fun ApiMultiSessionChatPane(
 
         if (!aiConfig.isConfigured) {
             AiOnboardingBlock(
-                title = "Configura la tua API AI",
-                description = "Inserisci una chiave API (Gemini gratis, OpenRouter o Ollama locale) in Impostazioni → AI Studio per usare la Chat integrata.",
-                buttonLabel = "Apri Impostazioni AI",
+                title = l10n("Configura la tua API AI", "Configure your AI API"),
+                description = l10n(
+                    "Inserisci una chiave API (Gemini gratis, OpenRouter o Ollama locale) in Impostazioni → AI Studio per usare la Chat integrata.",
+                    "Enter an API key (free Gemini, OpenRouter, or local Ollama) in Settings → AI Studio to use Built-in Chat.",
+                ),
+                buttonLabel = l10n("Apri Impostazioni AI", "Open AI Settings"),
                 onAction = onOpenSettings,
             )
             return@Column
@@ -746,9 +754,12 @@ private fun ApiMultiSessionChatPane(
 
         if (!aiConfig.consentAccepted) {
             AiOnboardingBlock(
-                title = "Consenso invio dati AI (opt-in)",
-                description = "Solo quando invii un messaggio, il testo viene spedito a ${aiConfig.provider.label} (${aiConfig.model}). Nessun invio automatico in background.",
-                buttonLabel = "Acconsento e continua",
+                title = l10n("Consenso invio dati AI (opt-in)", "AI data sharing consent (opt-in)"),
+                description = l10n(
+                    "Solo quando invii un messaggio, il testo viene spedito a ${aiConfig.provider.label} (${aiConfig.model}). Nessun invio automatico in background.",
+                    "Only when you send a message is the text sent to ${aiConfig.provider.label} (${aiConfig.model}). Nothing is ever sent automatically in the background.",
+                ),
+                buttonLabel = l10n("Acconsento e continua", "Agree and continue"),
                 buttonTag = "ai-accept-consent",
                 onAction = { vm.acceptAiConsent() },
             )
@@ -803,14 +814,19 @@ private fun ApiMultiSessionChatPane(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (messages.isEmpty()) {
+                val quickPrompts = quickChatPrompts()
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = activeSession?.title?.takeIf { it != "Nuova chat" } ?: "Nuova conversazione",
+                        text = activeSession?.title?.takeIf { it != "Nuova chat" && it != "New chat" }
+                            ?: l10n("Nuova conversazione", "New conversation"),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "Chatta liberamente come su ChatGPT/Gemini oppure allega il contesto della nota qui sotto.",
+                        text = l10n(
+                            "Chatta liberamente come su ChatGPT/Gemini oppure allega il contesto della nota qui sotto.",
+                            "Chat freely like ChatGPT/Gemini or attach your note context below.",
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -818,7 +834,7 @@ private fun ApiMultiSessionChatPane(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        QUICK_CHAT_PROMPTS.forEach { starter ->
+                        quickPrompts.forEach { starter ->
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
@@ -877,13 +893,13 @@ private fun ApiMultiSessionChatPane(
                                     onClick = { vm.insertAiTextIntoNote(null, msg.content) },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                 ) {
-                                    Text("Inserisci", style = MaterialTheme.typography.labelSmall)
+                                    Text(l10n("Inserisci", "Insert"), style = MaterialTheme.typography.labelSmall)
                                 }
                                 TextButton(
                                     onClick = { copyText(msg.content) },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                 ) {
-                                    Text("Copia", style = MaterialTheme.typography.labelSmall)
+                                    Text(l10n("Copia", "Copy"), style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
@@ -917,12 +933,12 @@ private fun ApiMultiSessionChatPane(
         ) {
             Box {
                 val scopeLabel = when (attachedScope) {
-                    null -> "Chat libera (nessun allegato)"
-                    EditorViewModel.AiContextScope.SELECTION -> "Contesto: Selezione"
-                    EditorViewModel.AiContextScope.CURRENT_PAGE -> "Contesto: Pagina"
-                    EditorViewModel.AiContextScope.WHOLE_NOTE -> "Contesto: Tutta la nota"
-                    EditorViewModel.AiContextScope.TRANSCRIPT_ONLY -> "Contesto: Trascrizione"
-                    EditorViewModel.AiContextScope.PAGE_RANGE -> "Contesto: Pagina"
+                    null -> l10n("Chat libera (nessun allegato)", "Free chat (no attachment)")
+                    EditorViewModel.AiContextScope.SELECTION -> l10n("Contesto: Selezione", "Context: Selection")
+                    EditorViewModel.AiContextScope.CURRENT_PAGE -> l10n("Contesto: Pagina", "Context: Page")
+                    EditorViewModel.AiContextScope.WHOLE_NOTE -> l10n("Contesto: Tutta la nota", "Context: Whole note")
+                    EditorViewModel.AiContextScope.TRANSCRIPT_ONLY -> l10n("Contesto: Trascrizione", "Context: Transcript")
+                    EditorViewModel.AiContextScope.PAGE_RANGE -> l10n("Contesto: Pagina", "Context: Page")
                 }
                 Surface(
                     shape = RoundedCornerShape(8.dp),
@@ -952,12 +968,17 @@ private fun ApiMultiSessionChatPane(
                     expanded = scopeMenuOpen,
                     onDismissRequest = { scopeMenuOpen = false },
                 ) {
+                    val optFree = l10n("Chat libera (nessun contesto)", "Free chat (no context)")
+                    val optSel = l10n("Selezione", "Selection")
+                    val optPage = l10n("Pagina attuale", "Current page")
+                    val optWhole = l10n("Tutta la nota", "Whole note")
+                    val optTranscript = l10n("Trascrizione", "Transcript")
                     val options: List<Pair<EditorViewModel.AiContextScope?, String>> = buildList {
-                        add(null to "Chat libera (nessun contesto)")
-                        if (hasSelection) add(EditorViewModel.AiContextScope.SELECTION to "Selezione")
-                        add(EditorViewModel.AiContextScope.CURRENT_PAGE to "Pagina attuale")
-                        add(EditorViewModel.AiContextScope.WHOLE_NOTE to "Tutta la nota")
-                        if (hasTranscript) add(EditorViewModel.AiContextScope.TRANSCRIPT_ONLY to "Trascrizione")
+                        add(null to optFree)
+                        if (hasSelection) add(EditorViewModel.AiContextScope.SELECTION to optSel)
+                        add(EditorViewModel.AiContextScope.CURRENT_PAGE to optPage)
+                        add(EditorViewModel.AiContextScope.WHOLE_NOTE to optWhole)
+                        if (hasTranscript) add(EditorViewModel.AiContextScope.TRANSCRIPT_ONLY to optTranscript)
                     }
                     options.forEach { (sc, lbl) ->
                         DropdownMenuItem(
@@ -1008,7 +1029,13 @@ private fun ApiMultiSessionChatPane(
                     value = chatInput,
                     onValueChange = { chatInput = it },
                     placeholder = {
-                        Text(if (attachViewImage && aiConfig.supportsVision) "Chiedi sulla vista allegata…" else "Scrivi un messaggio…")
+                        Text(
+                            if (attachViewImage && aiConfig.supportsVision) {
+                                l10n("Chiedi sulla vista allegata…", "Ask about the attached view…")
+                            } else {
+                                l10n("Scrivi un messaggio…", "Write a message…")
+                            },
+                        )
                     },
                     maxLines = 3,
                     shape = RoundedCornerShape(14.dp),
@@ -1047,7 +1074,7 @@ private fun ApiMultiSessionChatPane(
                         enabled = chatInput.isNotBlank(),
                         modifier = Modifier.testTag("ai-chat-send"),
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Invia")
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = l10n("Invia", "Send"))
                     }
                 }
             }
@@ -1109,13 +1136,13 @@ private fun PersistentWebAiChatPane(
                 enabled = canGoBack,
                 modifier = Modifier.size(30.dp),
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro", modifier = Modifier.size(16.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = l10n("Indietro", "Back"), modifier = Modifier.size(16.dp))
             }
             IconButton(
                 onClick = { webViewCache.peek(service.id)?.reload() },
                 modifier = Modifier.size(30.dp),
             ) {
-                Icon(Icons.Default.Refresh, contentDescription = "Ricarica", modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Refresh, contentDescription = l10n("Ricarica", "Reload"), modifier = Modifier.size(16.dp))
             }
             Text(
                 text = service.label,
@@ -1131,11 +1158,11 @@ private fun PersistentWebAiChatPane(
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                     modifier = Modifier.testTag("webai-open-split-app"),
                 ) {
-                    Text("Apri app ↗", style = MaterialTheme.typography.labelSmall)
+                    Text(l10n("Apri app ↗", "Open app ↗"), style = MaterialTheme.typography.labelSmall)
                 }
             }
             IconButton(onClick = onSwapSide, modifier = Modifier.size(28.dp).testTag("ai-chat-swap")) {
-                Icon(Icons.Default.Refresh, contentDescription = "Scambia sinistra/destra", modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Default.Refresh, contentDescription = l10n("Scambia sinistra/destra", "Swap left/right"), modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TextButton(
                 onClick = onMinimize,
@@ -1148,7 +1175,7 @@ private fun PersistentWebAiChatPane(
                 onClick = onCloseSession,
                 modifier = Modifier.size(30.dp).testTag("ai-chat-close"),
             ) {
-                Icon(Icons.Default.Close, contentDescription = "Chiudi sessione", modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Close, contentDescription = l10n("Chiudi sessione", "Close session"), modifier = Modifier.size(16.dp))
             }
         }
 
@@ -1163,9 +1190,12 @@ private fun PersistentWebAiChatPane(
 
         if (targetUrl.isBlank()) {
             AiOnboardingBlock(
-                title = "Nessun URL personalizzato configurato",
-                description = "Imposta l'indirizzo del tuo sito AI (es. https://duck.ai o https://chat.mistral.ai) in Impostazioni → AI Studio.",
-                buttonLabel = "Apri Impostazioni AI",
+                title = l10n("Nessun URL personalizzato configurato", "No custom URL configured"),
+                description = l10n(
+                    "Imposta l'indirizzo del tuo sito AI (es. https://duck.ai o https://chat.mistral.ai) in Impostazioni → AI Studio.",
+                    "Set your AI website address (e.g. https://duck.ai or https://chat.mistral.ai) in Settings → AI Studio.",
+                ),
+                buttonLabel = l10n("Apri Impostazioni AI", "Open AI Settings"),
                 onAction = onOpenSettings,
             )
         } else {
@@ -1183,7 +1213,10 @@ private fun PersistentWebAiChatPane(
                             onProgress = { loadProgress = it },
                             onCanGoBackChange = { canGoBack = it },
                         ) ?: android.widget.TextView(ctx).apply {
-                            text = "Android System WebView non disponibile su questo dispositivo.\nUsa la Chat API integrata o apri il servizio nel browser."
+                            text = l10nText(
+                                "Android System WebView non disponibile su questo dispositivo.\nUsa la Chat API integrata o apri il servizio nel browser.",
+                                "Android System WebView is unavailable on this device.\nUse Built-in API Chat or open the service in a browser.",
+                            )
                             setPadding(40, 48, 40, 48)
                             textSize = 14f
                         }
@@ -1235,7 +1268,7 @@ internal fun AiAdvancedToolDialog(
     fun copyToClipboard(label: String, text: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         cm?.setPrimaryClip(ClipData.newPlainText(label, text))
-        Toast.makeText(context, "$label copiato", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, l10nText("$label copiato", "$label copied"), Toast.LENGTH_SHORT).show()
     }
 
     val modelPickerOptions = remember(discoveredModels) {
@@ -1277,7 +1310,7 @@ internal fun AiAdvancedToolDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "✦ Studio AI",
+                        text = l10n("✦ Studio AI", "✦ AI Studio"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -1310,10 +1343,10 @@ internal fun AiAdvancedToolDialog(
                     }
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { onDismiss(); onOpenSettings() }, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Default.Settings, contentDescription = "Impostazioni AI", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Settings, contentDescription = l10n("Impostazioni AI", "AI Settings"), modifier = Modifier.size(18.dp))
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Default.Close, contentDescription = "Chiudi", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Close, contentDescription = l10n("Chiudi", "Close"), modifier = Modifier.size(18.dp))
                     }
                 }
 
@@ -1361,11 +1394,15 @@ internal fun AiAdvancedToolDialog(
                         .padding(horizontal = 16.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    val lblSel = l10n("Selezione", "Selection")
+                    val lblPage = l10n("Pagina", "Page")
+                    val lblWhole = l10n("Tutta la nota", "Whole note")
+                    val lblTranscript = l10n("Trascrizione", "Transcript")
                     val scopes = buildList {
-                        if (hasSelection) add(EditorViewModel.AiContextScope.SELECTION to "Selezione")
-                        add(EditorViewModel.AiContextScope.CURRENT_PAGE to "Pagina")
-                        add(EditorViewModel.AiContextScope.WHOLE_NOTE to "Tutta la nota")
-                        if (hasTranscript) add(EditorViewModel.AiContextScope.TRANSCRIPT_ONLY to "Trascrizione")
+                        if (hasSelection) add(EditorViewModel.AiContextScope.SELECTION to lblSel)
+                        add(EditorViewModel.AiContextScope.CURRENT_PAGE to lblPage)
+                        add(EditorViewModel.AiContextScope.WHOLE_NOTE to lblWhole)
+                        if (hasTranscript) add(EditorViewModel.AiContextScope.TRANSCRIPT_ONLY to lblTranscript)
                     }
                     scopes.forEach { (sc, lbl) ->
                         val sel = contextScope == sc
@@ -1396,9 +1433,12 @@ internal fun AiAdvancedToolDialog(
 
                 if (!aiConfig.isConfigured) {
                     AiOnboardingBlock(
-                        title = "Configura la tua API nelle Impostazioni",
-                        description = "Per Riassunto, Schema e Quiz configura una chiave API (es. Google Gemini gratis o OpenRouter) in Impostazioni → AI Studio.",
-                        buttonLabel = "Apri Impostazioni AI",
+                        title = l10n("Configura la tua API nelle Impostazioni", "Configure your API in Settings"),
+                        description = l10n(
+                            "Per Riassunto, Schema e Quiz configura una chiave API (es. Google Gemini gratis o OpenRouter) in Impostazioni → AI Studio.",
+                            "For Summary, Outline, and Quiz, configure an API key (e.g. free Google Gemini or OpenRouter) in Settings → AI Studio.",
+                        ),
+                        buttonLabel = l10n("Apri Impostazioni AI", "Open AI Settings"),
                         onAction = { onDismiss(); onOpenSettings() },
                     )
                     return@Surface
@@ -1406,9 +1446,12 @@ internal fun AiAdvancedToolDialog(
 
                 if (!aiConfig.consentAccepted) {
                     AiOnboardingBlock(
-                        title = "Consenso invio dati AI (opt-in)",
-                        description = "Solo quando premi Genera, il contenuto dell'ambito scelto viene inviato a ${aiConfig.provider.label} (${aiConfig.model}).",
-                        buttonLabel = "Acconsento e continua",
+                        title = l10n("Consenso invio dati AI (opt-in)", "AI data sharing consent (opt-in)"),
+                        description = l10n(
+                            "Solo quando premi Genera, il contenuto dell'ambito scelto viene inviato a ${aiConfig.provider.label} (${aiConfig.model}).",
+                            "Only when you tap Generate is the selected content sent to ${aiConfig.provider.label} (${aiConfig.model}).",
+                        ),
+                        buttonLabel = l10n("Acconsento e continua", "Agree and continue"),
                         buttonTag = "ai-accept-consent",
                         onAction = { vm.acceptAiConsent() },
                     )
@@ -1477,19 +1520,29 @@ internal fun AiAdvancedToolDialog(
                                         },
                                         modifier = Modifier.testTag("ai-generate-btn"),
                                     ) {
-                                        Text(if (content.isBlank()) "Genera ${activeTool.label}" else "Rigenera")
+                                        Text(
+                                            if (content.isBlank()) {
+                                                l10n("Genera ${activeTool.label}", "Generate ${activeTool.label}")
+                                            } else {
+                                                l10n("Rigenera", "Regenerate")
+                                            },
+                                        )
                                     }
                                 }
                                 if (content.isNotBlank()) {
                                     OutlinedButton(onClick = {
-                                        val hdr = if (isSchema) "Schema AI" else "Riassunto AI"
+                                        val hdr = if (isSchema) {
+                                            l10nText("Schema AI", "AI Outline")
+                                        } else {
+                                            l10nText("Riassunto AI", "AI Summary")
+                                        }
                                         vm.insertAiTextIntoNote(hdr, content)
                                         onDismiss()
                                     }) {
-                                        Text("Inserisci nella nota")
+                                        Text(l10n("Inserisci nella nota", "Insert into note"))
                                     }
                                     TextButton(onClick = { copyToClipboard(activeTool.label, content) }) {
-                                        Text("Copia")
+                                        Text(l10n("Copia", "Copy"))
                                     }
                                 }
                             }
@@ -1508,9 +1561,15 @@ internal fun AiAdvancedToolDialog(
                                     if (content.isBlank()) {
                                         Text(
                                             text = if (isSchema) {
-                                                "Estrae uno schema compatto con definizioni, formule e punti chiave pronto per lo studio."
+                                                l10n(
+                                                    "Estrae uno schema compatto con definizioni, formule e punti chiave pronto per lo studio.",
+                                                    "Extracts a compact study outline with definitions, formulas, and key points.",
+                                                )
                                             } else {
-                                                "Crea un riassunto ordinato e leggibile dell'ambito selezionato."
+                                                l10n(
+                                                    "Crea un riassunto ordinato e leggibile dell'ambito selezionato.",
+                                                    "Creates a clear, structured summary of the selected scope.",
+                                                )
                                             },
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1549,7 +1608,7 @@ internal fun AiAdvancedToolDialog(
                                         append('\n')
                                     }
                                 }.trim()
-                                vm.insertAiTextIntoNote("Quiz di ripasso", text)
+                                vm.insertAiTextIntoNote(l10nText("Quiz di ripasso", "Review quiz"), text)
                                 onDismiss()
                             },
                         )
@@ -1658,21 +1717,27 @@ private fun AiQuizTabContent(
                 }
             } else {
                 Button(onClick = { onGenerate(questionCount) }) {
-                    Text(if (questions.isEmpty()) "Genera ($questionCount)" else "Nuovo ($questionCount)")
+                    Text(
+                        if (questions.isEmpty()) {
+                            l10n("Genera ($questionCount)", "Generate ($questionCount)")
+                        } else {
+                            l10n("Nuovo ($questionCount)", "New ($questionCount)")
+                        },
+                    )
                 }
             }
             if (wrongCount > 0) {
                 OutlinedButton(onClick = onRetryWrongOnly) {
-                    Text("Ripeti errori ($wrongCount)")
+                    Text(l10n("Ripeti errori ($wrongCount)", "Retry wrong ($wrongCount)"))
                 }
             } else if (answered > 0 && answered == questions.size) {
                 TextButton(onClick = onResetQuiz) {
-                    Text("Ricomincia")
+                    Text(l10n("Ricomincia", "Restart"))
                 }
             }
             if (questions.isNotEmpty()) {
                 TextButton(onClick = onInsertIntoNote) {
-                    Text("Inserisci")
+                    Text(l10n("Inserisci", "Insert"))
                 }
                 Text(
                     text = "$correct/$answered ✓",
@@ -1692,7 +1757,10 @@ private fun AiQuizTabContent(
         ) {
             if (questions.isEmpty()) {
                 Text(
-                    text = "Genera 5 domande d'esame a scelta multipla con spiegazione immediata.",
+                    text = l10n(
+                        "Genera $questionCount domande d'esame a scelta multipla con spiegazione immediata.",
+                        "Generate $questionCount multiple-choice exam questions with instant explanations.",
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1745,7 +1813,7 @@ private fun AiQuizTabContent(
                         }
                         if (q.selectedIndex >= 0 && q.explanation.isNotBlank()) {
                             Text(
-                                text = "Spiegazione: ${q.explanation}",
+                                text = l10n("Spiegazione: ${q.explanation}", "Explanation: ${q.explanation}"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 2.dp),

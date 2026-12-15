@@ -19,7 +19,8 @@ object PenBoxCodec {
     const val MAX_PRESETS = 16
     const val MAX_NAME_LEN = 16
     const val DEFAULT_BOX_ID = "box-default"
-    const val DEFAULT_BOX_NAME = "Astuccio 1"
+    val DEFAULT_BOX_NAME: String
+        get() = l10nText(it = "Astuccio 1", en = "Pen case 1")
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val listSerializer = ListSerializer(PenBox.serializer())

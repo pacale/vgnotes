@@ -7,6 +7,7 @@ import com.notebelle.core.model.ObjectPayload
 import com.notebelle.core.model.Scene
 import com.notebelle.core.model.SceneObject
 import com.notebelle.core.model.ShapeKind
+import com.notebelle.core.model.l10nText
 import com.notebelle.engine.document.AssetStore
 import com.notebelle.engine.document.ObjectGeometry
 import com.notebelle.engine.document.SceneCodec
@@ -103,8 +104,8 @@ class LibraryStore(private val rootDir: File) {
         File(itemsDir, "$itemId.pb").writeBytes(SceneCodec.encode(scene))
         val meta = LibraryItemMetaDto(
             id = itemId,
-            name = name.trim().ifBlank { "Elemento" },
-            category = category.trim().ifBlank { "Personali" },
+            name = name.trim().ifBlank { l10nText(it = "Elemento", en = "Item") },
+            category = category.trim().ifBlank { l10nText(it = "Personali", en = "Personal") },
             createdAtMs = System.currentTimeMillis(),
             builtIn = builtIn,
         )
@@ -302,7 +303,14 @@ class LibraryStore(private val rootDir: File) {
 
         val metas = manifestRaw?.let {
             runCatching { json.decodeFromString<LibraryIndexDto>(it).items }.getOrNull()
-        } ?: pbById.keys.map { LibraryItemMetaDto(it, "Elemento", "Importati", System.currentTimeMillis()) }
+        } ?: pbById.keys.map {
+            LibraryItemMetaDto(
+                it,
+                l10nText(it = "Elemento", en = "Item"),
+                l10nText(it = "Importati", en = "Imported"),
+                System.currentTimeMillis(),
+            )
+        }
 
         val created = ArrayList<LibraryItem>()
         for (meta in metas) {
@@ -316,7 +324,7 @@ class LibraryStore(private val rootDir: File) {
             }
             created += saveSelection(
                 name = meta.name,
-                category = meta.category.ifBlank { "Importati" },
+                category = meta.category.ifBlank { l10nText(it = "Importati", en = "Imported") },
                 objects = remapped,
                 builtIn = false,
             )
@@ -526,7 +534,7 @@ internal object StemBuiltInPack {
         shape(ShapeKind.ARROW, 180f, 42f, 50f, 0f, z = 3),
         shape(ShapeKind.ARROW, 120f, 84f, 0f, 52f, z = 4),
         text("Cond?", 96f, 32f, 14f, INK, z = 5),
-        text("Sì", 190f, 20f, 13f, GREEN, z = 6),
+        text(l10nText(it = "Sì", en = "Yes"), 190f, 20f, 13f, GREEN, z = 6),
         text("No", 24f, 20f, 13f, ACCENT, z = 7),
     )
 

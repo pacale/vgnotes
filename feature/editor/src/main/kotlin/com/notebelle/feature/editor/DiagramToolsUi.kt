@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.ObjectPayload
 import com.notebelle.core.model.SceneObject
@@ -64,29 +65,30 @@ internal fun InsertFrameDialog(
     onInsert: (title: String, colorArgb: Int, width: Float, height: Float) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var title by remember { mutableStateOf("Sezione") }
+    val defaultSectionTitle = l10n("Sezione", "Section")
+    var title by remember { mutableStateOf(defaultSectionTitle) }
     var colorArgb by remember { mutableIntStateOf(FRAME_COLORS.first().first) }
     var sizeIdx by remember { mutableIntStateOf(1) }
     val sizes = listOf(
-        Triple("Compatta", 320f, 220f),
-        Triple("Media", 440f, 320f),
-        Triple("Grande", 620f, 440f),
+        Triple(l10n("Compatta", "Compact"), 320f, 220f),
+        Triple(l10n("Media", "Medium"), 440f, 320f),
+        Triple(l10n("Grande", "Large"), 620f, 440f),
     )
 
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Inserisci Cornice") },
+        title = { Text(l10n("Inserisci Cornice", "Insert Frame")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Titolo sezione") },
+                    label = { Text(l10n("Titolo sezione", "Section title")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text("Colore", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Text(l10n("Colore", "Color"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     FRAME_COLORS.forEach { (argb, _) ->
                         val active = colorArgb == argb
@@ -104,7 +106,7 @@ internal fun InsertFrameDialog(
                         )
                     }
                 }
-                Text("Dimensione", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Text(l10n("Dimensione", "Size"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -131,7 +133,10 @@ internal fun InsertFrameDialog(
                     }
                 }
                 Text(
-                    text = "Spostando la cornice si muoveranno insieme anche gli oggetti al suo interno.",
+                    text = l10n(
+                        "Spostando la cornice si muoveranno insieme anche gli oggetti al suo interno.",
+                        "Moving the frame will also move the objects inside it.",
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -143,10 +148,10 @@ internal fun InsertFrameDialog(
                     val (_, w, h) = sizes[sizeIdx]
                     onInsert(title, colorArgb, w, h)
                 },
-            ) { Text("Inserisci") }
+            ) { Text(l10n("Inserisci", "Insert")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annulla") }
+            TextButton(onClick = onDismiss) { Text(l10n("Annulla", "Cancel")) }
         },
     )
 }
@@ -161,21 +166,21 @@ internal fun RenameFrameDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Rinomina cornice") },
+        title = { Text(l10n("Rinomina cornice", "Rename frame")) },
         text = {
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Titolo") },
+                label = { Text(l10n("Titolo", "Title")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         confirmButton = {
-            Button(onClick = { onConfirm(title) }) { Text("Salva") }
+            Button(onClick = { onConfirm(title) }) { Text(l10n("Salva", "Save")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annulla") }
+            TextButton(onClick = onDismiss) { Text(l10n("Annulla", "Cancel")) }
         },
     )
 }
@@ -190,11 +195,14 @@ internal fun FramesNavigatorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Cornici della nota (${frames.size})") },
+        title = { Text(l10n("Cornici della nota (${frames.size})", "Note frames (${frames.size})")) },
         text = {
             if (frames.isEmpty()) {
                 Text(
-                    "Nessuna cornice presente in questa nota. Inserisci una cornice per organizzare sezioni e mappe concettuali.",
+                    l10n(
+                        "Nessuna cornice presente in questa nota. Inserisci una cornice per organizzare sezioni e mappe concettuali.",
+                        "No frames in this note yet. Insert a frame to organize sections and concept maps.",
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -227,7 +235,7 @@ internal fun FramesNavigatorDialog(
                                         .background(Color(p.colorArgb)),
                                 )
                                 Text(
-                                    text = p.title.ifBlank { "Cornice senza titolo" },
+                                    text = p.title.ifBlank { l10n("Cornice senza titolo", "Untitled frame") },
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
@@ -244,11 +252,11 @@ internal fun FramesNavigatorDialog(
             FilledTonalButton(onClick = onNewFrame) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Nuova cornice")
+                Text(l10n("Nuova cornice", "New frame"))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Chiudi") }
+            TextButton(onClick = onDismiss) { Text(l10n("Chiudi", "Close")) }
         },
     )
 }
@@ -264,7 +272,7 @@ internal fun InsertTableDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Inserisci Tabella") },
+        title = { Text(l10n("Inserisci Tabella", "Insert Table")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
@@ -272,7 +280,7 @@ internal fun InsertTableDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Righe", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text(l10n("Righe", "Rows"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { if (rows > 1) rows-- }, enabled = rows > 1) { Text("−") }
                         Text("$rows", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -284,7 +292,7 @@ internal fun InsertTableDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Colonne", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text(l10n("Colonne", "Columns"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { if (cols > 1) cols-- }, enabled = cols > 1) { Text("−") }
                         Text("$cols", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -292,7 +300,10 @@ internal fun InsertTableDialog(
                     }
                 }
                 Text(
-                    text = "Dopo l'inserimento puoi toccare «Modifica celle» per scrivere testo nelle celle oppure scriverci sopra col pennino.",
+                    text = l10n(
+                        "Dopo l'inserimento puoi toccare «Modifica celle» per scrivere testo nelle celle oppure scriverci sopra col pennino.",
+                        "After inserting, you can tap \"Edit cells\" to type text in cells or write over them with your stylus.",
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -302,10 +313,10 @@ internal fun InsertTableDialog(
             Button(
                 onClick = { onInsert(rows, cols) },
                 modifier = Modifier.testTag("insert-table-confirm"),
-            ) { Text("Inserisci (${rows}×${cols})") }
+            ) { Text(l10n("Inserisci (${rows}×${cols})", "Insert (${rows}×${cols})")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annulla") }
+            TextButton(onClick = onDismiss) { Text(l10n("Annulla", "Cancel")) }
         },
     )
 }
@@ -331,7 +342,7 @@ internal fun TableEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text("Modifica Tabella (${payload.rows}×${payload.cols})") },
+        title = { Text(l10n("Modifica Tabella (${payload.rows}×${payload.cols})", "Edit Table (${payload.rows}×${payload.cols})")) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -376,7 +387,7 @@ internal fun TableEditorDialog(
                                         contentAlignment = Alignment.CenterStart,
                                     ) {
                                         Text(
-                                            text = cellText.ifBlank { if (r == 0) "Intest." else "—" },
+                                            text = cellText.ifBlank { if (r == 0) l10n("Intest.", "Header") else "—" },
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = if (r == 0 || selected) FontWeight.SemiBold else FontWeight.Normal,
                                             color = if (cellText.isBlank()) {
@@ -402,7 +413,7 @@ internal fun TableEditorDialog(
                         draft = it
                         onUpdateCell(clampedRow, clampedCol, it)
                     },
-                    label = { Text("Cella R${clampedRow + 1} · C${clampedCol + 1}") },
+                    label = { Text(l10n("Cella R${clampedRow + 1} · C${clampedCol + 1}", "Cell R${clampedRow + 1} · C${clampedCol + 1}")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -412,7 +423,7 @@ internal fun TableEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     FilledTonalButton(onClick = onAddRow, modifier = Modifier.weight(1f)) {
-                        Text("+ Riga", style = MaterialTheme.typography.labelSmall)
+                        Text(l10n("+ Riga", "+ Row"), style = MaterialTheme.typography.labelSmall)
                     }
                     FilledTonalButton(onClick = onAddCol, modifier = Modifier.weight(1f)) {
                         Text("+ Col", style = MaterialTheme.typography.labelSmall)
@@ -436,7 +447,7 @@ internal fun TableEditorDialog(
                     if (draft != currentText) onUpdateCell(clampedRow, clampedCol, draft)
                     onDismiss()
                 },
-            ) { Text("Fine") }
+            ) { Text(l10n("Fine", "Done")) }
         },
     )
 }
@@ -483,7 +494,7 @@ internal fun EditArrowDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        title = { Text(if (isConnector) "Modifica freccia connettore" else "Modifica freccia / linea") },
+        title = { Text(if (isConnector) l10n("Modifica freccia connettore", "Edit connector arrow") else l10n("Modifica freccia / linea", "Edit arrow / line")) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -495,7 +506,7 @@ internal fun EditArrowDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Spessore", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
+                        Text(l10n("Spessore", "Thickness"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
                         Text("${strokeWidth.toInt()} pt", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
                     androidx.compose.material3.Slider(
@@ -506,7 +517,7 @@ internal fun EditArrowDialog(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Colore", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
+                    Text(l10n("Colore", "Color"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         palette.forEach { argb ->
                             val active = colorArgb == argb
@@ -527,7 +538,7 @@ internal fun EditArrowDialog(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Punte", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
+                    Text(l10n("Punte", "Arrowheads"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val singleSel = showArrowHead && !bidirectional
                         val biSel = showArrowHead && bidirectional
@@ -549,11 +560,11 @@ internal fun EditArrowDialog(
                                 )
                             }
                         }
-                        headChip("Singola →", singleSel) { showArrowHead = true; bidirectional = false }
+                        headChip(l10n("Singola →", "Single →"), singleSel) { showArrowHead = true; bidirectional = false }
                         if (isConnector) {
-                            headChip("Doppia ↔", biSel) { showArrowHead = true; bidirectional = true }
+                            headChip(l10n("Doppia ↔", "Double ↔"), biSel) { showArrowHead = true; bidirectional = true }
                         }
-                        headChip("Linea —", noneSel) { showArrowHead = false; bidirectional = false }
+                        headChip(l10n("Linea —", "Line —"), noneSel) { showArrowHead = false; bidirectional = false }
                     }
                 }
 
@@ -562,7 +573,7 @@ internal fun EditArrowDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Linea tratteggiata", style = MaterialTheme.typography.bodyMedium)
+                    Text(l10n("Linea tratteggiata", "Dashed line"), style = MaterialTheme.typography.bodyMedium)
                     androidx.compose.material3.Switch(checked = dashed, onCheckedChange = { dashed = it })
                 }
 
@@ -571,7 +582,10 @@ internal fun EditArrowDialog(
                         onClick = { reverseDirection = !reverseDirection },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(if (reverseDirection) "⇄ Direzione invertita (verrà applicata)" else "⇄ Inverti direzione freccia")
+                        Text(
+                            if (reverseDirection) l10n("⇄ Direzione invertita (verrà applicata)", "⇄ Direction reversed (will be applied)")
+                            else l10n("⇄ Inverti direzione freccia", "⇄ Reverse arrow direction"),
+                        )
                     }
                 }
             }
@@ -581,10 +595,10 @@ internal fun EditArrowDialog(
                 onClick = {
                     onApply(colorArgb, strokeWidth, dashed, bidirectional, showArrowHead, reverseDirection)
                 },
-            ) { Text("Applica") }
+            ) { Text(l10n("Applica", "Apply")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annulla") }
+            TextButton(onClick = onDismiss) { Text(l10n("Annulla", "Cancel")) }
         },
     )
 }

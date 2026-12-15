@@ -86,9 +86,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.notebelle.core.designsystem.icons.NoteBelleIcons
 import com.notebelle.core.designsystem.icons.VgLineIcons
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.AudioMarker
 import com.notebelle.core.model.AudioTrackMeta
+import com.notebelle.core.model.l10nText
 import com.notebelle.feature.editor.ToolbarPlacement
 import com.notebelle.feature.editor.VgRightSideSheet
 import com.notebelle.feature.editor.formatAudioClock
@@ -398,7 +400,7 @@ internal fun AudioMiniPlayerBar(
                     ) {
                         Icon(
                             if (vertical) NoteBelleIcons.MoreHoriz else Icons.Default.MoreVert,
-                            contentDescription = "Sposta o tieni premuto per ridurre",
+                            contentDescription = l10n(it = "Sposta o tieni premuto per ridurre", en = "Drag to move or hold to minimize"),
                             modifier = Modifier.size(22.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -463,7 +465,7 @@ internal fun AudioMiniPlayerBar(
                     when {
                         recordingThisDoc -> {
                             DockSquareButton(
-                                contentDesc = if (recording.isPaused) "Riprendi registrazione" else "Metti in pausa",
+                                contentDesc = if (recording.isPaused) l10n(it = "Riprendi registrazione", en = "Resume recording") else l10n(it = "Metti in pausa", en = "Pause recording"),
                                 bgColor = VgTheme.colors.tonal,
                                 onClick = onPauseResumeRecord,
                                 tag = "audio-rec-pause",
@@ -475,7 +477,7 @@ internal fun AudioMiniPlayerBar(
                                 }
                             }
                             DockSquareButton(
-                                contentDesc = "Ferma registrazione",
+                                contentDesc = l10n(it = "Ferma registrazione", en = "Stop recording"),
                                 bgColor = Color(0x22D32F2F),
                                 borderColor = Color(0x55D32F2F),
                                 onClick = onStopRecord,
@@ -484,7 +486,7 @@ internal fun AudioMiniPlayerBar(
                                 StopGlyph(color = Color(0xFFD32F2F))
                             }
                             DockSquareButton(
-                                contentDesc = "Segnalibro rapido",
+                                contentDesc = l10n(it = "Segnalibro rapido", en = "Quick bookmark"),
                                 bgColor = VgTheme.colors.tonal,
                                 onClick = { onQuickAddMarker(recording.elapsedMs, recording.trackId) },
                                 tag = "audio-rec-marker",
@@ -500,7 +502,7 @@ internal fun AudioMiniPlayerBar(
 
                         playback.trackId != null -> {
                             DockSquareButton(
-                                contentDesc = if (playback.isPlaying) "Pausa" else "Riproduci",
+                                contentDesc = if (playback.isPlaying) l10n(it = "Pausa", en = "Pause") else l10n(it = "Riproduci", en = "Play"),
                                 bgColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                 borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
                                 onClick = onTogglePlayPause,
@@ -533,7 +535,7 @@ internal fun AudioMiniPlayerBar(
                                 }
                             }
                             DockSquareButton(
-                                contentDesc = "Segnalibro rapido",
+                                contentDesc = l10n(it = "Segnalibro rapido", en = "Quick bookmark"),
                                 bgColor = VgTheme.colors.tonal,
                                 onClick = { onQuickAddMarker(playback.positionMs, playback.trackId) },
                                 tag = "audio-play-marker",
@@ -556,7 +558,7 @@ internal fun AudioMiniPlayerBar(
 
                         else -> {
                             DockSquareButton(
-                                contentDesc = "Avvia registrazione",
+                                contentDesc = l10n(it = "Avvia registrazione", en = "Start recording"),
                                 bgColor = Color(0x22D32F2F),
                                 borderColor = Color(0x55D32F2F),
                                 onClick = onStartRecord,
@@ -821,7 +823,7 @@ internal fun AudioTracksSideSheet(
     var renamingMarker by remember { mutableStateOf<Pair<String, AudioMarker>?>(null) }
 
     VgRightSideSheet(
-        title = "Registrazioni audio",
+        title = l10n(it = "Registrazioni audio", en = "Audio recordings"),
         onDismiss = onDismiss,
     ) {
         Column(
@@ -842,13 +844,17 @@ internal fun AudioTracksSideSheet(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(if (recordingThisDoc) "In corso…" else "Registra", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        if (recordingThisDoc) l10n(it = "In corso…", en = "Recording…") else l10n(it = "Registra", en = "Record"),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 androidx.compose.material3.OutlinedButton(
                     onClick = onImportAudio,
                     modifier = Modifier.testTag("audio-sheet-import"),
                 ) {
-                    Text("Importa audio", maxLines = 1)
+                    Text(l10n(it = "Importa audio", en = "Import audio"), maxLines = 1)
                 }
             }
 
@@ -858,7 +864,7 @@ internal fun AudioTracksSideSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "Evidenzia tratti sincronizzati",
+                    text = l10n(it = "Evidenzia tratti sincronizzati", en = "Highlight synced strokes"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
@@ -876,7 +882,7 @@ internal fun AudioTracksSideSheet(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "Nessuna registrazione in questa nota.",
+                        text = l10n(it = "Nessuna registrazione in questa nota.", en = "No recordings in this note."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -912,7 +918,7 @@ internal fun AudioTracksSideSheet(
                                     ) {
                                         Icon(
                                             Icons.Default.PlayArrow,
-                                            contentDescription = "Riproduci",
+                                            contentDescription = l10n(it = "Riproduci", en = "Play"),
                                             tint = MaterialTheme.colorScheme.primary,
                                         )
                                     }
@@ -926,21 +932,21 @@ internal fun AudioTracksSideSheet(
                                         )
                                         Text(
                                             text = "${formatAudioClock(track.durationMs)} · ${track.bitrateBps / 1000} kbps" +
-                                                if (active && isPlaying) " · in riproduzione" else "",
+                                                if (active && isPlaying) l10n(it = " · in riproduzione", en = " · playing") else "",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     IconButton(onClick = { renamingTrack = track }, modifier = Modifier.size(30.dp)) {
-                                        Icon(Icons.Default.Edit, contentDescription = "Rinomina", modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.Edit, contentDescription = l10n(it = "Rinomina", en = "Rename"), modifier = Modifier.size(16.dp))
                                     }
                                     IconButton(onClick = { onShareTrack(track) }, modifier = Modifier.size(30.dp)) {
-                                        Icon(Icons.Default.Share, contentDescription = "Esporta .m4a", modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.Share, contentDescription = l10n(it = "Esporta .m4a", en = "Export .m4a"), modifier = Modifier.size(16.dp))
                                     }
                                     IconButton(onClick = { deletingTrack = track }, modifier = Modifier.size(30.dp)) {
                                         Icon(
                                             Icons.Default.Delete,
-                                            contentDescription = "Elimina",
+                                            contentDescription = l10n(it = "Elimina", en = "Delete"),
                                             modifier = Modifier.size(16.dp),
                                             tint = MaterialTheme.colorScheme.error,
                                         )
@@ -970,7 +976,7 @@ internal fun AudioTracksSideSheet(
                                         modifier = Modifier.weight(1f).testTag("audio-open-transcript-${track.id}"),
                                     ) {
                                         Text(
-                                            text = if (hasTranscript) "Apri trascrizione (metà schermo)" else "Trascrivi offline (metà schermo)",
+                                            text = if (hasTranscript) l10n(it = "Apri trascrizione (metà schermo)", en = "Open transcript (split screen)") else l10n(it = "Trascrivi offline (metà schermo)", en = "Transcribe offline (split screen)"),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = if (hasTranscript) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
@@ -985,12 +991,12 @@ internal fun AudioTracksSideSheet(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        text = "Segnalibri temporali (${track.markers.size})",
+                                        text = l10n(it = "Segnalibri temporali (${track.markers.size})", en = "Time bookmarks (${track.markers.size})"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     TextButton(onClick = { addingMarkerTrack = track }) {
-                                        Text("+ Segnalibro", style = MaterialTheme.typography.labelSmall)
+                                        Text(l10n(it = "+ Segnalibro", en = "+ Bookmark"), style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
 
@@ -1025,7 +1031,7 @@ internal fun AudioTracksSideSheet(
                                         )
                                         Icon(
                                             Icons.Default.Edit,
-                                            contentDescription = "Rinomina segnalibro",
+                                            contentDescription = l10n(it = "Rinomina segnalibro", en = "Rename bookmark"),
                                             modifier = Modifier
                                                 .size(16.dp)
                                                 .clickable { renamingMarker = track.id to marker },
@@ -1033,7 +1039,7 @@ internal fun AudioTracksSideSheet(
                                         )
                                         Icon(
                                             Icons.Default.Close,
-                                            contentDescription = "Rimuovi segnalibro",
+                                            contentDescription = l10n(it = "Rimuovi segnalibro", en = "Remove bookmark"),
                                             modifier = Modifier
                                                 .size(16.dp)
                                                 .clickable { onDeleteMarker(track.id, marker.id) },
@@ -1054,12 +1060,12 @@ internal fun AudioTracksSideSheet(
         AlertDialog(
             onDismissRequest = { renamingTrack = null },
             shape = RoundedCornerShape(20.dp),
-            title = { Text("Rinomina registrazione") },
+            title = { Text(l10n(it = "Rinomina registrazione", en = "Rename recording")) },
             text = {
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
-                    label = { Text("Titolo") },
+                    label = { Text(l10n(it = "Titolo", en = "Title")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1070,10 +1076,10 @@ internal fun AudioTracksSideSheet(
                         onRenameTrack(tr.id, draft)
                         renamingTrack = null
                     },
-                ) { Text("Salva") }
+                ) { Text(l10n(it = "Salva", en = "Save")) }
             },
             dismissButton = {
-                TextButton(onClick = { renamingTrack = null }) { Text("Annulla") }
+                TextButton(onClick = { renamingTrack = null }) { Text(l10n(it = "Annulla", en = "Cancel")) }
             },
         )
     }
@@ -1083,12 +1089,12 @@ internal fun AudioTracksSideSheet(
         AlertDialog(
             onDismissRequest = { renamingMarker = null },
             shape = RoundedCornerShape(20.dp),
-            title = { Text("Rinomina segnalibro (${formatAudioClock(marker.positionMs)})") },
+            title = { Text(l10n(it = "Rinomina segnalibro (${formatAudioClock(marker.positionMs)})", en = "Rename bookmark (${formatAudioClock(marker.positionMs)})")) },
             text = {
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
-                    label = { Text("Etichetta segnalibro") },
+                    label = { Text(l10n(it = "Etichetta segnalibro", en = "Bookmark label")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1099,10 +1105,10 @@ internal fun AudioTracksSideSheet(
                         onRenameMarker(trackId, marker.id, draft)
                         renamingMarker = null
                     },
-                ) { Text("Salva") }
+                ) { Text(l10n(it = "Salva", en = "Save")) }
             },
             dismissButton = {
-                TextButton(onClick = { renamingMarker = null }) { Text("Annulla") }
+                TextButton(onClick = { renamingMarker = null }) { Text(l10n(it = "Annulla", en = "Cancel")) }
             },
         )
     }
@@ -1111,35 +1117,42 @@ internal fun AudioTracksSideSheet(
         AlertDialog(
             onDismissRequest = { deletingTrack = null },
             shape = RoundedCornerShape(20.dp),
-            title = { Text("Elimina registrazione?") },
-            text = { Text("Vuoi eliminare definitivamente \"${tr.title}\"? I tratti disegnati sulla nota resteranno intatti.") },
+            title = { Text(l10n(it = "Elimina registrazione?", en = "Delete recording?")) },
+            text = {
+                Text(
+                    l10n(
+                        it = "Vuoi eliminare definitivamente \"${tr.title}\"? I tratti disegnati sulla nota resteranno intatti.",
+                        en = "Permanently delete \"${tr.title}\"? Strokes drawn on the note will remain intact.",
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
                         onDeleteTrack(tr.id)
                         deletingTrack = null
                     },
-                ) { Text("Elimina", color = MaterialTheme.colorScheme.error) }
+                ) { Text(l10n(it = "Elimina", en = "Delete"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { deletingTrack = null }) { Text("Annulla") }
+                TextButton(onClick = { deletingTrack = null }) { Text(l10n(it = "Annulla", en = "Cancel")) }
             },
         )
     }
 
     addingMarkerTrack?.let { tr ->
         val posMs = remember(tr) { currentPositionForTrack(tr.id) }
-        val defaultLabel = remember(posMs) { "Segnalibro ${formatAudioClock(posMs)}" }
+        val defaultLabel = remember(posMs) { l10nText(it = "Segnalibro ${formatAudioClock(posMs)}", en = "Bookmark ${formatAudioClock(posMs)}") }
         var label by remember(tr) { mutableStateOf(defaultLabel) }
         AlertDialog(
             onDismissRequest = { addingMarkerTrack = null },
             shape = RoundedCornerShape(20.dp),
-            title = { Text("Segnalibro a ${formatAudioClock(posMs)}") },
+            title = { Text(l10n(it = "Segnalibro a ${formatAudioClock(posMs)}", en = "Bookmark at ${formatAudioClock(posMs)}")) },
             text = {
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text("Etichetta (modificabile)") },
+                    label = { Text(l10n(it = "Etichetta (modificabile)", en = "Label (editable)")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1150,10 +1163,10 @@ internal fun AudioTracksSideSheet(
                         onAddMarker(tr.id, posMs, label.ifBlank { defaultLabel })
                         addingMarkerTrack = null
                     },
-                ) { Text("Aggiungi") }
+                ) { Text(l10n(it = "Aggiungi", en = "Add")) }
             },
             dismissButton = {
-                TextButton(onClick = { addingMarkerTrack = null }) { Text("Annulla") }
+                TextButton(onClick = { addingMarkerTrack = null }) { Text(l10n(it = "Annulla", en = "Cancel")) }
             },
         )
     }

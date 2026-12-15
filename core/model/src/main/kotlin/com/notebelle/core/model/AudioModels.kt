@@ -72,11 +72,18 @@ data class AudioTranscript(
     }.trimEnd()
 }
 
-enum class TranscriptLanguage(val code: String, val label: String) {
-    ITALIAN("it", "Italiano"),
-    ENGLISH("en", "Inglese"),
-    AUTO("", "Auto"),
+enum class TranscriptLanguage(
+    val code: String,
+    private val labelIt: String,
+    private val labelEn: String,
+) {
+    ITALIAN("it", "Italiano", "Italian"),
+    ENGLISH("en", "Inglese", "English"),
+    AUTO("", "Auto", "Auto"),
     ;
+
+    val label: String
+        get() = l10nText(it = labelIt, en = labelEn)
 
     companion object {
         fun fromCode(code: String?): TranscriptLanguage =
@@ -91,8 +98,10 @@ enum class AsrModelArchitecture {
 
 enum class WhisperModelOption(
     val id: String,
-    val displayName: String,
-    val subtitle: String,
+    private val displayNameIt: String,
+    private val displayNameEn: String,
+    private val subtitleIt: String,
+    private val subtitleEn: String,
     val badge: String,
     val approxSizeMb: Int,
     val architecture: AsrModelArchitecture,
@@ -105,8 +114,10 @@ enum class WhisperModelOption(
 ) {
     FASTCONFORMER_EU(
         id = "fastconformer_eu",
-        displayName = "FastConformer EU · Ultra-veloce",
-        subtitle = "5–10× più veloce di Whisper · Italiano, Inglese + 8 lingue EU con punteggiatura",
+        displayNameIt = "FastConformer EU · Ultra-veloce",
+        displayNameEn = "FastConformer EU · Ultra-fast",
+        subtitleIt = "5–10× più veloce di Whisper · Italiano, Inglese + 8 lingue EU con punteggiatura",
+        subtitleEn = "5–10× faster than Whisper · Italian, English + 8 EU languages with punctuation",
         badge = "FastConformer",
         approxSizeMb = 102,
         architecture = AsrModelArchitecture.NEMO_TRANSDUCER,
@@ -119,8 +130,10 @@ enum class WhisperModelOption(
     ),
     PARAKEET_ULTRA(
         id = "parakeet_ultra",
-        displayName = "Parakeet TDT Ultra · Top qualità",
-        subtitle = "25 lingue EU (IT/EN) · qualità top, punteggiatura nativa, rapido su tablet (639 MB su disco)",
+        displayNameIt = "Parakeet TDT Ultra · Top qualità",
+        displayNameEn = "Parakeet TDT Ultra · Top quality",
+        subtitleIt = "25 lingue EU (IT/EN) · qualità top, punteggiatura nativa, rapido su tablet (639 MB su disco)",
+        subtitleEn = "25 EU languages (IT/EN) · top quality, native punctuation, fast on tablet (639 MB on disk)",
         badge = "Parakeet Ultra",
         approxSizeMb = 465,
         architecture = AsrModelArchitecture.NEMO_TRANSDUCER,
@@ -133,8 +146,10 @@ enum class WhisperModelOption(
     ),
     WHISPER_SMALL(
         id = "whisper_small",
-        displayName = "Whisper Small · 99 lingue & Rumore",
-        subtitle = "Più lento su tablet, ma fortissimo su aule rumorose, termini misti IT/EN e 99 lingue",
+        displayNameIt = "Whisper Small · 99 lingue & Rumore",
+        displayNameEn = "Whisper Small · 99 languages & Noise",
+        subtitleIt = "Più lento su tablet, ma fortissimo su aule rumorose, termini misti IT/EN e 99 lingue",
+        subtitleEn = "Slower on tablet, but excels in noisy classrooms, mixed IT/EN terms, and 99 languages",
         badge = "Whisper Small",
         approxSizeMb = 358,
         architecture = AsrModelArchitecture.WHISPER,
@@ -144,6 +159,12 @@ enum class WhisperModelOption(
         tokensFileName = "small-tokens.txt",
     ),
     ;
+
+    val displayName: String
+        get() = l10nText(it = displayNameIt, en = displayNameEn)
+
+    val subtitle: String
+        get() = l10nText(it = subtitleIt, en = subtitleEn)
 
     val requiredFiles: List<String>
         get() = listOfNotNull(tokensFileName, encoderFileName, decoderFileName, joinerFileName)

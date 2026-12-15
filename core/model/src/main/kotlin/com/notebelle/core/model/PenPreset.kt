@@ -38,11 +38,11 @@ object PenPresetCodec {
     // Preset di default sensati (penna/matita/evidenziatori), usati finché
     // l'utente non personalizza il Pen Box.
     fun defaults(): List<PenPreset> = listOf(
-        PenPreset("default-pen-black", "Penna nera", BrushType.PEN, 0xFF1A1A1A.toInt(), 4f, 1f),
-        PenPreset("default-pen-blue", "Penna blu", BrushType.PEN, 0xFF1B5FAA.toInt(), 4f, 1f),
-        PenPreset("default-pen-red", "Penna rossa", BrushType.PEN, 0xFFC62828.toInt(), 4f, 1f),
-        PenPreset("default-pencil", "Matita", BrushType.PENCIL, 0xFF434343.toInt(), 4f, 1f),
-        PenPreset("default-hl-yellow", "Evid. giallo", BrushType.HIGHLIGHTER, 0xFFE8A33D.toInt(), 20f, 0.4f),
-        PenPreset("default-hl-pink", "Evid. rosa", BrushType.HIGHLIGHTER, 0xFFE91E63.toInt(), 20f, 0.4f),
+        PenPreset("default-pen-black", l10nText(it = "Penna nera", en = "Black pen"), BrushType.PEN, 0xFF1A1A1A.toInt(), 4f, 1f),
+        PenPreset("default-pen-blue", l10nText(it = "Penna blu", en = "Blue pen"), BrushType.PEN, 0xFF1B5FAA.toInt(), 4f, 1f),
+        PenPreset("default-pen-red", l10nText(it = "Penna rossa", en = "Red pen"), BrushType.PEN, 0xFFC62828.toInt(), 4f, 1f),
+        PenPreset("default-pencil", l10nText(it = "Matita", en = "Pencil"), BrushType.PENCIL, 0xFF434343.toInt(), 4f, 1f),
+        PenPreset("default-hl-yellow", l10nText(it = "Evid. giallo", en = "Yellow hl."), BrushType.HIGHLIGHTER, 0xFFE8A33D.toInt(), 20f, 0.4f),
+        PenPreset("default-hl-pink", l10nText(it = "Evid. rosa", en = "Pink hl."), BrushType.HIGHLIGHTER, 0xFFE91E63.toInt(), 20f, 0.4f),
     )
 }

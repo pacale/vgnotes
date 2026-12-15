@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.CanvasType
 import com.notebelle.core.model.DocumentMeta
@@ -198,9 +199,10 @@ private fun SplitPaneFrame(
 ) {
     val borderColor = if (isActive) MaterialTheme.colorScheme.primary else VgTheme.colors.border
     val borderWidth = if (isActive) 2.dp else 1.dp
-    val pageBadge = remember(state.canvasType, state.pageCount, state.panX, state.panY, state.zoom, state.sceneSeq) {
-        vm.currentPageDisplay()?.let { (cur, total) -> "Pag. $cur/$total" }
+    val pageInfo = remember(state.canvasType, state.pageCount, state.panX, state.panY, state.zoom, state.sceneSeq) {
+        vm.currentPageDisplay()
     }
+    val pageBadge = pageInfo?.let { (cur, total) -> l10n("Pag. $cur/$total", "Page $cur/$total") }
 
     Column(
         modifier = modifier
@@ -265,7 +267,7 @@ private fun SplitPaneFrame(
                     }
                 }
                 Text(
-                    text = "Cambia",
+                    text = l10n("Cambia", "Switch"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
@@ -281,7 +283,7 @@ private fun SplitPaneFrame(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = if (isSideBySide) "Scambia sinistra/destra" else "Scambia sopra/sotto",
+                        contentDescription = if (isSideBySide) l10n("Scambia sinistra/destra", "Swap left/right") else l10n("Scambia sopra/sotto", "Swap top/bottom"),
                         modifier = Modifier.size(15.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -292,7 +294,7 @@ private fun SplitPaneFrame(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Chiudi vista divisa",
+                        contentDescription = l10n("Chiudi vista divisa", "Close split view"),
                         modifier = Modifier.size(15.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -372,7 +374,7 @@ internal fun SplitNotePickerSideSheet(
     }
 
     VgRightSideSheet(
-        title = "Vista divisa · Scegli nota",
+        title = l10n("Vista divisa · Scegli nota", "Split view · Choose note"),
         onDismiss = onDismiss,
     ) {
         Column(
@@ -388,7 +390,7 @@ internal fun SplitNotePickerSideSheet(
                     onClick = onSelectSameNote,
                     modifier = Modifier.weight(1f).testTag("split-pick-same"),
                 ) {
-                    Text("Stessa nota", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(l10n("Stessa nota", "Same note"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     onClick = onCreateBlankNote,
@@ -396,11 +398,14 @@ internal fun SplitNotePickerSideSheet(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Nuova nota", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(l10n("Nuova nota", "New note"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Text(
-                text = "Apri \"${currentDocumentTitle.ifBlank { currentDocumentId }}\" in una seconda vista indipendente, oppure scegli un'altra nota qui sotto.",
+                text = l10n(
+                    "Apri \"${currentDocumentTitle.ifBlank { currentDocumentId }}\" in una seconda vista indipendente, oppure scegli un'altra nota qui sotto.",
+                    "Open \"${currentDocumentTitle.ifBlank { currentDocumentId }}\" in a second independent view, or choose another note below.",
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -408,14 +413,14 @@ internal fun SplitNotePickerSideSheet(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Cerca tra le note...") },
+                placeholder = { Text(l10n("Cerca tra le note...", "Search notes...")) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("split-pick-search"),
             )
 
             Text(
-                text = "Note recenti (${filtered.size})",
+                text = l10n("Note recenti (${filtered.size})", "Recent notes (${filtered.size})"),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -453,11 +458,14 @@ internal fun SplitNotePickerSideSheet(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
+                                val canvasLabel = if (doc.canvasType == CanvasType.INFINITE) {
+                                    l10n("Tela infinita", "Infinite canvas")
+                                } else {
+                                    l10n("A pagine", "Paged")
+                                }
+                                val currentSuffix = if (isCurrent) l10n(" · nota attuale", " · current note") else ""
                                 Text(
-                                    text = buildString {
-                                        append(if (doc.canvasType == CanvasType.INFINITE) "Tela infinita" else "A pagine")
-                                        if (isCurrent) append(" · nota attuale")
-                                    },
+                                    text = "$canvasLabel$currentSuffix",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

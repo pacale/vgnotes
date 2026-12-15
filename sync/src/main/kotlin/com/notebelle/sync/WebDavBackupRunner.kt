@@ -6,6 +6,7 @@ import com.notebelle.core.data.backup.VgBackupManager
 import com.notebelle.core.model.BackupManifest
 import com.notebelle.core.model.BackupProgress
 import com.notebelle.core.model.RemoteBackupFile
+import com.notebelle.core.model.l10nText
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileOutputStream
@@ -85,7 +86,12 @@ class WebDavBackupRunner @Inject constructor(
         val tmpFile = File(tmpDir, fileName)
 
         try {
-            onProgress(BackupProgress("Creazione archivio .vgbackup…", 0.05f))
+            onProgress(
+                BackupProgress(
+                    l10nText(it = "Creazione archivio .vgbackup…", en = "Creating .vgbackup archive…"),
+                    0.05f,
+                ),
+            )
             val appVersion = runCatching {
                 context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
             }.getOrDefault("")
@@ -101,19 +107,25 @@ class WebDavBackupRunner @Inject constructor(
                 )
             }
 
-            onProgress(BackupProgress("Upload su server WebDAV…", 0.56f))
+            val uploadPhase = l10nText(it = "Upload su server WebDAV…", en = "Uploading to WebDAV server…")
+            onProgress(BackupProgress(uploadPhase, 0.56f))
             val uploadRes = client.uploadFile(
                 config = resolvedConfig,
                 fileName = fileName,
                 localFile = tmpFile,
                 onProgress = { f ->
-                    onProgress(BackupProgress("Upload su server WebDAV…", 0.56f + f * 0.36f))
+                    onProgress(BackupProgress(uploadPhase, 0.56f + f * 0.36f))
                 },
             )
             uploadRes.getOrThrow()
 
             // Rotazione remota: conserva al massimo gli ultimi 3 backup automatici cloud
-            onProgress(BackupProgress("Pulizia vecchi backup remoti…", 0.94f))
+            onProgress(
+                BackupProgress(
+                    l10nText(it = "Pulizia vecchi backup remoti…", en = "Cleaning up old remote backups…"),
+                    0.94f,
+                ),
+            )
             runCatching {
                 val remoteFiles = client.listBackups(resolvedConfig).getOrDefault(emptyList())
                     .filter { it.fileName.startsWith(CLOUD_BACKUP_PREFIX) && it.fileName.endsWith(".vgbackup") }
@@ -124,10 +136,18 @@ class WebDavBackupRunner @Inject constructor(
             }
 
             prefs.recordWebDavSyncSuccess(System.currentTimeMillis())
-            onProgress(BackupProgress("Backup cloud completato", 1f))
+            onProgress(
+                BackupProgress(
+                    l10nText(it = "Backup cloud completato", en = "Cloud backup completed"),
+                    1f,
+                ),
+            )
             WebDavUploadOutcome.Success(fileName, manifest)
         } catch (t: Throwable) {
-            val msg = t.message ?: "Errore durante il backup WebDAV"
+            val msg = t.message ?: l10nText(
+                it = "Errore durante il backup WebDAV",
+                en = "Error during WebDAV backup",
+            )
             prefs.setLastWebDavSyncError(msg)
             WebDavUploadOutcome.Failed(msg)
         } finally {

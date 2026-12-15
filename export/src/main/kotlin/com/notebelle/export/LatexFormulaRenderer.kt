@@ -59,7 +59,7 @@ object LatexFormulaRenderer {
         if (context != null) init(context)
         val clean = latex.trim()
         if (clean.isEmpty()) {
-            return RenderResult(null, 80f, 36f, errorMessage = "Formula vuota")
+            return RenderResult(null, 80f, 36f, errorMessage = com.notebelle.core.model.l10nText("Formula vuota", "Empty formula"))
         }
         val key = cacheKey(clean, fontSize, colorArgb)
         cache.get(key)?.let { cached ->

@@ -5,6 +5,7 @@ import com.notebelle.core.model.ObjectPayload
 import com.notebelle.core.model.SceneObject
 import com.notebelle.core.model.ShapeKind
 import com.notebelle.core.model.Template
+import com.notebelle.core.model.l10nText
 import java.util.UUID
 
 enum class BackgroundKind { RULED, GRID, DOTS, WIDE_RULED, ISOMETRIC, STAFF }
@@ -51,10 +52,10 @@ object TemplateGenerator {
         return listOf(
             line(220f, 80f, 0f, 820f, next(), ink),
             line(40f, 900f, 720f, 0f, next(), ink),
-            text("Titolo", 40f, 20f, 28f, 300f, next(), textCol),
-            text("Indizi", 50f, 90f, 16f, 150f, next(), textCol),
-            text("Appunti", 240f, 90f, 16f, 200f, next(), textCol),
-            text("Riassunto", 50f, 920f, 16f, 200f, next(), textCol),
+            text(l10nText(it = "Titolo", en = "Title"), 40f, 20f, 28f, 300f, next(), textCol),
+            text(l10nText(it = "Indizi", en = "Cues"), 50f, 90f, 16f, 150f, next(), textCol),
+            text(l10nText(it = "Appunti", en = "Notes"), 240f, 90f, 16f, 200f, next(), textCol),
+            text(l10nText(it = "Riassunto", en = "Summary"), 50f, 920f, 16f, 200f, next(), textCol),
         )
     }
 
@@ -71,7 +72,7 @@ object TemplateGenerator {
         for (i in 0 until 5) {
             val x = 40f + i * 280f
             objects += line(x, 280f, 0f, 40f, next(), ink)
-            objects += text("Evento ${i + 1}", x - 40f, 340f, 16f, 140f, next(), textCol)
+            objects += text(l10nText(it = "Evento ${i + 1}", en = "Event ${i + 1}"), x - 40f, 340f, 16f, 140f, next(), textCol)
         }
         return objects
     }
@@ -89,7 +90,7 @@ object TemplateGenerator {
             transform = AffineTransform.translation(cx - 120f, cy - 40f),
             z = next(),
         )
-        objects += text("Idea centrale", cx - 80f, cy - 12f, 18f, 160f, next(), textCol)
+        objects += text(l10nText(it = "Idea centrale", en = "Central idea"), cx - 80f, cy - 12f, 18f, 160f, next(), textCol)
         val branches = listOf(
             Pair(200f, 150f), Pair(1000f, 150f), Pair(200f, 650f), Pair(1000f, 650f),
         )
@@ -106,7 +107,7 @@ object TemplateGenerator {
                 transform = AffineTransform.translation(bx - 90f, by - 30f),
                 z = next(),
             )
-            objects += text("Ramo ${i + 1}", bx - 60f, by - 10f, 16f, 120f, next(), textCol)
+            objects += text(l10nText(it = "Ramo ${i + 1}", en = "Branch ${i + 1}"), bx - 60f, by - 10f, 16f, 120f, next(), textCol)
         }
         return objects
     }
@@ -119,7 +120,12 @@ object TemplateGenerator {
                 cols = 4,
                 cellWidth = 180f,
                 cellHeight = 48f,
-                cells = listOf("Colonna 1", "Colonna 2", "Colonna 3", "Colonna 4"),
+                cells = listOf(
+                    l10nText(it = "Colonna 1", en = "Column 1"),
+                    l10nText(it = "Colonna 2", en = "Column 2"),
+                    l10nText(it = "Colonna 3", en = "Column 3"),
+                    l10nText(it = "Colonna 4", en = "Column 4"),
+                ),
             ),
             transform = AffineTransform.translation(40f, 80f),
             z = 1,
@@ -127,7 +133,7 @@ object TemplateGenerator {
     )
 
     private fun plannerDaily(textCol: Int): List<SceneObject> = listOf(
-        text("Planner giornaliero — Data: ___ / ___", 40f, 32f, 22f, 460f, 1, textCol),
+        text(l10nText(it = "Planner giornaliero — Data: ___ / ___", en = "Daily planner — Date: ___ / ___"), 40f, 32f, 22f, 460f, 1, textCol),
         SceneObject(
             id = UUID.randomUUID().toString(),
             payload = ObjectPayload.TablePayload(
@@ -136,7 +142,7 @@ object TemplateGenerator {
                 cellWidth = 220f,
                 cellHeight = 44f,
                 cells = listOf(
-                    "Orario", "Attività / Lezioni",
+                    l10nText(it = "Orario", en = "Time"), l10nText(it = "Attività / Lezioni", en = "Tasks / Classes"),
                     "08:00", "", "09:00", "", "10:00", "", "11:00", "", "12:00", "",
                     "14:00", "", "15:00", "", "16:00", "", "17:00", "", "18:00", "",
                 ),
@@ -151,7 +157,13 @@ object TemplateGenerator {
                 cols = 1,
                 cellWidth = 240f,
                 cellHeight = 48f,
-                cells = listOf("Priorità di oggi", "1.", "2.", "3.", "Note rapide"),
+                cells = listOf(
+                    l10nText(it = "Priorità di oggi", en = "Today's priorities"),
+                    "1.",
+                    "2.",
+                    "3.",
+                    l10nText(it = "Note rapide", en = "Quick notes"),
+                ),
             ),
             transform = AffineTransform.translation(500f, 80f),
             z = 3,
@@ -159,7 +171,7 @@ object TemplateGenerator {
     )
 
     private fun plannerWeekly(textCol: Int): List<SceneObject> = listOf(
-        text("Planner settimanale", 40f, 32f, 22f, 360f, 1, textCol),
+        text(l10nText(it = "Planner settimanale", en = "Weekly planner"), 40f, 32f, 22f, 360f, 1, textCol),
         SceneObject(
             id = UUID.randomUUID().toString(),
             payload = ObjectPayload.TablePayload(
@@ -167,7 +179,15 @@ object TemplateGenerator {
                 cols = 7,
                 cellWidth = 104f,
                 cellHeight = 64f,
-                cells = listOf("Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"),
+                cells = listOf(
+                    l10nText(it = "Lun", en = "Mon"),
+                    l10nText(it = "Mar", en = "Tue"),
+                    l10nText(it = "Mer", en = "Wed"),
+                    l10nText(it = "Gio", en = "Thu"),
+                    l10nText(it = "Ven", en = "Fri"),
+                    l10nText(it = "Sab", en = "Sat"),
+                    l10nText(it = "Dom", en = "Sun"),
+                ),
             ),
             transform = AffineTransform.translation(40f, 80f),
             z = 2,
@@ -175,7 +195,7 @@ object TemplateGenerator {
     )
 
     private fun plannerMonthly(textCol: Int): List<SceneObject> = listOf(
-        text("Planner mensile — Mese: ______________", 40f, 32f, 22f, 480f, 1, textCol),
+        text(l10nText(it = "Planner mensile — Mese: ______________", en = "Monthly planner — Month: ______________"), 40f, 32f, 22f, 480f, 1, textCol),
         SceneObject(
             id = UUID.randomUUID().toString(),
             payload = ObjectPayload.TablePayload(
@@ -183,7 +203,15 @@ object TemplateGenerator {
                 cols = 7,
                 cellWidth = 104f,
                 cellHeight = 68f,
-                cells = listOf("Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"),
+                cells = listOf(
+                    l10nText(it = "Lun", en = "Mon"),
+                    l10nText(it = "Mar", en = "Tue"),
+                    l10nText(it = "Mer", en = "Wed"),
+                    l10nText(it = "Gio", en = "Thu"),
+                    l10nText(it = "Ven", en = "Fri"),
+                    l10nText(it = "Sab", en = "Sat"),
+                    l10nText(it = "Dom", en = "Sun"),
+                ),
             ),
             transform = AffineTransform.translation(40f, 80f),
             z = 2,

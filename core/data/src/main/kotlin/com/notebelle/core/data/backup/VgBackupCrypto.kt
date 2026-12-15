@@ -1,5 +1,6 @@
 package com.notebelle.core.data.backup
 
+import com.notebelle.core.model.l10nText
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -219,20 +220,20 @@ object VgBackupCrypto {
             try {
                 dataIn.readFully(magic)
             } catch (_: EOFException) {
-                throw CorruptedBackupException("Archivio .vgbackup troncato o non valido.")
+                throw CorruptedBackupException(l10nText("Archivio .vgbackup troncato o non valido.", "Truncated or invalid .vgbackup archive."))
             }
             if (!magic.contentEquals(MAGIC)) {
-                throw CorruptedBackupException("Intestazione .vgbackup non riconosciuta.")
+                throw CorruptedBackupException(l10nText("Intestazione .vgbackup non riconosciuta.", "Unrecognized .vgbackup header."))
             }
             val version = dataIn.readByte()
             if (version != FORMAT_VERSION) {
-                throw CorruptedBackupException("Versione cifratura non supportata ($version).")
+                throw CorruptedBackupException(l10nText("Versione cifratura non supportata ($version).", "Unsupported encryption version ($version)."))
             }
             dataIn.readByte() // flags
             dataIn.readShort() // reserved
             val iterations = dataIn.readInt()
             if (iterations !in 10_000..2_000_000) {
-                throw CorruptedBackupException("Parametri cifratura non validi.")
+                throw CorruptedBackupException(l10nText("Parametri cifratura non validi.", "Invalid encryption parameters."))
             }
             val salt = ByteArray(SALT_BYTES)
             baseNonce = ByteArray(NONCE_BYTES)
@@ -250,10 +251,10 @@ object VgBackupCrypto {
             val plainLen = try {
                 dataIn.readInt()
             } catch (_: EOFException) {
-                throw CorruptedBackupException("Archivio cifrato troncato prima della fine.")
+                throw CorruptedBackupException(l10nText("Archivio cifrato troncato prima della fine.", "Encrypted archive truncated before end."))
             }
             if (plainLen < 0 || plainLen > CHUNK_SIZE * 4) {
-                throw CorruptedBackupException("Dimensione blocco non valida ($plainLen).")
+                throw CorruptedBackupException(l10nText("Dimensione blocco non valida ($plainLen).", "Invalid block size ($plainLen)."))
             }
             if (plainLen == 0) {
                 val eofTag = ByteArray(GCM_TAG_BYTES)

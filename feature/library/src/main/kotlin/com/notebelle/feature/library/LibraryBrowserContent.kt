@@ -55,6 +55,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.notebelle.core.designsystem.locale.LocalIsItalian
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.ObjectPayload
 import com.notebelle.core.model.SceneObject
@@ -82,6 +84,7 @@ fun LibraryBrowserContent(
     var query by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var confirmDeleteCategory by remember { mutableStateOf<String?>(null) }
+    val isItalian = LocalIsItalian.current
 
     val categories = remember(items) {
         items.map { it.category }.distinct().sorted()
@@ -93,11 +96,13 @@ fun LibraryBrowserContent(
         val cat = selectedCategory ?: return@remember false
         items.any { it.category == cat && !it.builtIn }
     }
-    val filtered = remember(items, query, selectedCategory) {
+    val filtered = remember(items, query, selectedCategory, isItalian) {
         val q = query.trim().lowercase()
         items.filter { item ->
+            val displayName = displayLibraryItemName(item, isItalian).lowercase()
+            val displayCat = displayLibraryCategory(item.category, isItalian).lowercase()
             (selectedCategory == null || item.category == selectedCategory) &&
-                (q.isEmpty() || item.name.lowercase().contains(q) || item.category.lowercase().contains(q))
+                (q.isEmpty() || item.name.lowercase().contains(q) || item.category.lowercase().contains(q) || displayName.contains(q) || displayCat.contains(q))
         }
     }
 
@@ -105,7 +110,7 @@ fun LibraryBrowserContent(
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Cerca elemento o pacchetto…") },
+            placeholder = { Text(l10n(it = "Cerca elemento o pacchetto…", en = "Search item or pack…")) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
             trailingIcon = if (query.isNotEmpty()) {
                 { IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(16.dp)) } }
@@ -124,19 +129,20 @@ fun LibraryBrowserContent(
             FilterChip(
                 selected = selectedCategory == null,
                 onClick = { selectedCategory = null },
-                label = { Text("Tutti (${items.size})") },
+                label = { Text(l10n(it = "Tutti (${items.size})", en = "All (${items.size})")) },
             )
             categories.forEach { cat ->
                 FilterChip(
                     selected = selectedCategory == cat,
                     onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
-                    label = { Text(cat) },
+                    label = { Text(displayLibraryCategory(cat, isItalian)) },
                 )
             }
         }
 
         if (canDeleteSelectedCategory && selectedCategory != null) {
             val catToDelete = selectedCategory!!
+            val catToDeleteLabel = displayLibraryCategory(catToDelete, isItalian)
             OutlinedButton(
                 onClick = { confirmDeleteCategory = catToDelete },
                 modifier = Modifier.fillMaxWidth().testTag("library-delete-category"),
@@ -149,7 +155,7 @@ fun LibraryBrowserContent(
                 )
                 Spacer(Modifier.size(6.dp))
                 Text(
-                    text = "Elimina pacchetto \"$catToDelete\"",
+                    text = l10n(it = "Elimina pacchetto \"$catToDeleteLabel\"", en = "Delete pack \"$catToDeleteLabel\""),
                     color = MaterialTheme.colorScheme.error,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -160,7 +166,7 @@ fun LibraryBrowserContent(
         if (query.isBlank() && selectedCategory == null && recentItems.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Usati di recente",
+                    text = l10n(it = "Usati di recente", en = "Recently used"),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
@@ -189,7 +195,7 @@ fun LibraryBrowserContent(
                                     modifier = Modifier.size(26.dp),
                                 )
                                 Text(
-                                    text = recent.name,
+                                    text = displayLibraryItemName(recent, isItalian),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
@@ -205,7 +211,10 @@ fun LibraryBrowserContent(
         if (filtered.isEmpty()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
-                    text = "Nessun elemento nella libreria.\nSeleziona oggetti sul foglio → Salva in libreria\noppure importa .vglib / .excalidrawlib.",
+                    text = l10n(
+                        it = "Nessun elemento nella libreria.\nSeleziona oggetti sul foglio → Salva in libreria\noppure importa .vglib / .excalidrawlib.",
+                        en = "No items in the library.\nSelect objects on the sheet → Save to library\nor import .vglib / .excalidrawlib.",
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -236,23 +245,31 @@ fun LibraryBrowserContent(
                 onClick = onImportClick,
                 modifier = Modifier.weight(1f).testTag("library-import"),
             ) {
-                Text("Importa", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(l10n(it = "Importa", en = "Import"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             FilledTonalButton(
                 onClick = onExportClick,
                 enabled = items.isNotEmpty(),
                 modifier = Modifier.weight(1f).testTag("library-export"),
             ) {
-                Text("Esporta .vglib", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(l10n(it = "Esporta .vglib", en = "Export .vglib"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 
     confirmDeleteCategory?.let { cat ->
+        val catLabel = displayLibraryCategory(cat, isItalian)
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmDeleteCategory = null },
-            title = { Text("Elimina pacchetto") },
-            text = { Text("Vuoi eliminare tutti gli elementi del pacchetto \"$cat\" dalla libreria?") },
+            title = { Text(l10n(it = "Elimina pacchetto", en = "Delete pack")) },
+            text = {
+                Text(
+                    l10n(
+                        it = "Vuoi eliminare tutti gli elementi del pacchetto \"$catLabel\" dalla libreria?",
+                        en = "Delete all items from pack \"$catLabel\" in the library?",
+                    ),
+                )
+            },
             confirmButton = {
                 androidx.compose.material3.TextButton(
                     onClick = {
@@ -260,14 +277,43 @@ fun LibraryBrowserContent(
                         selectedCategory = null
                         onDeleteCategory(cat)
                     },
-                ) { Text("Elimina", color = MaterialTheme.colorScheme.error) }
+                ) { Text(l10n(it = "Elimina", en = "Delete"), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { confirmDeleteCategory = null }) {
-                    Text("Annulla")
+                    Text(l10n(it = "Annulla", en = "Cancel"))
                 }
             },
         )
+    }
+}
+
+private fun displayLibraryCategory(category: String, isItalian: Boolean): String {
+    if (isItalian) return category
+    return when (category) {
+        "Modelli & Planner" -> "Templates & Planners"
+        "Personali" -> "Personal"
+        "Importati" -> "Imported"
+        else -> category
+    }
+}
+
+private fun displayLibraryItemName(item: LibraryItem, isItalian: Boolean): String {
+    if (isItalian || !item.builtIn) return item.name
+    return when (item.name) {
+        "Planner giornaliero" -> "Daily planner"
+        "Planner settimanale" -> "Weekly planner"
+        "Planner mensile" -> "Monthly planner"
+        "Appunti Cornell" -> "Cornell notes"
+        "Mappa mentale" -> "Mind map"
+        "Tabella 5×4" -> "5×4 Table"
+        "Assi cartesiani" -> "Cartesian axes"
+        "Vettori risultante" -> "Resultant vectors"
+        "Porta logica AND" -> "AND logic gate"
+        "Porta logica OR" -> "OR logic gate"
+        "Diagramma decisione" -> "Decision diagram"
+        "Schema 3 nodi" -> "3-node diagram"
+        else -> item.name
     }
 }
 
@@ -307,7 +353,7 @@ private fun LibraryItemCard(
                 ) {
                     Icon(
                         Icons.Default.Add,
-                        contentDescription = "Inserisci",
+                        contentDescription = l10n(it = "Inserisci", en = "Insert"),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp),
                     )
@@ -325,15 +371,16 @@ private fun LibraryItemCard(
                     ) {
                         Icon(
                             Icons.Default.Delete,
-                            contentDescription = "Elimina",
+                            contentDescription = l10n(it = "Elimina", en = "Delete"),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(13.dp),
                         )
                     }
                 }
             }
+            val isItalian = LocalIsItalian.current
             Text(
-                text = item.name,
+                text = displayLibraryItemName(item, isItalian),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -341,7 +388,7 @@ private fun LibraryItemCard(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = item.category,
+                text = displayLibraryCategory(item.category, isItalian),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

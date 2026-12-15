@@ -99,7 +99,10 @@ internal fun PrivacySettingsSection(
                         )
                         Text(
                             text = state.deviceAuthUnavailableReason.ifBlank {
-                                "Imposta un PIN o un'impronta nelle impostazioni di sistema per attivare il blocco."
+                                l10n(
+                                    it = "Imposta un PIN o un'impronta nelle impostazioni di sistema per attivare il blocco.",
+                                    en = "Set up a PIN or fingerprint in system settings to enable app lock.",
+                                )
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,

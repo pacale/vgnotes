@@ -6,6 +6,7 @@ import androidx.biometric.BiometricManager.Authenticators
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.notebelle.core.model.l10nText
 
 /**
  * Wrapper sicuro per l'autenticazione di sistema Android (impronta, volto o PIN/sequenza/password).
@@ -26,11 +27,20 @@ object BiometricAuthHelper {
     fun unavailableReason(context: Context): String {
         return when (BiometricManager.from(context).canAuthenticate(ALLOWED_AUTHENTICATORS)) {
             BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ->
-                "Imposta prima un PIN, una sequenza o un'impronta nelle Impostazioni di sistema del tablet."
+                l10nText(
+                    it = "Imposta prima un PIN, una sequenza o un'impronta nelle Impostazioni di sistema del tablet.",
+                    en = "First set up a PIN, pattern, or fingerprint in your tablet's system Settings.",
+                )
             BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE,
             BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE,
-            -> "Nessun blocco schermo o sensore biometrico disponibile su questo dispositivo."
-            else -> "Autenticazione di sistema non disponibile al momento."
+            -> l10nText(
+                it = "Nessun blocco schermo o sensore biometrico disponibile su questo dispositivo.",
+                en = "No screen lock or biometric sensor is available on this device.",
+            )
+            else -> l10nText(
+                it = "Autenticazione di sistema non disponibile al momento.",
+                en = "System authentication is currently unavailable.",
+            )
         }
     }
 

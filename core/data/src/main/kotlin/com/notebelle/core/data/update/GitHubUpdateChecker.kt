@@ -1,6 +1,7 @@
 package com.notebelle.core.data.update
 
 import android.content.Context
+import com.notebelle.core.model.l10nText
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -103,14 +104,34 @@ object GitHubUpdateChecker {
                         parseAndEvaluate(raw, currentVersion, includePrereleases)
                     }
                     404 -> UpdateCheckResult.UpToDate(latestTag = null)
-                    403, 429 -> UpdateCheckResult.Error("Limite richieste raggiunto. Riprova più tardi.")
-                    else -> UpdateCheckResult.Error("Impossibile verificare aggiornamenti (HTTP ${response.code}).")
+                    403, 429 -> UpdateCheckResult.Error(
+                        l10nText(
+                            it = "Limite richieste raggiunto. Riprova più tardi.",
+                            en = "Rate limit reached. Please try again later.",
+                        ),
+                    )
+                    else -> UpdateCheckResult.Error(
+                        l10nText(
+                            it = "Impossibile verificare aggiornamenti (HTTP ${response.code}).",
+                            en = "Unable to check for updates (HTTP ${response.code}).",
+                        ),
+                    )
                 }
             }
         } catch (_: IOException) {
-            UpdateCheckResult.Error("Connessione assente o non raggiungibile.")
+            UpdateCheckResult.Error(
+                l10nText(
+                    it = "Connessione assente o non raggiungibile.",
+                    en = "No internet connection or server unreachable.",
+                ),
+            )
         } catch (t: Throwable) {
-            UpdateCheckResult.Error(t.message?.take(120) ?: "Errore controllo aggiornamenti.")
+            UpdateCheckResult.Error(
+                t.message?.take(120) ?: l10nText(
+                    it = "Errore controllo aggiornamenti.",
+                    en = "Error checking for updates.",
+                ),
+            )
         }
     }
 
@@ -126,7 +147,11 @@ object GitHubUpdateChecker {
         onProgress: (Float) -> Unit,
     ): Result<File> = withContext(Dispatchers.IO) {
         if (!isTrustedDownloadUrl(apkUrl)) {
-            return@withContext Result.failure(IllegalArgumentException("URL download non valido."))
+            return@withContext Result.failure(
+                IllegalArgumentException(
+                    l10nText(it = "URL download non valido.", en = "Invalid download URL."),
+                ),
+            )
         }
 
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
@@ -148,7 +173,14 @@ object GitHubUpdateChecker {
         try {
             downloadClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    return@withContext Result.failure(IOException("Download fallito (HTTP ${response.code})."))
+                    return@withContext Result.failure(
+                        IOException(
+                            l10nText(
+                                it = "Download fallito (HTTP ${response.code}).",
+                                en = "Download failed (HTTP ${response.code}).",
+                            ),
+                        ),
+                    )
                 }
                 val finalUrl = response.request.url
                 val hostOk = finalUrl.isHttps && (
@@ -156,10 +188,19 @@ object GitHubUpdateChecker {
                         finalUrl.host.endsWith(".githubusercontent.com", ignoreCase = true)
                     )
                 if (!hostOk) {
-                    return@withContext Result.failure(SecurityException("Host redirect non autorizzato."))
+                    return@withContext Result.failure(
+                        SecurityException(
+                            l10nText(
+                                it = "Host redirect non autorizzato.",
+                                en = "Unauthorized redirect host.",
+                            ),
+                        ),
+                    )
                 }
 
-                val body = response.body ?: return@withContext Result.failure(IOException("Risposta vuota."))
+                val body = response.body ?: return@withContext Result.failure(
+                    IOException(l10nText(it = "Risposta vuota.", en = "Empty response.")),
+                )
                 val total = body.contentLength()
                 var downloaded = 0L
                 var lastReportedAt = 0L
@@ -188,7 +229,14 @@ object GitHubUpdateChecker {
 
                 if (downloaded < 1024L * 1024L || !hasApkMagicHeader(tmpFile)) {
                     runCatching { tmpFile.delete() }
-                    return@withContext Result.failure(IOException("File APK scaricato non valido o incompleto."))
+                    return@withContext Result.failure(
+                        IOException(
+                            l10nText(
+                                it = "File APK scaricato non valido o incompleto.",
+                                en = "Downloaded APK file is invalid or incomplete.",
+                            ),
+                        ),
+                    )
                 }
 
                 if (finalFile.exists()) finalFile.delete()
@@ -225,7 +273,11 @@ object GitHubUpdateChecker {
         includePrereleases: Boolean = true,
     ): UpdateCheckResult {
         val releases = runCatching { json.decodeFromString<List<GitHubReleaseDto>>(rawJson) }
-            .getOrElse { return UpdateCheckResult.Error("Risposta release non valida.") }
+            .getOrElse {
+                return UpdateCheckResult.Error(
+                    l10nText(it = "Risposta release non valida.", en = "Invalid release response."),
+                )
+            }
 
         val candidates = releases
             .filter { !it.draft && it.tagName.isNotBlank() && (includePrereleases || !it.prerelease) }

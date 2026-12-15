@@ -15,6 +15,7 @@ import com.notebelle.core.model.ShapeKind
 import com.notebelle.core.model.StrokeData
 import com.notebelle.core.model.StrokePoint
 import com.notebelle.core.model.Template
+import com.notebelle.core.model.l10nText
 import com.notebelle.engine.document.AssetStore
 import com.notebelle.engine.document.PageLayout
 import java.io.ByteArrayInputStream
@@ -68,18 +69,18 @@ object StarNoteParser {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun analyze(input: InputStream, fallbackTitle: String = "Nota StarNote"): ImportReport {
+    fun analyze(input: InputStream, fallbackTitle: String = l10nText(it = "Nota StarNote", en = "StarNote note")): ImportReport {
         val entries = readZipEntries(input)
         val pdfCount = entries.keys.count { it.endsWith(".pdf", ignoreCase = true) }
         val imgCount = entries.keys.count { isContentImageEntry(it) }
         val shapeZips = entries.keys.count { it.contains("/shape/", ignoreCase = true) && it.endsWith(".zip", ignoreCase = true) }
         val pointFiles = entries.keys.count { it.endsWith("#points", ignoreCase = true) || it.contains("points", ignoreCase = true) }
         val notes = mutableListOf<String>()
-        if (pdfCount > 0) notes += "$pdfCount PDF originali rilevati (verranno preservati intatti)"
-        if (imgCount > 0) notes += "$imgCount immagini rilevate"
-        if (shapeZips > 0) notes += "$shapeZips livelli tratti StarNote rilevati"
-        if (pointFiles > 0) notes += "$pointFiles file punti rilevati"
-        if (entries.isEmpty()) notes += "Archivio vuoto o non ZIP valido"
+        if (pdfCount > 0) notes += l10nText(it = "$pdfCount PDF originali rilevati (verranno preservati intatti)", en = "$pdfCount original PDFs detected (will be preserved intact)")
+        if (imgCount > 0) notes += l10nText(it = "$imgCount immagini rilevate", en = "$imgCount images detected")
+        if (shapeZips > 0) notes += l10nText(it = "$shapeZips livelli tratti StarNote rilevati", en = "$shapeZips StarNote stroke layers detected")
+        if (pointFiles > 0) notes += l10nText(it = "$pointFiles file punti rilevati", en = "$pointFiles point files detected")
+        if (entries.isEmpty()) notes += l10nText(it = "Archivio vuoto o non ZIP valido", en = "Empty archive or invalid ZIP")
         return ImportReport(
             format = "StarNote (.note)",
             objectCount = pdfCount + imgCount + shapeZips + pointFiles,
@@ -91,7 +92,7 @@ object StarNoteParser {
         input: InputStream,
         targetDocumentId: String,
         assets: AssetStore,
-        fallbackTitle: String = "Nota StarNote",
+        fallbackTitle: String = l10nText(it = "Nota StarNote", en = "StarNote note"),
         pdfInspector: (ByteArray) -> PdfPageInfo? = { null },
     ): ParsedStarNote {
         val entries = readZipEntries(input)
@@ -101,11 +102,11 @@ object StarNoteParser {
         val setup = PageSetup()
         val pageMode = PageLayoutMode.VERTICAL
         var z = 1
-        var title = fallbackTitle.trim().ifBlank { "Nota StarNote" }
+        var title = fallbackTitle.trim().ifBlank { l10nText(it = "Nota StarNote", en = "StarNote note") }
         var pageCursor = 0
 
         if (entries.isEmpty()) {
-            warnings += "Il file .note non è un archivio ZIP valido o è vuoto."
+            warnings += l10nText(it = "Il file .note non è un archivio ZIP valido o è vuoto.", en = "The .note file is empty or not a valid ZIP archive.")
             return ParsedStarNote(
                 title = title,
                 scene = Scene(targetDocumentId, CanvasType.PAGED, pageSetup = setup, pageCount = 1),
@@ -165,7 +166,7 @@ object StarNoteParser {
                 totalPdfPages++
             }
         }
-        if (totalPdfPages > 0) fidelity += "$totalPdfPages pagine PDF importate con asset originale intatto"
+        if (totalPdfPages > 0) fidelity += l10nText(it = "$totalPdfPages pagine PDF importate con asset originale intatto", en = "$totalPdfPages PDF pages imported with original asset intact")
 
         // 3. Estrai immagini allegate (salta la miniatura copertina <docUuid>/<docUuid>.png)
         val imgEntries = entries.entries.filter { isContentImageEntry(it.key) }.sortedBy { it.key }
@@ -183,7 +184,7 @@ object StarNoteParser {
             )
             imgIdx++
         }
-        if (imgIdx > 0) fidelity += "$imgIdx immagini importate"
+        if (imgIdx > 0) fidelity += l10nText(it = "$imgIdx immagini importate", en = "$imgIdx images imported")
 
         // 4A. Formato BINARIO nativo StarNote (point/...#points + shape/*.zip + virtual/page/pb/*)
         val pageOrigins = extractVirtualPageOrigins(entries)
@@ -324,8 +325,8 @@ object StarNoteParser {
         }
 
         val totalStrokes = binaryStrokeCount + textStrokeCount
-        if (totalStrokes > 0) fidelity += "$totalStrokes tratti StarNote convertiti"
-        if (shapeAndTextCount > 0) fidelity += "$shapeAndTextCount forme/testi convertiti"
+        if (totalStrokes > 0) fidelity += l10nText(it = "$totalStrokes tratti StarNote convertiti", en = "$totalStrokes StarNote strokes converted")
+        if (shapeAndTextCount > 0) fidelity += l10nText(it = "$shapeAndTextCount forme/testi convertiti", en = "$shapeAndTextCount shapes/texts converted")
 
         val canvasType = if (isStarNoteInfinite) CanvasType.INFINITE else CanvasType.PAGED
         val finalPageCount = if (canvasType == CanvasType.INFINITE) {
@@ -350,7 +351,7 @@ object StarNoteParser {
         val report = ImportReport(
             format = "StarNote (.note)",
             objectCount = objects.size,
-            fidelityNotes = fidelity.ifEmpty { listOf("Struttura base importata ($finalPageCount pagine)") },
+            fidelityNotes = fidelity.ifEmpty { listOf(l10nText(it = "Struttura base importata ($finalPageCount pagine)", en = "Basic structure imported ($finalPageCount pages)")) },
         )
         return ParsedStarNote(title = title, scene = scene, report = report, warnings = warnings)
     }

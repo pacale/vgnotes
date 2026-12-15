@@ -1,57 +1,66 @@
 package com.notebelle.core.data.ai
 
+import com.notebelle.core.model.l10nText
 import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 enum class AiProviderType(
     val id: String,
-    val label: String,
+    private val labelIt: String,
+    private val labelEn: String = labelIt,
     val defaultModel: String,
     val defaultBaseUrl: String,
     val apiKeyRequired: Boolean,
-    val presets: List<AiModelPreset>,
 ) {
     GEMINI(
         id = "GEMINI",
-        label = "Google Gemini (AI Studio)",
+        labelIt = "Google Gemini (AI Studio)",
         defaultModel = "gemini-3.5-flash-lite",
         defaultBaseUrl = "https://generativelanguage.googleapis.com/v1beta",
         apiKeyRequired = true,
-        presets = listOf(
-            AiModelPreset("gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite", supportsVision = true, hint = "Veloce · Free tier"),
-            AiModelPreset("gemini-flash-latest", "Gemini Flash (Latest)", supportsVision = true, hint = "Sempre aggiornato"),
-            AiModelPreset("gemini-3.8-flash", "Gemini 3.8 Flash", supportsVision = true, hint = "Avanzato"),
-        ),
     ),
     OPENROUTER(
         id = "OPENROUTER",
-        label = "OpenRouter",
+        labelIt = "OpenRouter",
         defaultModel = "google/gemini-2.5-flash",
         defaultBaseUrl = "https://openrouter.ai/api/v1",
         apiKeyRequired = true,
-        presets = listOf(
-            AiModelPreset("google/gemini-2.5-flash", "Gemini 2.5 Flash", supportsVision = true, hint = "Multimodale veloce"),
-            AiModelPreset("openai/gpt-4o-mini", "GPT-4o mini", supportsVision = true, hint = "Economico · Vision"),
-            AiModelPreset("anthropic/claude-3.5-sonnet", "Claude 3.5 Sonnet", supportsVision = true, hint = "Ottimo per studio/sintesi"),
-            AiModelPreset("deepseek/deepseek-chat-v3-0324:free", "DeepSeek V3 (Free)", supportsVision = false, hint = "Gratuito · Solo testo"),
-            AiModelPreset("deepseek/deepseek-r1:free", "DeepSeek R1 (Free)", supportsVision = false, hint = "Ragionamento · Solo testo"),
-            AiModelPreset("meta-llama/llama-3.3-70b-instruct:free", "Llama 3.3 70B (Free)", supportsVision = false, hint = "Gratuito · Solo testo"),
-        ),
     ),
     OPENAI_COMPATIBLE(
         id = "OPENAI_COMPATIBLE",
-        label = "OpenAI-compatibile (Groq / Ollama)",
+        labelIt = "OpenAI-compatibile (Groq / Ollama)",
+        labelEn = "OpenAI-compatible (Groq / Ollama)",
         defaultModel = "llama-3.3-70b-versatile",
         defaultBaseUrl = "https://api.groq.com/openai/v1",
         apiKeyRequired = false,
-        presets = listOf(
-            AiModelPreset("llama-3.3-70b-versatile", "Groq · Llama 3.3 70B", supportsVision = false, hint = "Ultraveloce · Solo testo"),
-            AiModelPreset("meta-llama/llama-4-scout-17b-16e-instruct", "Groq · Llama 4 Scout", supportsVision = true, hint = "Vision + veloce"),
-            AiModelPreset("qwen2.5:14b", "Ollama · Qwen 2.5 14B", supportsVision = false, hint = "Locale LAN · Solo testo"),
-            AiModelPreset("qwen2.5vl:7b", "Ollama · Qwen 2.5 VL", supportsVision = true, hint = "Locale LAN · Vision"),
-        ),
     );
+
+    val label: String
+        get() = l10nText(labelIt, labelEn)
+
+    val presets: List<AiModelPreset>
+        get() = when (this) {
+            GEMINI -> listOf(
+                AiModelPreset("gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite", supportsVision = true, hint = l10nText("Veloce · Free tier", "Fast · Free tier")),
+                AiModelPreset("gemini-flash-latest", "Gemini Flash (Latest)", supportsVision = true, hint = l10nText("Sempre aggiornato", "Always up to date")),
+                AiModelPreset("gemini-3.8-flash", "Gemini 3.8 Flash", supportsVision = true, hint = l10nText("Avanzato", "Advanced")),
+            )
+            OPENROUTER -> listOf(
+                AiModelPreset("google/gemini-2.5-flash", "Gemini 2.5 Flash", supportsVision = true, hint = l10nText("Multimodale veloce", "Fast multimodal")),
+                AiModelPreset("openai/gpt-4o-mini", "GPT-4o mini", supportsVision = true, hint = l10nText("Economico · Vision", "Affordable · Vision")),
+                AiModelPreset("anthropic/claude-3.5-sonnet", "Claude 3.5 Sonnet", supportsVision = true, hint = l10nText("Ottimo per studio/sintesi", "Great for study/summaries")),
+                AiModelPreset("deepseek/deepseek-chat-v3-0324:free", "DeepSeek V3 (Free)", supportsVision = false, hint = l10nText("Gratuito · Solo testo", "Free · Text only")),
+                AiModelPreset("deepseek/deepseek-r1:free", "DeepSeek R1 (Free)", supportsVision = false, hint = l10nText("Ragionamento · Solo testo", "Reasoning · Text only")),
+                AiModelPreset("meta-llama/llama-3.3-70b-instruct:free", "Llama 3.3 70B (Free)", supportsVision = false, hint = l10nText("Gratuito · Solo testo", "Free · Text only")),
+            )
+            OPENAI_COMPATIBLE -> listOf(
+                AiModelPreset("llama-3.3-70b-versatile", "Groq · Llama 3.3 70B", supportsVision = false, hint = l10nText("Ultraveloce · Solo testo", "Ultra-fast · Text only")),
+                AiModelPreset("meta-llama/llama-4-scout-17b-16e-instruct", "Groq · Llama 4 Scout", supportsVision = true, hint = l10nText("Vision + veloce", "Vision + fast")),
+                AiModelPreset("qwen2.5:14b", "Ollama · Qwen 2.5 14B", supportsVision = false, hint = l10nText("Locale LAN · Solo testo", "Local LAN · Text only")),
+                AiModelPreset("qwen2.5vl:7b", "Ollama · Qwen 2.5 VL", supportsVision = true, hint = l10nText("Locale LAN · Vision", "Local LAN · Vision")),
+            )
+        }
 
     companion object {
         fun fromId(raw: String?): AiProviderType =
@@ -81,12 +90,15 @@ enum class AiProviderType(
     }
 
     fun presetDiscoveredModels(): List<AiDiscoveredModel> = presets.map { p ->
+        val free = p.id.endsWith(":free") ||
+            p.hint.contains("Grat", ignoreCase = true) ||
+            p.hint.startsWith("Free", ignoreCase = true)
         AiDiscoveredModel(
             id = p.id,
             displayName = p.label,
             supportsVision = p.supportsVision,
-            isFree = p.id.endsWith(":free") || p.hint.contains("Grat", ignoreCase = true),
-            priceLabel = if (p.id.endsWith(":free") || p.hint.contains("Grat", ignoreCase = true)) "Gratis" else null,
+            isFree = free,
+            priceLabel = if (free) l10nText("Gratis", "Free") else null,
             description = p.hint,
         )
     }
@@ -114,29 +126,45 @@ data class AiDiscoveredModel(
 
 enum class AiResponseStyle(
     val id: String,
-    val label: String,
-    val promptDirective: String,
+    private val labelIt: String,
+    private val labelEn: String,
+    private val promptDirectiveIt: String,
+    private val promptDirectiveEn: String,
 ) {
     CONCISE(
         id = "CONCISE",
-        label = "Conciso",
-        promptDirective = "Stile richiesto: breve, diretto ed essenziale, senza preamboli o ripetizioni.",
+        labelIt = "Conciso",
+        labelEn = "Concise",
+        promptDirectiveIt = "Stile richiesto: breve, diretto ed essenziale, senza preamboli o ripetizioni.",
+        promptDirectiveEn = "Requested style: brief, direct, and essential, without preambles or repetition.",
     ),
     BALANCED(
         id = "BALANCED",
-        label = "Bilanciato",
-        promptDirective = "Stile richiesto: chiaro, ordinato ed equilibrato.",
+        labelIt = "Bilanciato",
+        labelEn = "Balanced",
+        promptDirectiveIt = "Stile richiesto: chiaro, ordinato ed equilibrato.",
+        promptDirectiveEn = "Requested style: clear, well-organized, and balanced.",
     ),
     DETAILED(
         id = "DETAILED",
-        label = "Dettagliato",
-        promptDirective = "Stile richiesto: approfondito e didattico, con esempi concreti e spiegazione dei passaggi.",
+        labelIt = "Dettagliato",
+        labelEn = "Detailed",
+        promptDirectiveIt = "Stile richiesto: approfondito e didattico, con esempi concreti e spiegazione dei passaggi.",
+        promptDirectiveEn = "Requested style: thorough and educational, with concrete examples and step-by-step explanations.",
     ),
     EXAM_SCHEMA(
         id = "EXAM_SCHEMA",
-        label = "Schema d'esame",
-        promptDirective = "Stile richiesto: schema universitario pronto da studiare, con definizioni rigorose, parole chiave in grassetto ed elenchi strutturati.",
+        labelIt = "Schema d'esame",
+        labelEn = "Study outline",
+        promptDirectiveIt = "Stile richiesto: schema universitario pronto da studiare, con definizioni rigorose, parole chiave in grassetto ed elenchi strutturati.",
+        promptDirectiveEn = "Requested style: university study outline ready for exam prep, with rigorous definitions, bold keywords, and structured lists.",
     );
+
+    val label: String
+        get() = l10nText(labelIt, labelEn)
+
+    val promptDirective: String
+        get() = l10nText(promptDirectiveIt, promptDirectiveEn)
 
     companion object {
         fun fromId(raw: String?): AiResponseStyle =
@@ -146,16 +174,20 @@ enum class AiResponseStyle(
 
 enum class AiWebServicePref(
     val id: String,
-    val label: String,
+    private val labelIt: String,
+    private val labelEn: String = labelIt,
     val url: String,
     val packageName: String,
 ) {
-    API_CHAT("API_CHAT", "Chat integrata (API)", "", ""),
-    CHATGPT("CHATGPT", "ChatGPT", "https://chatgpt.com", "com.openai.chatgpt"),
-    GEMINI("GEMINI", "Gemini", "https://gemini.google.com/app", "com.google.android.apps.bard"),
-    CLAUDE("CLAUDE", "Claude", "https://claude.ai", "com.anthropic.claude"),
-    PERPLEXITY("PERPLEXITY", "Perplexity", "https://www.perplexity.ai", "ai.perplexity.app.android"),
-    CUSTOM("CUSTOM", "Sito AI personalizzato", "", "");
+    API_CHAT("API_CHAT", "Chat integrata (API)", "Built-in Chat (API)", "", ""),
+    CHATGPT("CHATGPT", "ChatGPT", "ChatGPT", "https://chatgpt.com", "com.openai.chatgpt"),
+    GEMINI("GEMINI", "Gemini", "Gemini", "https://gemini.google.com/app", "com.google.android.apps.bard"),
+    CLAUDE("CLAUDE", "Claude", "Claude", "https://claude.ai", "com.anthropic.claude"),
+    PERPLEXITY("PERPLEXITY", "Perplexity", "Perplexity", "https://www.perplexity.ai", "ai.perplexity.app.android"),
+    CUSTOM("CUSTOM", "Sito AI personalizzato", "Custom AI site", "", "");
+
+    val label: String
+        get() = l10nText(labelIt, labelEn)
 
     val isEmbeddedWeb: Boolean
         get() = this != API_CHAT
@@ -231,7 +263,8 @@ data class AiNoteStudioState(
         if (chatSessions.isNotEmpty()) return chatSessions
         if (chatMessages.isNotEmpty()) {
             val title = chatMessages.firstOrNull { it.role == "user" }?.content
-                ?.lineSequence()?.firstOrNull()?.trim()?.take(36).orEmpty().ifBlank { "Chat precedente" }
+                ?.lineSequence()?.firstOrNull()?.trim()?.take(36).orEmpty()
+                .ifBlank { l10nText("Chat precedente", "Previous chat") }
             return listOf(
                 AiChatSession(
                     id = "legacy",

@@ -13,6 +13,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import com.notebelle.core.model.TranscriptLanguage
 import com.notebelle.core.model.WhisperModelOption
+import com.notebelle.core.model.l10nText
 import com.notebelle.engine.audio.WhisperOfflineTranscriber
 import com.notebelle.engine.document.DocumentAudioStore
 import com.notebelle.feature.editor.R
@@ -56,7 +57,7 @@ class AudioTranscriptionService : Service() {
                     runCatching {
                         startForeground(
                             NOTIFICATION_ID,
-                            buildProgressNotification(progressPct = 0, status = "Trascrizione annullata"),
+                            buildProgressNotification(progressPct = 0, status = l10nText(it = "Trascrizione annullata", en = "Transcription cancelled")),
                             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
                         )
                         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -88,14 +89,14 @@ class AudioTranscriptionService : Service() {
         lang: TranscriptLanguage,
     ) {
         ensureChannels()
-        currentTitle = title.ifBlank { "Registrazione audio" }
+        currentTitle = title.ifBlank { l10nText(it = "Registrazione audio", en = "Audio recording") }
         currentModelLabel = model.badge
         lastNotifyUptimeMs = 0L
 
         val fgOk = runCatching {
             startForeground(
                 NOTIFICATION_ID,
-                buildProgressNotification(progressPct = 0, status = "Avvio trascrizione (${model.badge})…"),
+                buildProgressNotification(progressPct = 0, status = l10nText(it = "Avvio trascrizione (${model.badge})…", en = "Starting transcription (${model.badge})…")),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
             )
             true
@@ -126,7 +127,7 @@ class AudioTranscriptionService : Service() {
                     if (now - lastNotifyUptimeMs >= 600L) {
                         lastNotifyUptimeMs = now
                         val pct = (st.progress * 100f).toInt().coerceIn(0, 99)
-                        val label = st.statusText.ifBlank { "Trascrizione in corso…" }
+                        val label = st.statusText.ifBlank { l10nText(it = "Trascrizione in corso…", en = "Transcribing…") }
                         val etaPart = formatEtaShort(st.etaMs)?.let { " · ~$it" }.orEmpty()
                         updateProgressNotification(pct, "$currentModelLabel · $label$etaPart")
                     }
@@ -134,12 +135,15 @@ class AudioTranscriptionService : Service() {
                     val err = st.error
                     if (st.trackId == trackId && err.isNullOrBlank() && st.progress >= 0.99f) {
                         postCompletionNotification(
-                            title = "Trascrizione completata",
-                            body = "$currentTitle · ${st.partialSegments.size} frasi ($currentModelLabel)",
+                            title = l10nText(it = "Trascrizione completata", en = "Transcription complete"),
+                            body = l10nText(
+                                it = "$currentTitle · ${st.partialSegments.size} frasi ($currentModelLabel)",
+                                en = "$currentTitle · ${st.partialSegments.size} segments ($currentModelLabel)",
+                            ),
                         )
                     } else if (st.trackId == trackId && !err.isNullOrBlank()) {
                         postCompletionNotification(
-                            title = "Errore trascrizione",
+                            title = l10nText(it = "Errore trascrizione", en = "Transcription error"),
                             body = err,
                         )
                     }
@@ -183,8 +187,11 @@ class AudioTranscriptionService : Service() {
         // Obbligatorio su Android 15+ (targetSdk >= 35) per ForegroundService dataSync
         WhisperOfflineTranscriber.cancel()
         postCompletionNotification(
-            title = "Trascrizione interrotta dal sistema",
-            body = "Limite tempo in background raggiunto per $currentTitle. Riapri VGnotes per completarla.",
+            title = l10nText(it = "Trascrizione interrotta dal sistema", en = "Transcription stopped by system"),
+            body = l10nText(
+                it = "Limite tempo in background raggiunto per $currentTitle. Riapri VGnotes per completarla.",
+                en = "Background time limit reached for $currentTitle. Reopen VGnotes to complete it.",
+            ),
         )
         finishAndStop()
     }
@@ -202,10 +209,10 @@ class AudioTranscriptionService : Service() {
         if (nm.getNotificationChannel(CHANNEL_ID) == null) {
             val ch = NotificationChannel(
                 CHANNEL_ID,
-                "Trascrizione offline VGnotes",
+                l10nText(it = "Trascrizione offline VGnotes", en = "VGnotes offline transcription"),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Mantiene attiva la trascrizione offline anche a schermo spento"
+                description = l10nText(it = "Mantiene attiva la trascrizione offline anche a schermo spento", en = "Keeps offline transcription active even with the screen off")
                 setShowBadge(false)
             }
             nm.createNotificationChannel(ch)
@@ -240,8 +247,8 @@ class AudioTranscriptionService : Service() {
         }
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_vgnotes_mic)
-            .setSubText("VGnotes · Trascrizione offline")
-            .setContentTitle(currentTitle.ifBlank { "Trascrizione audio" })
+            .setSubText(l10nText(it = "VGnotes · Trascrizione offline", en = "VGnotes · Offline transcription"))
+            .setContentTitle(currentTitle.ifBlank { l10nText(it = "Trascrizione audio", en = "Audio transcription") })
             .setContentText(status)
             .setProgress(100, progressPct.coerceIn(0, 100), progressPct == 0)
             .setCategory(Notification.CATEGORY_PROGRESS)
@@ -249,7 +256,7 @@ class AudioTranscriptionService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .addAction(
-                Notification.Action.Builder(null, "Annulla", cancelPi).build(),
+                Notification.Action.Builder(null, l10nText(it = "Annulla", en = "Cancel"), cancelPi).build(),
             )
         if (contentPi != null) {
             builder.setContentIntent(contentPi)
@@ -272,7 +279,7 @@ class AudioTranscriptionService : Service() {
         }
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_vgnotes_mic)
-            .setSubText("VGnotes · Trascrizione offline")
+            .setSubText(l10nText(it = "VGnotes · Trascrizione offline", en = "VGnotes · Offline transcription"))
             .setContentTitle(title)
             .setContentText(body)
             .setAutoCancel(true)

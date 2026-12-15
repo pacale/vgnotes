@@ -109,7 +109,7 @@ object NbDocExporter {
         targetAudioDir: java.io.File? = null,
     ): ImportedNbDoc {
         var sceneBytes: ByteArray? = null
-        var title = "Nota importata"
+        var title = com.notebelle.core.model.l10nText("Nota importata", "Imported note")
         val assetBytesMap = LinkedHashMap<String, ByteArray>()
         val audioBytesMap = LinkedHashMap<String, ByteArray>()
 

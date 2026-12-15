@@ -1257,18 +1257,33 @@ private fun AudioSettingsContent(
         onDispose { stopPreview() }
     }
 
-    SettingsCard(title = "Qualità registrazione AAC (.m4a)") {
+    SettingsCard(title = l10n("Qualità registrazione AAC (.m4a)", "AAC recording quality (.m4a)")) {
         Text(
-            text = "Scegli il bilanciamento tra nitidezza della voce e spazio occupato per le lezioni registrate.",
+            text = l10n(
+                "Scegli il bilanciamento tra nitidezza della voce e spazio occupato per le lezioni registrate.",
+                "Choose the balance between voice clarity and storage size for recorded lectures.",
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val options = listOf(
-                Triple(AudioQuality.VOICE_64, "Voce leggera · 64 kbps", "~28 MB / ora · ideale per lezioni lunghe"),
-                Triple(AudioQuality.STANDARD_96, "Standard · 96 kbps (Consigliata)", "~42 MB / ora · ottima chiarezza in aula"),
-                Triple(AudioQuality.HIGH_128, "Alta fedeltà · 128 kbps", "~56 MB / ora · massima nitidezza"),
+                Triple(
+                    AudioQuality.VOICE_64,
+                    l10n("Voce leggera · 64 kbps", "Light voice · 64 kbps"),
+                    l10n("~28 MB / ora · ideale per lezioni lunghe", "~28 MB / hour · ideal for long lectures"),
+                ),
+                Triple(
+                    AudioQuality.STANDARD_96,
+                    l10n("Standard · 96 kbps (Consigliata)", "Standard · 96 kbps (Recommended)"),
+                    l10n("~42 MB / ora · ottima chiarezza in aula", "~42 MB / hour · crisp classroom clarity"),
+                ),
+                Triple(
+                    AudioQuality.HIGH_128,
+                    l10n("Alta fedeltà · 128 kbps", "High fidelity · 128 kbps"),
+                    l10n("~56 MB / ora · massima nitidezza", "~56 MB / hour · maximum clarity"),
+                ),
             )
             options.forEach { (quality, title, desc) ->
                 val selected = audioQuality == quality
@@ -1322,7 +1337,7 @@ private fun AudioSettingsContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Stima",
+                text = l10n("Stima", "Estimate"),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1368,51 +1383,69 @@ private fun AudioSettingsContent(
         }
     }
 
-    SettingsCard(title = "Pulizia audio e chiarezza voce") {
+    SettingsCard(title = l10n("Pulizia audio e chiarezza voce", "Audio cleanup and voice clarity")) {
         AudioCleanupToggleRow(
-            title = "Profilo voce e riduzione rumore hardware",
-            subtitle = "Attiva profilo microfono vocale, NoiseSuppressor e controllo automatico volume (AGC) del tablet durante la registrazione.",
+            title = l10n("Profilo voce e riduzione rumore hardware", "Voice profile and hardware noise reduction"),
+            subtitle = l10n(
+                "Attiva profilo microfono vocale, NoiseSuppressor e controllo automatico volume (AGC) del tablet durante la registrazione.",
+                "Enables the tablet's voice mic profile, NoiseSuppressor, and automatic gain control (AGC) while recording.",
+            ),
             checked = audioVoiceCleanup,
             onCheckedChange = onAudioVoiceCleanupChange,
             tag = "settings-audio-voice-cleanup",
         )
         HorizontalDivider(color = VgTheme.colors.border, modifier = Modifier.padding(vertical = 10.dp))
         AudioCleanupToggleRow(
-            title = "Filtro anti-ticchettio pennino",
-            subtitle = "Passa-alto a 130 Hz + limitatore colpi secchi in tempo reale: attenua i tocchi della punta sul vetro e gli urti sul banco.",
+            title = l10n("Filtro anti-ticchettio pennino", "Stylus tap-noise filter"),
+            subtitle = l10n(
+                "Passa-alto a 130 Hz + limitatore colpi secchi in tempo reale: attenua i tocchi della punta sul vetro e gli urti sul banco.",
+                "130 Hz high-pass filter + real-time transient limiter: reduces stylus taps on glass and desk bumps.",
+            ),
             checked = audioTapFilter,
             onCheckedChange = onAudioTapFilterChange,
             tag = "settings-audio-tap-filter",
         )
         HorizontalDivider(color = VgTheme.colors.border, modifier = Modifier.padding(vertical = 10.dp))
         AudioCleanupToggleRow(
-            title = "Attenuazione brusio nei silenzi (Noise Gate)",
-            subtitle = "Abbassa gradualmente fruscio, ventole e brusio d'aula nelle pause tra una frase e l'altra.",
+            title = l10n("Attenuazione brusio nei silenzi (Noise Gate)", "Silence noise reduction (Noise Gate)"),
+            subtitle = l10n(
+                "Abbassa gradualmente fruscio, ventole e brusio d'aula nelle pause tra una frase e l'altra.",
+                "Gently attenuates hiss, fans, and classroom background noise during pauses between sentences.",
+            ),
             checked = audioNoiseGate,
             onCheckedChange = onAudioNoiseGateChange,
             tag = "settings-audio-noise-gate",
         )
         HorizontalDivider(color = VgTheme.colors.border, modifier = Modifier.padding(vertical = 10.dp))
         AudioCleanupToggleRow(
-            title = "Boost chiarezza voce in ascolto (+6 dB)",
-            subtitle = "Applica LoudnessEnhancer e una leggera equalizzazione vocale in riproduzione (vale anche sulle registrazioni già salvate).",
+            title = l10n("Boost chiarezza voce in ascolto (+6 dB)", "Playback voice clarity boost (+6 dB)"),
+            subtitle = l10n(
+                "Applica LoudnessEnhancer e una leggera equalizzazione vocale in riproduzione (vale anche sulle registrazioni già salvate).",
+                "Applies LoudnessEnhancer and gentle vocal EQ during playback (also works on already saved recordings).",
+            ),
             checked = audioVoiceBoost,
             onCheckedChange = onAudioVoiceBoostChange,
             tag = "settings-audio-voice-boost",
         )
         HorizontalDivider(color = VgTheme.colors.border, modifier = Modifier.padding(vertical = 10.dp))
         AudioCleanupToggleRow(
-            title = "Evidenzia tratti coordinati all'audio",
-            subtitle = "Mostra un riquadro arancione sui tratti scritti in quel momento durante la riproduzione audio (disattivabile anche a metà schermo).",
+            title = l10n("Evidenzia tratti coordinati all'audio", "Highlight audio-synced strokes"),
+            subtitle = l10n(
+                "Mostra un riquadro arancione sui tratti scritti in quel momento durante la riproduzione audio (disattivabile anche a metà schermo).",
+                "Shows an orange highlight on strokes written at that moment during playback (also toggleable in split view).",
+            ),
             checked = audioStrokeHighlightEnabled,
             onCheckedChange = onAudioStrokeHighlightEnabledChange,
             tag = "settings-audio-stroke-highlight",
         )
     }
 
-    SettingsCard(title = "Trascrizione vocale offline") {
+    SettingsCard(title = l10n("Trascrizione vocale offline", "Offline speech transcription")) {
         Text(
-            text = "Trascrivi le lezioni 100% offline anche a schermo spento. Scegli tu quale modello scaricare: FastConformer EU è il più veloce e leggero, Parakeet TDT Ultra offre qualità top con ottima velocità, Whisper Small gestisce 99 lingue e aule rumorose.",
+            text = l10n(
+                "Trascrivi le lezioni 100% offline anche a schermo spento. Scegli tu quale modello scaricare: FastConformer EU è il più veloce e leggero, Parakeet TDT Ultra offre qualità top con ottima velocità, Whisper Small gestisce 99 lingue e aule rumorose.",
+                "Transcribe lectures 100% offline even with the screen off. Choose which model to download: FastConformer EU is the fastest and lightest, Parakeet TDT Ultra offers top quality at high speed, and Whisper Small handles 99 languages and noisy rooms.",
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1450,7 +1483,10 @@ private fun AudioSettingsContent(
                                 )
                                 Text(
                                     text = if (isInstalled) {
-                                        "Scaricato (${formatBytes(installedBytes)}) · ${model.subtitle}"
+                                        l10n(
+                                            "Scaricato (${formatBytes(installedBytes)}) · ${model.subtitle}",
+                                            "Downloaded (${formatBytes(installedBytes)}) · ${model.subtitle}",
+                                        )
                                     } else {
                                         "~${model.approxSizeMb} MB · ${model.subtitle}"
                                     },
@@ -1461,7 +1497,7 @@ private fun AudioSettingsContent(
                             when {
                                 isDownloading -> {
                                     TextButton(onClick = onCancelWhisperDownload) {
-                                        Text("Annulla", style = MaterialTheme.typography.labelSmall)
+                                        Text(l10n("Annulla", "Cancel"), style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                                 isInstalled -> {
@@ -1472,7 +1508,7 @@ private fun AudioSettingsContent(
                                     ) {
                                         Icon(
                                             Icons.Default.Delete,
-                                            contentDescription = "Elimina modello",
+                                            contentDescription = l10n("Elimina modello", "Delete model"),
                                             tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
                                             modifier = Modifier.size(18.dp),
                                         )
@@ -1480,8 +1516,22 @@ private fun AudioSettingsContent(
                                     if (confirmDeleteWhisper) {
                                         AlertDialog(
                                             onDismissRequest = { confirmDeleteWhisper = false },
-                                            title = { Text("Elimina modello ${model.displayName}?") },
-                                            text = { Text("Verranno liberati ${formatBytes(installedBytes)}. Potrai riscaricarlo in qualsiasi momento.") },
+                                            title = {
+                                                Text(
+                                                    l10n(
+                                                        "Elimina modello ${model.displayName}?",
+                                                        "Delete ${model.displayName} model?",
+                                                    ),
+                                                )
+                                            },
+                                            text = {
+                                                Text(
+                                                    l10n(
+                                                        "Verranno liberati ${formatBytes(installedBytes)}. Potrai riscaricarlo in qualsiasi momento.",
+                                                        "This will free ${formatBytes(installedBytes)}. You can re-download it anytime.",
+                                                    ),
+                                                )
+                                            },
                                             confirmButton = {
                                                 TextButton(
                                                     onClick = {
@@ -1489,11 +1539,11 @@ private fun AudioSettingsContent(
                                                         onDeleteWhisperModel(model)
                                                     },
                                                 ) {
-                                                    Text("Elimina", color = MaterialTheme.colorScheme.error)
+                                                    Text(l10n("Elimina", "Delete"), color = MaterialTheme.colorScheme.error)
                                                 }
                                             },
                                             dismissButton = {
-                                                TextButton(onClick = { confirmDeleteWhisper = false }) { Text("Annulla") }
+                                                TextButton(onClick = { confirmDeleteWhisper = false }) { Text(l10n("Annulla", "Cancel")) }
                                             },
                                         )
                                     }
@@ -1510,7 +1560,7 @@ private fun AudioSettingsContent(
                                         modifier = Modifier.testTag("settings-whisper-download-${model.id}"),
                                     ) {
                                         Text(
-                                            text = "Scarica",
+                                            text = l10n("Scarica", "Download"),
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1552,7 +1602,10 @@ private fun AudioSettingsContent(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Vecchi modelli non più usati (${formatBytes(whisperModelsState.orphanedBytes)})",
+                            text = l10n(
+                                "Vecchi modelli non più usati (${formatBytes(whisperModelsState.orphanedBytes)})",
+                                "Old unused models (${formatBytes(whisperModelsState.orphanedBytes)})",
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onErrorContainer,
@@ -1564,7 +1617,7 @@ private fun AudioSettingsContent(
                         )
                     }
                     TextButton(onClick = onDeleteOrphanedWhisperModels) {
-                        Text("Pulisci", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                        Text(l10n("Pulisci", "Clean up"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -1572,7 +1625,10 @@ private fun AudioSettingsContent(
         if (!whisperModelsState.downloadError.isNullOrBlank()) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Errore download: ${whisperModelsState.downloadError}",
+                text = l10n(
+                    "Errore download: ${whisperModelsState.downloadError}",
+                    "Download error: ${whisperModelsState.downloadError}",
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -1586,7 +1642,7 @@ private fun AudioSettingsContent(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "Lingua predefinita",
+                text = l10n("Lingua predefinita", "Default language"),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
             )
@@ -1615,15 +1671,18 @@ private fun AudioSettingsContent(
         HorizontalDivider(color = VgTheme.colors.border)
         Spacer(Modifier.height(10.dp))
         AudioCleanupToggleRow(
-            title = "Trascrivi automaticamente a fine registrazione",
-            subtitle = "Se disattivato (consigliato), puoi trascrivere su richiesta le singole lezioni. Funziona solo se hai scaricato un modello.",
+            title = l10n("Trascrivi automaticamente a fine registrazione", "Auto-transcribe when recording ends"),
+            subtitle = l10n(
+                "Se disattivato (consigliato), puoi trascrivere su richiesta le singole lezioni. Funziona solo se hai scaricato un modello.",
+                "When off (recommended), you can transcribe individual lectures on demand. Requires a downloaded model.",
+            ),
             checked = audioAutoTranscribe,
             onCheckedChange = onAudioAutoTranscribeChange,
             tag = "settings-audio-auto-transcribe",
         )
     }
 
-    SettingsCard(title = "Spazio e permessi audio") {
+    SettingsCard(title = l10n("Spazio e permessi audio", "Audio storage and permissions")) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1634,9 +1693,13 @@ private fun AudioSettingsContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Registrazioni salvate", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                Text(l10n("Registrazioni salvate", "Saved recordings"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                 Text(
-                    text = if (audioTrackCount == 1) "1 traccia audio locale" else "$audioTrackCount tracce audio locali",
+                    text = if (audioTrackCount == 1) {
+                        l10n("1 traccia audio locale", "1 local audio track")
+                    } else {
+                        l10n("$audioTrackCount tracce audio locali", "$audioTrackCount local audio tracks")
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1655,7 +1718,7 @@ private fun AudioSettingsContent(
                         modifier = Modifier.testTag("settings-saved-audio-multiselect"),
                     ) {
                         Text(
-                            text = if (multiSelectMode) "Fine" else "Seleziona",
+                            text = if (multiSelectMode) l10n("Fine", "Done") else l10n("Seleziona", "Select"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = if (multiSelectMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
@@ -1674,7 +1737,11 @@ private fun AudioSettingsContent(
                 if (savedAudioRecordings.isNotEmpty()) {
                     Icon(
                         imageVector = if (showSavedList) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                        contentDescription = if (showSavedList) "Nascondi registrazioni" else "Mostra registrazioni",
+                        contentDescription = if (showSavedList) {
+                            l10n("Nascondi registrazioni", "Hide recordings")
+                        } else {
+                            l10n("Mostra registrazioni", "Show recordings")
+                        },
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -1683,7 +1750,10 @@ private fun AudioSettingsContent(
         if (savedAudioRecordings.isEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Nessuna registrazione presente. Avvia il microfono da una nota per registrare audio sincronizzato ai tratti.",
+                text = l10n(
+                    "Nessuna registrazione presente. Avvia il microfono da una nota per registrare audio sincronizzato ai tratti.",
+                    "No recordings yet. Tap the microphone inside a note to record audio synced to your strokes.",
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1706,7 +1776,11 @@ private fun AudioSettingsContent(
                         },
                     ) {
                         Text(
-                            if (selectedTrackKeys.size == savedAudioRecordings.size) "Deseleziona tutto" else "Seleziona tutto",
+                            if (selectedTrackKeys.size == savedAudioRecordings.size) {
+                                l10n("Deseleziona tutto", "Deselect all")
+                            } else {
+                                l10n("Seleziona tutto", "Select all")
+                            },
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }
@@ -1724,7 +1798,7 @@ private fun AudioSettingsContent(
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Condividi (${selectedItems.size})")
+                        Text(l10n("Condividi (${selectedItems.size})", "Share (${selectedItems.size})"))
                     }
                 }
             }
@@ -1739,17 +1813,20 @@ private fun AudioSettingsContent(
                     val isPlaying = playingTrackId == item.trackId
                     val dateLabel = remember(item.createdAtMs) {
                         if (item.createdAtMs > 0L) {
-                            SimpleDateFormat("dd/MM HH:mm", Locale.ITALY).format(Date(item.createdAtMs))
+                            SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(Date(item.createdAtMs))
                         } else ""
                     }
                     val durLabel = formatAudioDuration(item.durationMs)
+                    val noteFallback = l10n("Nota", "Note")
+                    val markersSuffix = l10n("seg.", "marks")
+                    val transcribedSuffix = l10n("trascritto", "transcribed")
                     val metaLine = buildString {
-                        append(item.documentTitle.ifBlank { "Nota" })
+                        append(item.documentTitle.ifBlank { noteFallback })
                         if (durLabel.isNotBlank()) append(" · $durLabel")
                         append(" · ${formatBytes(item.sizeBytes)}")
                         if (dateLabel.isNotBlank()) append(" · $dateLabel")
-                        if (item.markerCount > 0) append(" · ${item.markerCount} seg.")
-                        if (item.hasTranscript) append(" · trascritto")
+                        if (item.markerCount > 0) append(" · ${item.markerCount} $markersSuffix")
+                        if (item.hasTranscript) append(" · $transcribedSuffix")
                     }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -1805,7 +1882,7 @@ private fun AudioSettingsContent(
                                         } else {
                                             Icon(
                                                 imageVector = Icons.Default.PlayArrow,
-                                                contentDescription = "Ascolta",
+                                                contentDescription = l10n("Ascolta", "Play"),
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(18.dp),
                                             )
@@ -1815,7 +1892,7 @@ private fun AudioSettingsContent(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = item.trackTitle.ifBlank { "Registrazione audio" },
+                                    text = item.trackTitle.ifBlank { l10n("Registrazione audio", "Audio recording") },
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
@@ -1843,12 +1920,12 @@ private fun AudioSettingsContent(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Share,
-                                            contentDescription = "Condividi",
+                                            contentDescription = l10n("Condividi", "Share"),
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(14.dp),
                                         )
                                         Text(
-                                            text = "Condividi",
+                                            text = l10n("Condividi", "Share"),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.primary,
@@ -1866,7 +1943,7 @@ private fun AudioSettingsContent(
                                         border = BorderStroke(1.dp, VgTheme.colors.border),
                                     ) {
                                         Text(
-                                            text = "Apri nota",
+                                            text = l10n("Apri nota", "Open note"),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.primary,
@@ -1880,7 +1957,7 @@ private fun AudioSettingsContent(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Delete,
-                                        contentDescription = "Elimina registrazione",
+                                        contentDescription = l10n("Elimina registrazione", "Delete recording"),
                                         tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
                                         modifier = Modifier.size(18.dp),
                                     )
@@ -1900,12 +1977,18 @@ private fun AudioSettingsContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Permesso microfono", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                Text(l10n("Permesso microfono", "Microphone permission"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                 Text(
                     text = if (hasMicPermission) {
-                        "Attivo · pronto per registrare in primo piano e in background"
+                        l10n(
+                            "Attivo · pronto per registrare in primo piano e in background",
+                            "Granted · ready to record in foreground and background",
+                        )
                     } else {
-                        "Verrà richiesto automaticamente al primo avvio di una registrazione"
+                        l10n(
+                            "Verrà richiesto automaticamente al primo avvio di una registrazione",
+                            "Will be requested automatically the first time you start recording",
+                        )
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1917,11 +2000,14 @@ private fun AudioSettingsContent(
     shareCandidate?.let { target ->
         AlertDialog(
             onDismissRequest = { shareCandidate = null },
-            title = { Text("Condividi \"${target.trackTitle}\"") },
+            title = { Text(l10n("Condividi \"${target.trackTitle}\"", "Share \"${target.trackTitle}\"")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Formati universali apribili su qualsiasi dispositivo senza VGnotes:",
+                        text = l10n(
+                            "Formati universali apribili su qualsiasi dispositivo senza VGnotes:",
+                            "Universal formats playable on any device without VGnotes:",
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1931,7 +2017,7 @@ private fun AudioSettingsContent(
                             onShareSavedAudioRecording(target, SavedAudioShareOption.AUDIO_ONLY)
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Condividi audio (.m4a)") }
+                    ) { Text(l10n("Condividi audio (.m4a)", "Share audio (.m4a)")) }
                     if (target.hasTranscript) {
                         FilledTonalButton(
                             onClick = {
@@ -1939,14 +2025,14 @@ private fun AudioSettingsContent(
                                 onShareSavedAudioRecording(target, SavedAudioShareOption.TRANSCRIPT_ONLY)
                             },
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Solo trascrizione (.txt)") }
+                        ) { Text(l10n("Solo trascrizione (.txt)", "Transcript only (.txt)")) }
                         FilledTonalButton(
                             onClick = {
                                 shareCandidate = null
                                 onShareSavedAudioRecording(target, SavedAudioShareOption.AUDIO_AND_TRANSCRIPT)
                             },
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Audio (.m4a) + trascrizione (.txt)") }
+                        ) { Text(l10n("Audio (.m4a) + trascrizione (.txt)", "Audio (.m4a) + transcript (.txt)")) }
                     }
                 }
             },
@@ -1960,11 +2046,17 @@ private fun AudioSettingsContent(
     }
 
     deleteCandidate?.let { target ->
+        val noteTitle = target.documentTitle.ifBlank { l10n("Nota", "Note") }
         AlertDialog(
             onDismissRequest = { deleteCandidate = null },
-            title = { Text("Elimina registrazione") },
+            title = { Text(l10n("Elimina registrazione", "Delete recording")) },
             text = {
-                Text("Vuoi eliminare \"${target.trackTitle}\" (${formatBytes(target.sizeBytes)}) dalla nota \"${target.documentTitle.ifBlank { "Nota" }}\"?")
+                Text(
+                    l10n(
+                        "Vuoi eliminare \"${target.trackTitle}\" (${formatBytes(target.sizeBytes)}) dalla nota \"$noteTitle\"?",
+                        "Delete \"${target.trackTitle}\" (${formatBytes(target.sizeBytes)}) from \"$noteTitle\"?",
+                    ),
+                )
             },
             confirmButton = {
                 TextButton(
@@ -1974,7 +2066,7 @@ private fun AudioSettingsContent(
                         deleteCandidate = null
                     },
                 ) {
-                    Text("Elimina", color = MaterialTheme.colorScheme.error)
+                    Text(l10n("Elimina", "Delete"), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {

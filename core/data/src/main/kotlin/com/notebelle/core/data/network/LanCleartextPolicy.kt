@@ -1,5 +1,6 @@
 package com.notebelle.core.data.network
 
+import com.notebelle.core.model.l10nText
 import java.io.IOException
 import java.net.Inet4Address
 import java.net.Inet6Address
@@ -18,8 +19,11 @@ import okhttp3.Interceptor
  */
 object LanCleartextPolicy {
 
-    const val CLEARTEXT_PUBLIC_BLOCKED_MSG =
-        "Per sicurezza, HTTP non cifrato è consentito solo sulla rete locale (LAN/localhost). Usa https:// per server su internet."
+    val CLEARTEXT_PUBLIC_BLOCKED_MSG: String
+        get() = l10nText(
+            it = "Per sicurezza, HTTP non cifrato è consentito solo sulla rete locale (LAN/localhost). Usa https:// per server su internet.",
+            en = "For security, unencrypted HTTP is only allowed on the local network (LAN/localhost). Use https:// for internet servers.",
+        )
 
     fun isCleartextHttpUrl(url: String): Boolean =
         url.trim().lowercase(Locale.US).startsWith("http://")
@@ -57,15 +61,20 @@ object LanCleartextPolicy {
      */
     fun requireHttpsOrPrivateLan(url: String) {
         val uri = runCatching { URI(url.trim()) }.getOrNull()
-            ?: throw IOException("URL non valido: $url")
+            ?: throw IOException(l10nText("URL non valido: $url", "Invalid URL: $url"))
         val scheme = uri.scheme?.lowercase(Locale.US).orEmpty()
         if (scheme == "https") return
         if (scheme != "http") {
-            throw IOException("Schema URL non supportato ($scheme): usa https://")
+            throw IOException(
+                l10nText(
+                    "Schema URL non supportato ($scheme): usa https://",
+                    "Unsupported URL scheme ($scheme): use https://",
+                ),
+            )
         }
         val host = uri.host?.trim().orEmpty()
         if (host.isEmpty()) {
-            throw IOException("Host mancante nell'URL.")
+            throw IOException(l10nText("Host mancante nell'URL.", "Missing host in URL."))
         }
         val resolved = runCatching { InetAddress.getAllByName(host).toList() }.getOrNull()
         if (resolved.isNullOrEmpty()) {

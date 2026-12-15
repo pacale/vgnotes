@@ -98,12 +98,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.notebelle.core.designsystem.icons.VgLineIcons
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.VgTheme
 import com.notebelle.core.model.AudioTrackMeta
 import com.notebelle.core.model.AudioTranscript
 import com.notebelle.core.model.AudioTranscriptSegment
 import com.notebelle.core.model.TranscriptLanguage
 import com.notebelle.core.model.WhisperModelOption
+import com.notebelle.core.model.l10nText
 import com.notebelle.engine.audio.WhisperModelManager
 import com.notebelle.engine.audio.WhisperOfflineTranscriber
 import java.util.Locale
@@ -506,7 +508,7 @@ fun TranscriptSplitPanel(
                     ) {
                         Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
-                                text = track.title.ifBlank { "Trascrizione" },
+                                text = track.title.ifBlank { l10n(it = "Trascrizione", en = "Transcript") },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -514,8 +516,11 @@ fun TranscriptSplitPanel(
                             )
                             Text(
                                 text = when {
-                                    isTranscribingThis -> jobState.statusText.ifBlank { "Trascrizione…" }
-                                    transcript != null -> "${WhisperModelOption.labelForStoredId(transcript.modelId)} · ${transcript.segments.size} frasi"
+                                    isTranscribingThis -> jobState.statusText.ifBlank { l10n(it = "Trascrizione…", en = "Transcribing…") }
+                                    transcript != null -> l10n(
+                                        it = "${WhisperModelOption.labelForStoredId(transcript.modelId)} · ${transcript.segments.size} frasi",
+                                        en = "${WhisperModelOption.labelForStoredId(transcript.modelId)} · ${transcript.segments.size} segments",
+                                    )
                                     else -> "Audio · ${formatAudioClock(track.durationMs)}"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
@@ -527,7 +532,7 @@ fun TranscriptSplitPanel(
                         if (allTracks.size > 1) {
                             Icon(
                                 Icons.Default.KeyboardArrowDown,
-                                contentDescription = "Cambia registrazione",
+                                contentDescription = l10n(it = "Cambia registrazione", en = "Switch recording"),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -574,7 +579,7 @@ fun TranscriptSplitPanel(
                                 .background(if (strokeHighlightEnabled) VgTheme.colors.warningFg else MaterialTheme.colorScheme.outline),
                         )
                         Text(
-                            text = "Tratti",
+                            text = l10n(it = "Tratti", en = "Strokes"),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             color = if (strokeHighlightEnabled) VgTheme.colors.warningFg else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -607,7 +612,7 @@ fun TranscriptSplitPanel(
                     ) {
                         Icon(
                             Icons.Default.Search,
-                            contentDescription = "Cerca",
+                            contentDescription = l10n(it = "Cerca", en = "Search"),
                             tint = if (searchOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
@@ -628,7 +633,7 @@ fun TranscriptSplitPanel(
                 ) {
                     Icon(
                         Icons.Default.Share,
-                        contentDescription = "Condividi",
+                        contentDescription = l10n(it = "Condividi", en = "Share"),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(17.dp),
                     )
@@ -642,14 +647,14 @@ fun TranscriptSplitPanel(
                     ) {
                         Icon(
                             Icons.Default.MoreVert,
-                            contentDescription = "Altre opzioni",
+                            contentDescription = l10n(it = "Altre opzioni", en = "More options"),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
                     }
                     DropdownMenu(expanded = moreMenuOpen, onDismissRequest = { moreMenuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("Rinomina registrazione…") },
+                            text = { Text(l10n(it = "Rinomina registrazione…", en = "Rename recording…")) },
                             leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp)) },
                             onClick = {
                                 moreMenuOpen = false
@@ -658,7 +663,12 @@ fun TranscriptSplitPanel(
                             modifier = Modifier.testTag("transcript-rename-track"),
                         )
                         DropdownMenuItem(
-                            text = { Text(if (displaySegments.isNotEmpty()) "Cambia modello / Ritrascrivi…" else "Scegli modello e trascrivi…") },
+                            text = {
+                                Text(
+                                    if (displaySegments.isNotEmpty()) l10n(it = "Cambia modello / Ritrascrivi…", en = "Change model / Re-transcribe…")
+                                    else l10n(it = "Scegli modello e trascrivi…", en = "Choose model & transcribe…"),
+                                )
+                            },
                             enabled = !isTranscribingThis,
                             leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp)) },
                             onClick = {
@@ -669,7 +679,7 @@ fun TranscriptSplitPanel(
                         if (displaySegments.isNotEmpty()) {
                             HorizontalDivider()
                             DropdownMenuItem(
-                                text = { Text("Trova e sostituisci…") },
+                                text = { Text(l10n(it = "Trova e sostituisci…", en = "Find and replace…")) },
                                 onClick = {
                                     moreMenuOpen = false
                                     findReplaceDialogOpen = true
@@ -677,7 +687,12 @@ fun TranscriptSplitPanel(
                                 modifier = Modifier.testTag("transcript-find-replace"),
                             )
                             DropdownMenuItem(
-                                text = { Text(if (selectionMode) "Esci da selezione frasi" else "Seleziona più frasi…") },
+                                text = {
+                                    Text(
+                                        if (selectionMode) l10n(it = "Esci da selezione frasi", en = "Exit segment selection")
+                                        else l10n(it = "Seleziona più frasi…", en = "Select multiple segments…"),
+                                    )
+                                },
                                 onClick = {
                                     moreMenuOpen = false
                                     selectionMode = !selectionMode
@@ -687,32 +702,32 @@ fun TranscriptSplitPanel(
                                 modifier = Modifier.testTag("transcript-multiselect-toggle"),
                             )
                             DropdownMenuItem(
-                                text = { Text("Inserisci tutta la trascrizione nella nota") },
+                                text = { Text(l10n(it = "Inserisci tutta la trascrizione nella nota", en = "Insert full transcript into note")) },
                                 leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
                                 onClick = {
                                     moreMenuOpen = false
                                     val full = displaySegments.joinToString("\n\n") { it.text.trim() }
                                     if (full.isNotBlank()) {
                                         onInsertTextIntoNote(full)
-                                        Toast.makeText(context, "Trascrizione inserita nella nota", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, l10nText(it = "Trascrizione inserita nella nota", en = "Transcript inserted into note"), Toast.LENGTH_SHORT).show()
                                     }
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Copia intera trascrizione") },
+                                text = { Text(l10n(it = "Copia intera trascrizione", en = "Copy full transcript")) },
                                 onClick = {
                                     moreMenuOpen = false
                                     val full = transcript?.toPlainText(track.title)
                                         ?: displaySegments.joinToString("\n") { it.text }
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     cm?.setPrimaryClip(ClipData.newPlainText(track.title, full))
-                                    Toast.makeText(context, "Trascrizione copiata", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, l10nText(it = "Trascrizione copiata", en = "Transcript copied"), Toast.LENGTH_SHORT).show()
                                 },
                             )
                         }
                         HorizontalDivider()
                         DropdownMenuItem(
-                            text = { Text("Gestisci registrazioni e segnalibri…") },
+                            text = { Text(l10n(it = "Gestisci registrazioni e segnalibri…", en = "Manage recordings & bookmarks…")) },
                             onClick = {
                                 moreMenuOpen = false
                                 onOpenAllTracksSheet()
@@ -725,7 +740,7 @@ fun TranscriptSplitPanel(
                     onClick = onClose,
                     modifier = Modifier.size(30.dp).testTag("transcript-close"),
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "Chiudi", modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Close, contentDescription = l10n(it = "Chiudi", en = "Close"), modifier = Modifier.size(18.dp))
                 }
             }
             HorizontalDivider(color = VgTheme.colors.border.copy(alpha = 0.7f))
@@ -752,7 +767,7 @@ fun TranscriptSplitPanel(
                                     .background(recAccent),
                             )
                             Text(
-                                text = if (recording.isPaused) "IN PAUSA" else "REC",
+                                text = if (recording.isPaused) l10n(it = "IN PAUSA", en = "PAUSED") else "REC",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = recAccent,
@@ -777,7 +792,7 @@ fun TranscriptSplitPanel(
                                     if (recording.isPaused) {
                                         Icon(
                                             Icons.Default.PlayArrow,
-                                            contentDescription = "Riprendi registrazione",
+                                            contentDescription = l10n(it = "Riprendi registrazione", en = "Resume recording"),
                                             tint = MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.size(17.dp),
                                         )
@@ -800,7 +815,7 @@ fun TranscriptSplitPanel(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         VgLineIcons.Bookmark,
-                                        contentDescription = "Segnalibro rapido",
+                                        contentDescription = l10n(it = "Segnalibro rapido", en = "Quick bookmark"),
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(15.dp),
                                     )
@@ -841,13 +856,13 @@ fun TranscriptSplitPanel(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Cerca nella trascrizione…", style = MaterialTheme.typography.bodySmall) },
+                            placeholder = { Text(l10n(it = "Cerca nella trascrizione…", en = "Search transcript…"), style = MaterialTheme.typography.bodySmall) },
                             singleLine = true,
                             modifier = Modifier.weight(1f).testTag("transcript-search-input"),
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Close, contentDescription = "Pulisci", modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.Close, contentDescription = l10n(it = "Pulisci", en = "Clear"), modifier = Modifier.size(16.dp))
                                     }
                                 }
                             },
@@ -871,7 +886,7 @@ fun TranscriptSplitPanel(
                                 enabled = totalM > 0,
                                 modifier = Modifier.size(28.dp).testTag("transcript-search-prev"),
                             ) {
-                                Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Precedente", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.KeyboardArrowUp, contentDescription = l10n(it = "Precedente", en = "Previous"), modifier = Modifier.size(18.dp))
                             }
                             IconButton(
                                 onClick = {
@@ -883,7 +898,7 @@ fun TranscriptSplitPanel(
                                 enabled = totalM > 0,
                                 modifier = Modifier.size(28.dp).testTag("transcript-search-next"),
                             ) {
-                                Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Successivo", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.KeyboardArrowDown, contentDescription = l10n(it = "Successivo", en = "Next"), modifier = Modifier.size(18.dp))
                             }
                             Surface(
                                 onClick = { findReplaceDialogOpen = true },
@@ -892,7 +907,7 @@ fun TranscriptSplitPanel(
                                 border = BorderStroke(1.dp, VgTheme.colors.border),
                             ) {
                                 Text(
-                                    text = "Sost.",
+                                    text = l10n(it = "Sost.", en = "Repl."),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
@@ -929,7 +944,7 @@ fun TranscriptSplitPanel(
                                 WhisperModelManager.cancelDownload()
                             },
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        ) { Text("Annulla", style = MaterialTheme.typography.labelSmall) }
+                        ) { Text(l10n(it = "Annulla", en = "Cancel"), style = MaterialTheme.typography.labelSmall) }
                     }
                     LinearProgressIndicator(progress = { downloadState.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                 }
@@ -946,7 +961,8 @@ fun TranscriptSplitPanel(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        val etaSuffix = formatEtaLabel(jobState.etaMs)?.let { " · ~$it rimanenti" }.orEmpty()
+                        val etaLabel = formatEtaLabel(jobState.etaMs)
+                        val etaSuffix = if (etaLabel != null) l10n(it = " · ~$etaLabel rimanenti", en = " · ~$etaLabel left") else ""
                         Text(
                             text = "${jobState.statusText} · ${(jobState.progress * 100).toInt()}%$etaSuffix",
                             style = MaterialTheme.typography.labelSmall,
@@ -958,7 +974,7 @@ fun TranscriptSplitPanel(
                         TextButton(
                             onClick = onCancelTranscribe,
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        ) { Text("Annulla", style = MaterialTheme.typography.labelSmall) }
+                        ) { Text(l10n(it = "Annulla", en = "Cancel"), style = MaterialTheme.typography.labelSmall) }
                     }
                     LinearProgressIndicator(progress = { jobState.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                 }
@@ -990,13 +1006,16 @@ fun TranscriptSplitPanel(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            text = "Trascrizione offline",
+                            text = l10n(it = "Trascrizione offline", en = "Offline transcription"),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "Trasforma questa registrazione in testo sincronizzato all'audio, 100% sul tablet (continua anche a schermo spento).",
+                            text = l10n(
+                                it = "Trasforma questa registrazione in testo sincronizzato all'audio, 100% sul tablet (continua anche a schermo spento).",
+                                en = "Turn this recording into audio-synced text, 100% on-device (keeps running even with the screen off).",
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1033,7 +1052,10 @@ fun TranscriptSplitPanel(
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.testTag("transcript-start-btn"),
                             ) {
-                                Text(if (installedModel != null) "Trascrivi (${installedModel.badge})" else "Scegli modello e trascrivi")
+                                Text(
+                                    if (installedModel != null) l10n(it = "Trascrivi (${installedModel.badge})", en = "Transcribe (${installedModel.badge})")
+                                    else l10n(it = "Scegli modello e trascrivi", en = "Choose model & transcribe"),
+                                )
                             }
                             if (installedModel != null) {
                                 OutlinedButton(
@@ -1041,14 +1063,14 @@ fun TranscriptSplitPanel(
                                     enabled = downloadState.downloadingModelId == null,
                                     shape = RoundedCornerShape(14.dp),
                                 ) {
-                                    Text("Modello")
+                                    Text(l10n(it = "Modello", en = "Model"))
                                 }
                             }
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = if (installedModel != null) {
-                                "Modello attivo: ${installedModel.displayName}"
+                                l10n(it = "Modello attivo: ${installedModel.displayName}", en = "Active model: ${installedModel.displayName}")
                             } else {
                                 "FastConformer EU (~102 MB) · Parakeet Ultra (~465 MB) · Whisper Small (~358 MB)"
                             },
@@ -1103,8 +1125,8 @@ fun TranscriptSplitPanel(
                                 onCopy = {
                                     expandedActionsSegId = null
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                    cm?.setPrimaryClip(ClipData.newPlainText("Trascrizione", seg.text))
-                                    Toast.makeText(context, "Frase copiata", Toast.LENGTH_SHORT).show()
+                                    cm?.setPrimaryClip(ClipData.newPlainText(l10nText(it = "Trascrizione", en = "Transcript"), seg.text))
+                                    Toast.makeText(context, l10nText(it = "Frase copiata", en = "Segment copied"), Toast.LENGTH_SHORT).show()
                                 },
                             )
                         }
@@ -1127,7 +1149,7 @@ fun TranscriptSplitPanel(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
-                                    text = "${selectedSegmentIds.size} frasi",
+                                    text = l10n(it = "${selectedSegmentIds.size} frasi", en = "${selectedSegmentIds.size} segments"),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                 )
@@ -1137,7 +1159,11 @@ fun TranscriptSplitPanel(
                                         val joined = picked.joinToString("\n\n") { it.text.trim() }
                                         if (joined.isNotBlank()) {
                                             onInsertTextIntoNote(joined)
-                                            Toast.makeText(context, "${picked.size} frasi inserite nella nota", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(
+                                                context,
+                                                l10nText(it = "${picked.size} frasi inserite nella nota", en = "${picked.size} segments inserted into note"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
                                         }
                                         selectionMode = false
                                         selectedSegmentIds = emptySet()
@@ -1145,7 +1171,7 @@ fun TranscriptSplitPanel(
                                     enabled = selectedSegmentIds.isNotEmpty(),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 ) {
-                                    Text("Inserisci", style = MaterialTheme.typography.labelSmall)
+                                    Text(l10n(it = "Inserisci", en = "Insert"), style = MaterialTheme.typography.labelSmall)
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -1154,7 +1180,11 @@ fun TranscriptSplitPanel(
                                         if (joined.isNotBlank()) {
                                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                             cm?.setPrimaryClip(ClipData.newPlainText(track.title, joined))
-                                            Toast.makeText(context, "${picked.size} frasi copiate", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(
+                                                context,
+                                                l10nText(it = "${picked.size} frasi copiate", en = "${picked.size} segments copied"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
                                         }
                                         selectionMode = false
                                         selectedSegmentIds = emptySet()
@@ -1162,7 +1192,7 @@ fun TranscriptSplitPanel(
                                     enabled = selectedSegmentIds.isNotEmpty(),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 ) {
-                                    Text("Copia", style = MaterialTheme.typography.labelSmall)
+                                    Text(l10n(it = "Copia", en = "Copy"), style = MaterialTheme.typography.labelSmall)
                                 }
                                 IconButton(
                                     onClick = {
@@ -1171,7 +1201,7 @@ fun TranscriptSplitPanel(
                                     },
                                     modifier = Modifier.size(28.dp),
                                 ) {
-                                    Icon(Icons.Default.Close, contentDescription = "Annulla selezione", modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Close, contentDescription = l10n(it = "Annulla selezione", en = "Clear selection"), modifier = Modifier.size(16.dp))
                                 }
                             }
                         }
@@ -1190,7 +1220,7 @@ fun TranscriptSplitPanel(
                                 .testTag("transcript-follow-audio"),
                         ) {
                             Text(
-                                text = "Segui audio",
+                                text = l10n(it = "Segui audio", en = "Follow audio"),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onPrimary,
@@ -1302,6 +1332,7 @@ fun TranscriptSplitPanel(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
+                                val recContentDesc = if (recordingThisDoc) l10n(it = "Ferma registrazione", en = "Stop recording") else l10n(it = "Nuova registrazione", en = "New recording")
                                 Surface(
                                     onClick = {
                                         if (recordingThisDoc) onStopRecord() else onStartRecord()
@@ -1310,7 +1341,7 @@ fun TranscriptSplitPanel(
                                     color = if (recordingThisDoc) Color(0xFFD32F2F) else Color(0x1FD32F2F),
                                     modifier = Modifier
                                         .size(32.dp)
-                                        .semantics { contentDescription = if (recordingThisDoc) "Ferma registrazione" else "Nuova registrazione" }
+                                        .semantics { contentDescription = recContentDesc }
                                         .testTag("transcript-dock-rec"),
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -1335,7 +1366,7 @@ fun TranscriptSplitPanel(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             VgLineIcons.Bookmark,
-                                            contentDescription = "Aggiungi segnalibro",
+                                            contentDescription = l10n(it = "Aggiungi segnalibro", en = "Add bookmark"),
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(16.dp),
                                         )
@@ -1369,7 +1400,7 @@ fun TranscriptSplitPanel(
                                         } else {
                                             Icon(
                                                 Icons.Default.PlayArrow,
-                                                contentDescription = "Riproduci",
+                                                contentDescription = l10n(it = "Riproduci", en = "Play"),
                                                 tint = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.size(22.dp),
                                             )
@@ -1414,12 +1445,12 @@ fun TranscriptSplitPanel(
         var titleDraft by remember(track.id, track.title) { mutableStateOf(track.title) }
         AlertDialog(
             onDismissRequest = { renameTrackDialogOpen = false },
-            title = { Text("Rinomina registrazione") },
+            title = { Text(l10n(it = "Rinomina registrazione", en = "Rename recording")) },
             text = {
                 OutlinedTextField(
                     value = titleDraft,
                     onValueChange = { titleDraft = it },
-                    label = { Text("Titolo") },
+                    label = { Text(l10n(it = "Titolo", en = "Title")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("transcript-rename-input"),
                 )
@@ -1434,10 +1465,10 @@ fun TranscriptSplitPanel(
                         renameTrackDialogOpen = false
                     },
                     enabled = titleDraft.isNotBlank(),
-                ) { Text("Salva") }
+                ) { Text(l10n(it = "Salva", en = "Save")) }
             },
             dismissButton = {
-                TextButton(onClick = { renameTrackDialogOpen = false }) { Text("Annulla") }
+                TextButton(onClick = { renameTrackDialogOpen = false }) { Text(l10n(it = "Annulla", en = "Cancel")) }
             },
         )
     }
@@ -1468,20 +1499,20 @@ fun TranscriptSplitPanel(
         }
         AlertDialog(
             onDismissRequest = { findReplaceDialogOpen = false },
-            title = { Text("Trova e sostituisci") },
+            title = { Text(l10n(it = "Trova e sostituisci", en = "Find and replace")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = findText,
                         onValueChange = { findText = it },
-                        label = { Text("Trova (es. multi-tracking)") },
+                        label = { Text(l10n(it = "Trova (es. multi-tracking)", en = "Find (e.g. multi-tracking)")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = replaceText,
                         onValueChange = { replaceText = it },
-                        label = { Text("Sostituisci con (es. multithreading)") },
+                        label = { Text(l10n(it = "Sostituisci con (es. multithreading)", en = "Replace with (e.g. multithreading)")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -1490,14 +1521,17 @@ fun TranscriptSplitPanel(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Checkbox(checked = caseSensitive, onCheckedChange = { caseSensitive = it })
-                        Text("Distingui maiuscole/minuscole", style = MaterialTheme.typography.bodySmall)
+                        Text(l10n(it = "Distingui maiuscole/minuscole", en = "Match case"), style = MaterialTheme.typography.bodySmall)
                     }
                     if (findText.isNotEmpty()) {
                         Text(
                             text = if (matchStats.first > 0) {
-                                "Trovate ${matchStats.first} occorrenze in ${matchStats.second} frasi"
+                                l10n(
+                                    it = "Trovate ${matchStats.first} occorrenze in ${matchStats.second} frasi",
+                                    en = "Found ${matchStats.first} matches in ${matchStats.second} segments",
+                                )
                             } else {
-                                "Nessuna occorrenza trovata"
+                                l10n(it = "Nessuna occorrenza trovata", en = "No matches found")
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (matchStats.first > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1515,16 +1549,17 @@ fun TranscriptSplitPanel(
                         onReplaceAllInTranscript(needle, repl, ignCase) { count ->
                             Toast.makeText(
                                 context,
-                                if (count > 0) "Sostituite $count occorrenze" else "Nessuna occorrenza sostituita",
+                                if (count > 0) l10nText(it = "Sostituite $count occorrenze", en = "Replaced $count matches")
+                                else l10nText(it = "Nessuna occorrenza sostituita", en = "No matches replaced"),
                                 Toast.LENGTH_SHORT,
                             ).show()
                         }
                     },
                     enabled = findText.isNotEmpty() && matchStats.first > 0,
-                ) { Text("Sostituisci tutto (${matchStats.first})") }
+                ) { Text(l10n(it = "Sostituisci tutto (${matchStats.first})", en = "Replace all (${matchStats.first})")) }
             },
             dismissButton = {
-                TextButton(onClick = { findReplaceDialogOpen = false }) { Text("Annulla") }
+                TextButton(onClick = { findReplaceDialogOpen = false }) { Text(l10n(it = "Annulla", en = "Cancel")) }
             },
         )
     }
@@ -1534,7 +1569,7 @@ fun TranscriptSplitPanel(
         var draft by remember(seg.id) { mutableStateOf(seg.text) }
         AlertDialog(
             onDismissRequest = { editingSegment = null },
-            title = { Text("Modifica frase (${formatAudioClock(seg.startMs)})") },
+            title = { Text(l10n(it = "Modifica frase (${formatAudioClock(seg.startMs)})", en = "Edit segment (${formatAudioClock(seg.startMs)})")) },
             text = {
                 OutlinedTextField(
                     value = draft,
@@ -1550,10 +1585,10 @@ fun TranscriptSplitPanel(
                         onEditSegment(seg.id, draft)
                         editingSegment = null
                     },
-                ) { Text("Salva") }
+                ) { Text(l10n(it = "Salva", en = "Save")) }
             },
             dismissButton = {
-                TextButton(onClick = { editingSegment = null }) { Text("Annulla") }
+                TextButton(onClick = { editingSegment = null }) { Text(l10n(it = "Annulla", en = "Cancel")) }
             },
         )
     }
@@ -1564,11 +1599,14 @@ fun TranscriptSplitPanel(
         val chosenInstalled = (downloadState.installedSizesById[chosen.id] ?: 0L) > 0L
         AlertDialog(
             onDismissRequest = { modelPickerDialogOpen = false },
-            title = { Text("Modello trascrizione offline") },
+            title = { Text(l10n(it = "Modello trascrizione offline", en = "Offline transcription model")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Scegli il modello e la lingua. La trascrizione continua in background anche a schermo spento.",
+                        text = l10n(
+                            it = "Scegli il modello e la lingua. La trascrizione continua in background anche a schermo spento.",
+                            en = "Choose model and language. Transcription continues in the background even with the screen off.",
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1616,7 +1654,7 @@ fun TranscriptSplitPanel(
                                 }
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (isReady) "Pronto" else "~${m.approxSizeMb} MB",
+                                    text = if (isReady) l10n(it = "Pronto", en = "Ready") else "~${m.approxSizeMb} MB",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isReady) Color(0xFF2E7D32) else MaterialTheme.colorScheme.primary,
@@ -1639,11 +1677,14 @@ fun TranscriptSplitPanel(
                         }
                     },
                 ) {
-                    Text(if (chosenInstalled) "Trascrivi ora" else "Scarica (~${chosen.approxSizeMb} MB)")
+                    Text(
+                        if (chosenInstalled) l10n(it = "Trascrivi ora", en = "Transcribe now")
+                        else l10n(it = "Scarica (~${chosen.approxSizeMb} MB)", en = "Download (~${chosen.approxSizeMb} MB)"),
+                    )
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { modelPickerDialogOpen = false }) { Text("Annulla") }
+                OutlinedButton(onClick = { modelPickerDialogOpen = false }) { Text(l10n(it = "Annulla", en = "Cancel")) }
             },
         )
     }
@@ -1786,7 +1827,7 @@ private fun EditorialTranscriptParagraph(
                 ) {
                     Icon(
                         Icons.Default.MoreVert,
-                        contentDescription = "Azioni frase",
+                        contentDescription = l10n(it = "Azioni frase", en = "Segment actions"),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (actionsExpanded) 1f else 0.55f),
                         modifier = Modifier.size(16.dp),
                     )
@@ -1813,7 +1854,7 @@ private fun EditorialTranscriptParagraph(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text("Inserisci nella nota", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(l10n(it = "Inserisci nella nota", en = "Insert into note"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
                 Surface(
@@ -1828,7 +1869,7 @@ private fun EditorialTranscriptParagraph(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("Modifica", style = MaterialTheme.typography.labelSmall)
+                        Text(l10n(it = "Modifica", en = "Edit"), style = MaterialTheme.typography.labelSmall)
                     }
                 }
                 Surface(
@@ -1838,7 +1879,7 @@ private fun EditorialTranscriptParagraph(
                     border = BorderStroke(1.dp, VgTheme.colors.border),
                 ) {
                     Text(
-                        text = "Copia",
+                        text = l10n(it = "Copia", en = "Copy"),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     )

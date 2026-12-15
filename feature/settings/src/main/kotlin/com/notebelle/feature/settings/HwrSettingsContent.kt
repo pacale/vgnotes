@@ -45,13 +45,14 @@ data class HwrUiState(
 
 private data class HwrLangSpec(
     val tag: String,
-    val label: String,
+    val labelIt: String,
+    val labelEn: String,
     val sizeHint: String,
 )
 
 private val HWR_LANGUAGES = listOf(
-    HwrLangSpec("it-IT", "Italiano", "~20 MB"),
-    HwrLangSpec("en-US", "Inglese", "~20 MB"),
+    HwrLangSpec("it-IT", "Italiano", "Italian", "~20 MB"),
+    HwrLangSpec("en-US", "Inglese", "English", "~20 MB"),
 )
 
 @Composable
@@ -98,6 +99,7 @@ internal fun HwrSettingsContent(
         )
 
         HWR_LANGUAGES.forEach { lang ->
+            val langLabel = l10n(it = lang.labelIt, en = lang.labelEn)
             val installed = lang.tag in state.installedLanguageTags
             val downloading = state.downloadingLanguageTag == lang.tag
             val selected = state.selectedLanguageTag == lang.tag
@@ -127,7 +129,7 @@ internal fun HwrSettingsContent(
                     Spacer(Modifier.width(4.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${lang.label} (${lang.sizeHint})",
+                            text = "$langLabel (${lang.sizeHint})",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                         )
@@ -158,15 +160,32 @@ internal fun HwrSettingsContent(
                         IconButton(onClick = { confirmDeletePack.value = true }) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = "Elimina pacchetto ${lang.label}",
+                                contentDescription = l10n(
+                                    it = "Elimina pacchetto $langLabel",
+                                    en = "Delete $langLabel pack",
+                                ),
                                 modifier = Modifier.size(20.dp),
                             )
                         }
                         if (confirmDeletePack.value) {
                             androidx.compose.material3.AlertDialog(
                                 onDismissRequest = { confirmDeletePack.value = false },
-                                title = { Text("Elimina pacchetto ${lang.label}?") },
-                                text = { Text("Il modello offline di riconoscimento scrittura (${lang.sizeHint}) verrà rimosso. Potrai riscaricarlo in qualsiasi momento.") },
+                                title = {
+                                    Text(
+                                        l10n(
+                                            it = "Elimina pacchetto $langLabel?",
+                                            en = "Delete $langLabel pack?",
+                                        ),
+                                    )
+                                },
+                                text = {
+                                    Text(
+                                        l10n(
+                                            it = "Il modello offline di riconoscimento scrittura (${lang.sizeHint}) verrà rimosso. Potrai riscaricarlo in qualsiasi momento.",
+                                            en = "The offline handwriting recognition model (${lang.sizeHint}) will be removed. You can download it again at any time.",
+                                        ),
+                                    )
+                                },
                                 confirmButton = {
                                     androidx.compose.material3.TextButton(
                                         onClick = {
@@ -174,12 +193,12 @@ internal fun HwrSettingsContent(
                                             onDeleteLanguage(lang.tag)
                                         },
                                     ) {
-                                        Text("Elimina", color = MaterialTheme.colorScheme.error)
+                                        Text(l10n(it = "Elimina", en = "Delete"), color = MaterialTheme.colorScheme.error)
                                     }
                                 },
                                 dismissButton = {
                                     androidx.compose.material3.TextButton(onClick = { confirmDeletePack.value = false }) {
-                                        Text("Annulla")
+                                        Text(l10n(it = "Annulla", en = "Cancel"))
                                     }
                                 },
                             )

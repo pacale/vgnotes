@@ -95,6 +95,7 @@ import com.notebelle.core.designsystem.icons.VgLineIcons
 import com.notebelle.core.designsystem.icons.VgLogoMark
 import com.notebelle.core.designsystem.icons.VgPaperPattern
 import com.notebelle.core.designsystem.icons.VgPaperTemplateIcon
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.core.designsystem.theme.LocalNoteBelleDarkTheme
 import com.notebelle.core.designsystem.theme.NotebookSpinePalette
 import com.notebelle.core.designsystem.theme.VgTheme
@@ -107,6 +108,7 @@ import com.notebelle.core.model.Tag
 import com.notebelle.core.model.TargetType
 import com.notebelle.core.model.Template
 import com.notebelle.core.model.TrashItem
+import com.notebelle.core.model.l10nText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -213,11 +215,14 @@ fun HomeScreen(
                 onSelectSection = { vm.selectSection(it) },
                 onSelectNotebook = { vm.selectNotebook(it) },
                 onNewNotebook = {
-                    textDialog = TextDialogState("Nuovo notebook", "") { vm.createNotebook(it) }
+                    textDialog = TextDialogState(l10nText(it = "Nuovo notebook", en = "New notebook"), "") { vm.createNotebook(it) }
                 },
                 onRenameNotebook = { nb ->
                     if (nb.isLocked) {
-                        onRequestBiometricAuth("Sblocca quaderno", "Autenticati per rinominare «${nb.title}»") {
+                        onRequestBiometricAuth(
+                            l10nText(it = "Sblocca quaderno", en = "Unlock notebook"),
+                            l10nText(it = "Autenticati per rinominare «${nb.title}»", en = "Authenticate to rename «${nb.title}»"),
+                        ) {
                             textDialog = TextDialogState(nb.title, nb.title) { vm.renameNotebook(nb.id, it) }
                         }
                     } else {
@@ -226,11 +231,17 @@ fun HomeScreen(
                 },
                 onToggleLockNotebook = { nb ->
                     if (nb.isLocked) {
-                        onRequestBiometricAuth("Rimuovi blocco quaderno", "Autenticati per sbloccare «${nb.title}»") {
+                        onRequestBiometricAuth(
+                            l10nText(it = "Rimuovi blocco quaderno", en = "Remove notebook lock"),
+                            l10nText(it = "Autenticati per sbloccare «${nb.title}»", en = "Authenticate to unlock «${nb.title}»"),
+                        ) {
                             vm.setNotebookLocked(nb.id, false)
                         }
                     } else {
-                        onRequestBiometricAuth("Blocca quaderno", "Conferma per proteggere «${nb.title}» con biometria o PIN") {
+                        onRequestBiometricAuth(
+                            l10nText(it = "Blocca quaderno", en = "Lock notebook"),
+                            l10nText(it = "Conferma per proteggere «${nb.title}» con biometria o PIN", en = "Confirm to protect «${nb.title}» with biometrics or PIN"),
+                        ) {
                             vm.setNotebookLocked(nb.id, true)
                         }
                     }
@@ -238,7 +249,10 @@ fun HomeScreen(
                 onMoveNotebook = { id, delta -> vm.moveNotebook(id, delta) },
                 onDeleteNotebook = { nb ->
                     if (nb.isLocked) {
-                        onRequestBiometricAuth("Elimina quaderno bloccato", "Autenticati per spostare «${nb.title}» nel cestino") {
+                        onRequestBiometricAuth(
+                            l10nText(it = "Elimina quaderno bloccato", en = "Delete locked notebook"),
+                            l10nText(it = "Autenticati per spostare «${nb.title}» nel cestino", en = "Authenticate to move «${nb.title}» to trash"),
+                        ) {
                             vm.deleteNotebook(nb.id)
                         }
                     } else {
@@ -247,7 +261,7 @@ fun HomeScreen(
                 },
                 onSelectTag = { vm.selectTag(it) },
                 onNewTag = {
-                    textDialog = TextDialogState("Nuovo tag", "") { vm.createTag(it) }
+                    textDialog = TextDialogState(l10nText(it = "Nuovo tag", en = "New tag"), "") { vm.createTag(it) }
                 },
                 onDeleteTag = { vm.deleteTag(it) },
                 onOpenSettings = onOpenSettings,
@@ -304,8 +318,8 @@ fun HomeScreen(
                             onOpenDocument = { doc, effectivelyLocked ->
                                 if (effectivelyLocked) {
                                     onRequestBiometricAuth(
-                                        "Sblocca nota",
-                                        "Autenticati per aprire «${doc.title}»",
+                                        l10nText(it = "Sblocca nota", en = "Unlock note"),
+                                        l10nText(it = "Autenticati per aprire «${doc.title}»", en = "Authenticate to open «${doc.title}»"),
                                     ) {
                                         onOpenDocument(doc.id)
                                     }
@@ -316,12 +330,19 @@ fun HomeScreen(
                             onRenameDocument = { doc, effectivelyLocked ->
                                 val run = { textDialog = TextDialogState(doc.title, doc.title) { vm.renameDocument(doc.id, it) } }
                                 if (effectivelyLocked) {
-                                    onRequestBiometricAuth("Nota bloccata", "Autenticati per rinominare «${doc.title}»", run)
+                                    onRequestBiometricAuth(
+                                        l10nText(it = "Nota bloccata", en = "Locked note"),
+                                        l10nText(it = "Autenticati per rinominare «${doc.title}»", en = "Authenticate to rename «${doc.title}»"),
+                                        run,
+                                    )
                                 } else run()
                             },
                             onTagsDocument = { doc, effectivelyLocked ->
                                 if (effectivelyLocked) {
-                                    onRequestBiometricAuth("Nota bloccata", "Autenticati per gestire i tag di «${doc.title}»") {
+                                    onRequestBiometricAuth(
+                                        l10nText(it = "Nota bloccata", en = "Locked note"),
+                                        l10nText(it = "Autenticati per gestire i tag di «${doc.title}»", en = "Authenticate to manage tags for «${doc.title}»"),
+                                    ) {
                                         tagDialogDocument = doc
                                     }
                                 } else {
@@ -330,7 +351,10 @@ fun HomeScreen(
                             },
                             onCoverDocument = { doc, effectivelyLocked ->
                                 if (effectivelyLocked) {
-                                    onRequestBiometricAuth("Nota bloccata", "Autenticati per cambiare la copertina di «${doc.title}»") {
+                                    onRequestBiometricAuth(
+                                        l10nText(it = "Nota bloccata", en = "Locked note"),
+                                        l10nText(it = "Autenticati per cambiare la copertina di «${doc.title}»", en = "Authenticate to change the cover of «${doc.title}»"),
+                                    ) {
                                         coverDialogDocument = doc
                                     }
                                 } else {
@@ -339,7 +363,10 @@ fun HomeScreen(
                             },
                             onMoveDocument = { doc, effectivelyLocked ->
                                 if (effectivelyLocked) {
-                                    onRequestBiometricAuth("Nota bloccata", "Autenticati per spostare «${doc.title}»") {
+                                    onRequestBiometricAuth(
+                                        l10nText(it = "Nota bloccata", en = "Locked note"),
+                                        l10nText(it = "Autenticati per spostare «${doc.title}»", en = "Authenticate to move «${doc.title}»"),
+                                    ) {
                                         moveDialogDocument = doc
                                     }
                                 } else {
@@ -348,18 +375,27 @@ fun HomeScreen(
                             },
                             onToggleLockDocument = { doc ->
                                 if (doc.isLocked) {
-                                    onRequestBiometricAuth("Rimuovi blocco nota", "Autenticati per rimuovere la protezione da «${doc.title}»") {
+                                    onRequestBiometricAuth(
+                                        l10nText(it = "Rimuovi blocco nota", en = "Remove note lock"),
+                                        l10nText(it = "Autenticati per rimuovere la protezione da «${doc.title}»", en = "Authenticate to remove protection from «${doc.title}»"),
+                                    ) {
                                         vm.setDocumentLocked(doc.id, false)
                                     }
                                 } else {
-                                    onRequestBiometricAuth("Blocca nota", "Conferma per proteggere «${doc.title}» con biometria o PIN") {
+                                    onRequestBiometricAuth(
+                                        l10nText(it = "Blocca nota", en = "Lock note"),
+                                        l10nText(it = "Conferma per proteggere «${doc.title}» con biometria o PIN", en = "Confirm to protect «${doc.title}» with biometrics or PIN"),
+                                    ) {
                                         vm.setDocumentLocked(doc.id, true)
                                     }
                                 }
                             },
                             onDeleteDocument = { doc, effectivelyLocked ->
                                 if (effectivelyLocked) {
-                                    onRequestBiometricAuth("Elimina nota bloccata", "Autenticati per spostare «${doc.title}» nel cestino") {
+                                    onRequestBiometricAuth(
+                                        l10nText(it = "Elimina nota bloccata", en = "Delete locked note"),
+                                        l10nText(it = "Autenticati per spostare «${doc.title}» nel cestino", en = "Authenticate to move «${doc.title}» to trash"),
+                                    ) {
                                         vm.deleteDocument(doc.id)
                                     }
                                 } else {
@@ -402,7 +438,10 @@ fun HomeScreen(
                                         header[0] == 0x50.toByte() && header[1] == 0x4B.toByte() &&
                                         header[2] == 0x03.toByte() && header[3] == 0x04.toByte()
                                     if (isZipPptx) {
-                                        pptxProgressText = "Lettura presentazione PowerPoint…"
+                                        pptxProgressText = l10nText(
+                                            it = "Lettura presentazione PowerPoint…",
+                                            en = "Reading PowerPoint presentation…",
+                                        )
                                         val convertedResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                                             val dir = java.io.File(importPdfContext.cacheDir, "incoming_pdfs").apply { mkdirs() }
                                             val ts = System.currentTimeMillis()
@@ -420,13 +459,19 @@ fun HomeScreen(
                                                     outputPdfFile = outPdf,
                                                     onProgress = { cur, tot ->
                                                         importScope.launch(kotlinx.coroutines.Dispatchers.Main) {
-                                                            pptxProgressText = "Conversione in PDF: slide $cur / $tot…"
+                                                            pptxProgressText = l10nText(
+                                                                it = "Conversione in PDF: slide $cur / $tot…",
+                                                                en = "Converting to PDF: slide $cur / $tot…",
+                                                            )
                                                         }
                                                     },
                                                 )
                                                 android.net.Uri.fromFile(res.pdfFile).toString() to null
                                             } catch (t: Throwable) {
-                                                null to (t.message ?: "Impossibile convertire il file PowerPoint.")
+                                                null to (t.message ?: l10nText(
+                                                    it = "Impossibile convertire il file PowerPoint.",
+                                                    en = "Unable to convert the PowerPoint file.",
+                                                ))
                                             } finally {
                                                 runCatching { tmpPptx.delete() }
                                             }
@@ -458,7 +503,7 @@ fun HomeScreen(
                         if (pptxProgressText != null) {
                             AlertDialog(
                                 onDismissRequest = {},
-                                title = { Text("Importa PowerPoint", fontWeight = FontWeight.SemiBold) },
+                                title = { Text(l10n(it = "Importa PowerPoint", en = "Import PowerPoint"), fontWeight = FontWeight.SemiBold) },
                                 text = {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -474,7 +519,7 @@ fun HomeScreen(
                         if (pptxErrorText != null) {
                             AlertDialog(
                                 onDismissRequest = { pptxErrorText = null },
-                                title = { Text("Errore importazione PPTX", fontWeight = FontWeight.SemiBold) },
+                                title = { Text(l10n(it = "Errore importazione PPTX", en = "PPTX import error"), fontWeight = FontWeight.SemiBold) },
                                 text = { Text(pptxErrorText.orEmpty()) },
                                 confirmButton = {
                                     TextButton(onClick = { pptxErrorText = null }) { Text("OK") }
@@ -609,7 +654,10 @@ fun HomeScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(summary.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "${summary.format} · ${summary.objectCount} elementi",
+                        l10n(
+                            it = "${summary.format} · ${summary.objectCount} elementi",
+                            en = "${summary.format} · ${summary.objectCount} items",
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1017,7 +1065,7 @@ private fun NotebookSidebarRow(
                 if (notebook.isLocked) {
                     Icon(
                         imageVector = Icons.Default.Lock,
-                        contentDescription = "Quaderno bloccato",
+                        contentDescription = l10n(it = "Quaderno bloccato", en = "Locked notebook"),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(end = 4.dp).size(13.dp),
                     )
@@ -1046,7 +1094,12 @@ private fun NotebookSidebarRow(
                             onClick = { menuOpen = false; onRename() },
                         )
                         DropdownMenuItem(
-                            text = { Text(if (notebook.isLocked) "Rimuovi blocco" else "Blocca quaderno") },
+                            text = {
+                                Text(
+                                    if (notebook.isLocked) l10n(it = "Rimuovi blocco", en = "Remove lock")
+                                    else l10n(it = "Blocca quaderno", en = "Lock notebook"),
+                                )
+                            },
                             leadingIcon = { Icon(Icons.Default.Lock, null, modifier = Modifier.size(18.dp)) },
                             onClick = { menuOpen = false; onToggleLock() },
                         )
@@ -1115,8 +1168,15 @@ private fun TagSidebarChip(
                 if (confirmDeleteTag) {
                     AlertDialog(
                         onDismissRequest = { confirmDeleteTag = false },
-                        title = { Text("Elimina tag #${tag.name}?") },
-                        text = { Text("Il tag verrà rimosso da tutte le note collegate. Le note non verranno eliminate.") },
+                        title = { Text(l10n(it = "Elimina tag #${tag.name}?", en = "Delete tag #${tag.name}?")) },
+                        text = {
+                            Text(
+                                l10n(
+                                    it = "Il tag verrà rimosso da tutte le note collegate. Le note non verranno eliminate.",
+                                    en = "The tag will be removed from all linked notes. Your notes will not be deleted.",
+                                ),
+                            )
+                        },
                         confirmButton = {
                             TextButton(
                                 onClick = {
@@ -1421,14 +1481,14 @@ private fun VgDocumentCard(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Default.Lock,
-                                            contentDescription = "Nota bloccata",
+                                            contentDescription = l10n(it = "Nota bloccata", en = "Locked note"),
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(22.dp),
                                         )
                                     }
                                 }
                                 Text(
-                                    text = if (lockedByNotebook) "Quaderno protetto" else "Nota protetta",
+                                    text = if (lockedByNotebook) l10n(it = "Quaderno protetto", en = "Protected notebook") else l10n(it = "Nota protetta", en = "Protected note"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1534,7 +1594,12 @@ private fun VgDocumentCard(
                                 onClick = { menu = false; onMove() },
                             )
                             DropdownMenuItem(
-                                text = { Text(if (document.isLocked) "Rimuovi blocco" else "Blocca nota") },
+                                text = {
+                                    Text(
+                                        if (document.isLocked) l10n(it = "Rimuovi blocco", en = "Remove lock")
+                                        else l10n(it = "Blocca nota", en = "Lock note"),
+                                    )
+                                },
                                 leadingIcon = { Icon(Icons.Default.Lock, null, modifier = Modifier.size(18.dp)) },
                                 onClick = { menu = false; onToggleLock() },
                             )
@@ -1750,7 +1815,8 @@ private fun queryDisplayNameWithoutExt(context: android.content.Context, uri: an
             if (c.moveToFirst()) c.getString(0) else null
         }
     }.getOrNull() ?: uri.lastPathSegment
-    return raw?.substringAfterLast('/')?.substringBeforeLast('.')?.trim()?.takeIf { it.isNotBlank() } ?: "Documento PDF"
+    return raw?.substringAfterLast('/')?.substringBeforeLast('.')?.trim()?.takeIf { it.isNotBlank() }
+        ?: l10nText(it = "Documento PDF", en = "PDF document")
 }
 
 private fun saveCustomCoverPhoto(
@@ -1931,8 +1997,15 @@ private fun TrashContent(state: HomeUiState, vm: HomeViewModel) {
         confirmDeleteTrashItem?.let { item ->
             AlertDialog(
                 onDismissRequest = { confirmDeleteTrashItem = null },
-                title = { Text("Elimina definitivamente?") },
-                text = { Text("Vuoi eliminare per sempre \"${item.title}\"? Questa azione non può essere annullata.") },
+                title = { Text(l10n(it = "Elimina definitivamente?", en = "Delete permanently?")) },
+                text = {
+                    Text(
+                        l10n(
+                            it = "Vuoi eliminare per sempre \"${item.title}\"? Questa azione non può essere annullata.",
+                            en = "Permanently delete \"${item.title}\"? This action cannot be undone.",
+                        ),
+                    )
+                },
                 confirmButton = {
                     TextButton(
                         onClick = {

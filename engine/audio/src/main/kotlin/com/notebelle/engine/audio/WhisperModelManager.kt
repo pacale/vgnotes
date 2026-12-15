@@ -2,6 +2,7 @@ package com.notebelle.engine.audio
 
 import android.content.Context
 import com.notebelle.core.model.WhisperModelOption
+import com.notebelle.core.model.l10nText
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
@@ -129,7 +130,7 @@ object WhisperModelManager {
                 progress = 0f,
                 downloadedBytes = 0L,
                 totalBytes = model.approxSizeMb * 1024L * 1024L,
-                currentFileLabel = "Connessione…",
+                currentFileLabel = l10nText(it = "Connessione…", en = "Connecting…"),
                 error = null,
             )
             try {
@@ -150,7 +151,7 @@ object WhisperModelManager {
                 }
 
                 if (!isInstalled(appCtx, model)) {
-                    error("File modello incompleti dopo il download")
+                    error(l10nText(it = "File modello incompleti dopo il download", en = "Incomplete model files after download"))
                 }
                 val installed = refreshInstalled(appCtx)
                 _state.value = _state.value.copy(
@@ -171,11 +172,11 @@ object WhisperModelManager {
                     error = null,
                     installedSizesById = installed,
                 )
-                onComplete?.invoke(false, "Download annullato")
+                onComplete?.invoke(false, l10nText(it = "Download annullato", en = "Download cancelled"))
             } catch (t: Throwable) {
                 dir.listFiles()?.filter { it.name.endsWith(".part") || it.name.endsWith(".tar.bz2") }?.forEach { it.delete() }
                 val installed = refreshInstalled(appCtx)
-                val msg = t.message ?: "Errore di rete durante il download"
+                val msg = t.message ?: l10nText(it = "Errore di rete durante il download", en = "Network error during download")
                 _state.value = _state.value.copy(
                     downloadingModelId = null,
                     progress = 0f,
@@ -195,11 +196,11 @@ object WhisperModelManager {
     ) {
         val files = model.requiredFiles.mapIndexed { i, fn ->
             val label = when {
-                fn.contains("tokens") -> "Vocabolario"
-                fn.contains("encoder") -> "Encoder audio"
-                fn.contains("decoder") -> "Decoder testo"
-                fn.contains("joiner") -> "Joiner vocale"
-                else -> "File ${i + 1}"
+                fn.contains("tokens") -> l10nText(it = "Vocabolario", en = "Vocabulary")
+                fn.contains("encoder") -> l10nText(it = "Encoder audio", en = "Audio encoder")
+                fn.contains("decoder") -> l10nText(it = "Decoder testo", en = "Text decoder")
+                fn.contains("joiner") -> l10nText(it = "Joiner vocale", en = "Speech joiner")
+                else -> l10nText(it = "File ${i + 1}", en = "File ${i + 1}")
             }
             fn to label
         }
@@ -259,7 +260,7 @@ object WhisperModelManager {
                 isCancelled = isCancelled,
                 onProgress = { read ->
                     _state.value = _state.value.copy(
-                        currentFileLabel = "Download archivio compresso",
+                        currentFileLabel = l10nText(it = "Download archivio compresso", en = "Downloading compressed archive"),
                         downloadedBytes = read,
                         totalBytes = maxOf(expectedLen, read),
                         progress = ((read.toFloat() / maxOf(expectedLen, read).toFloat()) * 0.85f).coerceIn(0f, 0.85f),
@@ -267,7 +268,7 @@ object WhisperModelManager {
                 },
             )
             _state.value = _state.value.copy(
-                currentFileLabel = "Estrazione modello…",
+                currentFileLabel = l10nText(it = "Estrazione modello…", en = "Extracting model…"),
                 progress = 0.88f,
             )
             val wanted = model.requiredFiles.toSet()
@@ -353,14 +354,14 @@ object WhisperModelManager {
             if (code in 301..308 && redirects < 8) {
                 val loc = conn.getHeaderField("Location")
                 conn.disconnect()
-                if (loc.isNullOrBlank()) error("Redirect non valido ($code)")
+                if (loc.isNullOrBlank()) error(l10nText(it = "Redirect non valido ($code)", en = "Invalid redirect ($code)"))
                 currentUrl = URL(URL(currentUrl), loc).toString()
                 redirects++
             } else if (code in 200..299) {
                 break
             } else {
                 conn.disconnect()
-                error("Download fallito (HTTP $code)")
+                error(l10nText(it = "Download fallito (HTTP $code)", en = "Download failed (HTTP $code)"))
             }
         }
         try {

@@ -27,6 +27,7 @@ import com.notebelle.core.model.StrokePoint
 import com.notebelle.core.model.Template
 import com.notebelle.core.model.TextAlignment
 import com.notebelle.core.model.VersionInfo
+import com.notebelle.core.model.l10nText
 import com.notebelle.engine.document.CanvasConverter
 import com.notebelle.engine.document.DocumentSession
 import com.notebelle.engine.document.DocumentStore
@@ -480,7 +481,7 @@ class EditorViewModel @Inject constructor(
             com.notebelle.feature.editor.audio.AudioRecordingService.completedTracks.collect { saved ->
                 if (saved.documentId == documentId) {
                     refreshAudioTracks()
-                    _userMessage.tryEmit("Registrazione salvata: ${saved.title}")
+                    _userMessage.tryEmit(l10nText("Registrazione salvata: ${saved.title}", "Recording saved: ${saved.title}"))
                     if (audioAutoTranscribeSetting) {
                         val installed = com.notebelle.engine.audio.WhisperModelManager.firstInstalledModel(
                             context,
@@ -1350,7 +1351,7 @@ class EditorViewModel @Inject constructor(
             }
         val created = orgRepo.createDocument(
             sectionId = targetSectionId,
-            title = "Nuova nota",
+            title = l10nText("Nuova nota", "New note"),
             canvasType = CanvasType.PAGED,
         )
         created.id
@@ -2269,9 +2270,9 @@ class EditorViewModel @Inject constructor(
     fun addCurrentToPenBox(): Boolean {
         val tool = _uiState.value.tool as? EditorTool.Ink ?: return false
         val label = when (tool.brush) {
-            BrushType.PEN -> "Penna"
-            BrushType.PENCIL -> "Matita"
-            BrushType.HIGHLIGHTER -> "Evidenziatore"
+            BrushType.PEN -> l10nText("Penna", "Pen")
+            BrushType.PENCIL -> l10nText("Matita", "Pencil")
+            BrushType.HIGHLIGHTER -> l10nText("Evidenziatore", "Highlighter")
             BrushType.ERASER -> "Gomma"
         }
         return saveCurrentAsPenPreset(label)
@@ -2544,7 +2545,7 @@ class EditorViewModel @Inject constructor(
             current.add(listOf(obj))
             syncCaches()
             select(obj.id)
-            _userMessage.tryEmit("Sticker incollato nella nota")
+            _userMessage.tryEmit(l10nText("Sticker incollato nella nota", "Sticker pasted into note"))
         }
     }
 
@@ -2571,7 +2572,7 @@ class EditorViewModel @Inject constructor(
                 )
             }
             _libraryItems.value = withContext(Dispatchers.IO) { libraryStore.listItems() }
-            _userMessage.tryEmit("Sticker salvato nella Libreria")
+            _userMessage.tryEmit(l10nText("Sticker salvato nella Libreria", "Sticker saved to Library"))
         }
     }
 
@@ -2658,7 +2659,12 @@ class EditorViewModel @Inject constructor(
                         )
                     }
                     viewModelScope.launch {
-                        _userMessage.tryEmit("${newObjects.size} annotazioni salvate nella nota")
+                        _userMessage.tryEmit(
+                            l10nText(
+                                "${newObjects.size} annotazioni salvate nella nota",
+                                "${newObjects.size} annotations saved to note",
+                            ),
+                        )
                     }
                     return
                 }
@@ -5288,7 +5294,11 @@ class EditorViewModel @Inject constructor(
             if (step > 0f && cy >= 0f) (cy / step).toInt() else 0
         }
         val resolvedTitle = title.trim().ifBlank {
-            if (pageIdx != null) "Pagina ${pageIdx + 1}" else "Zona (${cx.toInt()}, ${cy.toInt()})"
+            if (pageIdx != null) {
+                l10nText("Pagina ${pageIdx + 1}", "Page ${pageIdx + 1}")
+            } else {
+                l10nText("Zona (${cx.toInt()}, ${cy.toInt()})", "Area (${cx.toInt()}, ${cy.toInt()})")
+            }
         }
         val repo = bookmarkRepo
         // Fase 7A (4A): di default crea anche una bandierina segnalibro visiva cliccabile
@@ -5734,7 +5744,7 @@ class EditorViewModel @Inject constructor(
                     out += SearchHitLocation(
                         bounds = b,
                         pageNumber = pageNumberForY((b.minY + b.maxY) * 0.5f),
-                        label = "Testo",
+                        label = l10nText("Testo", "Text"),
                     )
                 }
             }
@@ -7231,7 +7241,7 @@ class EditorViewModel @Inject constructor(
         val cx = if (viewportWidthPx > 0) (viewportWidthPx * 0.5f - st.panX) / k else 120f
         val cy = if (viewportHeightPx > 0) (viewportHeightPx * 0.5f - st.panY) / k else 160f
         addTextAt(worldX = cx - 120f, worldY = cy - 20f, text = clean, boxWidth = 280f)
-        _userMessage.tryEmit("Testo inserito nella nota")
+        _userMessage.tryEmit(l10nText("Testo inserito nella nota", "Text inserted into note"))
     }
 
     fun startAudioRecording(title: String = "") {
@@ -7283,7 +7293,7 @@ class EditorViewModel @Inject constructor(
                     val target = java.io.File(dir, fileName)
                     cr.openInputStream(uri)?.use { input ->
                         target.outputStream().use { output -> input.copyTo(output, bufferSize = 64 * 1024) }
-                    } ?: error("Impossibile leggere il file audio selezionato")
+                    } ?: error(l10nText("Impossibile leggere il file audio selezionato", "Unable to read the selected audio file"))
                     if (!target.isFile || target.length() <= 0L) {
                         target.delete()
                         error("File audio vuoto")
@@ -7326,7 +7336,7 @@ class EditorViewModel @Inject constructor(
                 _userMessage.tryEmit("Audio importato: ${imported.title}")
                 onImported(imported)
             } else {
-                _userMessage.tryEmit("Impossibile importare il file audio")
+                _userMessage.tryEmit(l10nText("Impossibile importare il file audio", "Unable to import audio file"))
             }
         }
     }
@@ -7350,7 +7360,7 @@ class EditorViewModel @Inject constructor(
         val track = _audioTracks.value.firstOrNull { it.id == trackId } ?: return
         val file = store.audio.trackFile(documentId, track.fileName)
         if (!file.exists()) {
-            _userMessage.tryEmit("File audio non trovato")
+            _userMessage.tryEmit(l10nText("File audio non trovato", "Audio file not found"))
             return
         }
         if (!transcriptPanelOpenFlag) {
@@ -7460,7 +7470,7 @@ class EditorViewModel @Inject constructor(
             val updated = withContext(Dispatchers.IO) { store.audio.deleteTrack(docId, trackId) }
             orgRepo.deleteDocumentTranscriptIndex(docId, trackId)
             _audioTracks.value = updated
-            _userMessage.tryEmit("Registrazione eliminata")
+            _userMessage.tryEmit(l10nText("Registrazione eliminata", "Recording deleted"))
         }
     }
 
@@ -7549,12 +7559,15 @@ class EditorViewModel @Inject constructor(
 
     // ---- Fase 9A: AI Studio (Gemini / OpenRouter / OpenAI-compat + Vision + stato per nota) ----
 
-    enum class AiContextScope(val label: String) {
-        CURRENT_PAGE("Pagina attuale"),
-        PAGE_RANGE("Intervallo pagine"),
-        WHOLE_NOTE("Tutta la nota"),
-        TRANSCRIPT_ONLY("Trascrizione"),
-        SELECTION("Selezione"),
+    enum class AiContextScope(private val itLabel: String, private val enLabel: String) {
+        CURRENT_PAGE("Pagina attuale", "Current page"),
+        PAGE_RANGE("Intervallo pagine", "Page range"),
+        WHOLE_NOTE("Tutta la nota", "Whole note"),
+        TRANSCRIPT_ONLY("Trascrizione", "Transcript"),
+        SELECTION("Selezione", "Selection"),
+        ;
+
+        val label: String get() = l10nText(itLabel, enLabel)
     }
 
     private fun aiDocDir(docId: String = documentId): java.io.File =
@@ -7618,7 +7631,7 @@ class EditorViewModel @Inject constructor(
                 aiModelsLoadedForKey = cacheKey
                 _aiDiscoveredModels.value = list
             }.onFailure { err ->
-                _aiModelsError.value = err.message ?: "Impossibile caricare i modelli dall'API"
+                _aiModelsError.value = err.message ?: l10nText("Impossibile caricare i modelli dall'API", "Unable to load models from API")
             }
         }
     }
@@ -7681,7 +7694,7 @@ class EditorViewModel @Inject constructor(
         val existing = cur.normalizedSessions()
         val newSession = com.notebelle.core.data.ai.AiChatSession(
             id = UUID.randomUUID().toString(),
-            title = "Nuova chat",
+            title = l10nText("Nuova chat", "New chat"),
             messages = emptyList(),
             updatedAtMs = System.currentTimeMillis(),
         )
@@ -8006,9 +8019,15 @@ class EditorViewModel @Inject constructor(
             if (ctxText.isBlank() && imgBytes == null) {
                 _aiBusy.value = false
                 _aiError.value = if (!cfg.supportsVision) {
-                    "Nessun testo trovato nell'ambito scelto e il modello corrente è solo testo (Vision non attiva)."
+                    l10nText(
+                        "Nessun testo trovato nell'ambito scelto e il modello corrente è solo testo (Vision non attiva).",
+                        "No text found in the selected scope and the current model is text-only (Vision disabled).",
+                    )
                 } else {
-                    "Nessun contenuto trovato nell'ambito scelto."
+                    l10nText(
+                        "Nessun contenuto trovato nell'ambito scelto.",
+                        "No content found in the selected scope.",
+                    )
                 }
                 return@launch
             }
@@ -8024,7 +8043,7 @@ class EditorViewModel @Inject constructor(
                 _aiVisionNotice.value = out.visionSkippedNotice
                 persistAiNoteState(docId, _aiNoteState.value.copy(summary = out.text))
             }.onFailure { err ->
-                _aiError.value = err.message ?: "Errore generazione riassunto"
+                _aiError.value = err.message ?: l10nText("Errore generazione riassunto", "Error generating summary")
             }
         }
     }
@@ -8042,7 +8061,7 @@ class EditorViewModel @Inject constructor(
             val imgBytes = if (shouldCapture) captureAiVisionJpeg(scope) else null
             if (ctxText.isBlank() && imgBytes == null) {
                 _aiBusy.value = false
-                _aiError.value = "Nessun contenuto trovato nell'ambito scelto."
+                _aiError.value = l10nText("Nessun contenuto trovato nell'ambito scelto.", "No content found in the selected scope.")
                 return@launch
             }
             val res = com.notebelle.core.data.ai.AiStudioClient.generateKeyPoints(
@@ -8057,7 +8076,7 @@ class EditorViewModel @Inject constructor(
                 _aiVisionNotice.value = out.visionSkippedNotice
                 persistAiNoteState(docId, _aiNoteState.value.copy(keyPoints = out.text))
             }.onFailure { err ->
-                _aiError.value = err.message ?: "Errore generazione schema"
+                _aiError.value = err.message ?: l10nText("Errore generazione schema", "Error generating outline")
             }
         }
     }
@@ -8075,7 +8094,7 @@ class EditorViewModel @Inject constructor(
             val imgBytes = if (shouldCapture) captureAiVisionJpeg(scope) else null
             if (ctxText.isBlank() && imgBytes == null) {
                 _aiBusy.value = false
-                _aiError.value = "Nessun contenuto trovato nell'ambito scelto per generare il quiz."
+                _aiError.value = l10nText("Nessun contenuto trovato nell'ambito scelto per generare il quiz.", "No content found in the selected scope to generate a quiz.")
                 return@launch
             }
             val res = com.notebelle.core.data.ai.AiStudioClient.generateQuiz(
@@ -8091,7 +8110,7 @@ class EditorViewModel @Inject constructor(
                 _aiVisionNotice.value = notice
                 persistAiNoteState(docId, _aiNoteState.value.copy(quiz = questions))
             }.onFailure { err ->
-                _aiError.value = err.message ?: "Errore generazione quiz"
+                _aiError.value = err.message ?: l10nText("Errore generazione quiz", "Error generating quiz")
             }
         }
     }
@@ -8131,7 +8150,7 @@ class EditorViewModel @Inject constructor(
                 content = cleanQ,
                 hasImage = willSendImage,
             )
-            val resolvedTitle = if (activeSession.messages.isEmpty() || activeSession.title == "Nuova chat") {
+            val resolvedTitle = if (activeSession.messages.isEmpty() || activeSession.title == "Nuova chat" || activeSession.title == "New chat") {
                 cleanQ.lineSequence().firstOrNull()?.trim()?.take(36).orEmpty().ifBlank { "Chat" }
             } else {
                 activeSession.title
@@ -8191,7 +8210,7 @@ class EditorViewModel @Inject constructor(
                 )
             }.onFailure { err ->
                 if (err !is kotlinx.coroutines.CancellationException) {
-                    _aiError.value = err.message ?: "Errore risposta AI"
+                    _aiError.value = err.message ?: l10nText("Errore risposta AI", "AI response error")
                 }
             }
         }
@@ -8225,7 +8244,7 @@ class EditorViewModel @Inject constructor(
         current.add(listOf(obj))
         syncCaches()
         select(obj.id)
-        _userMessage.tryEmit("Testo AI inserito nella nota")
+        _userMessage.tryEmit(l10nText("Testo AI inserito nella nota", "AI text inserted into note"))
     }
 
     override fun onCleared() {

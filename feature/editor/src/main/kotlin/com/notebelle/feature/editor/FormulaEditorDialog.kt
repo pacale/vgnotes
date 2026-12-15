@@ -54,21 +54,28 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.notebelle.core.designsystem.locale.l10n
 import com.notebelle.export.LatexFormulaRenderer
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private data class LatexSnippet(
-    val label: String,
+    val labelIt: String,
     val insert: String,
     /** Offset opzionale del cursore rispetto all'inizio di [insert] (se null -> fine). */
     val cursorOffset: Int? = null,
+    val labelEn: String = labelIt,
 )
 
-private enum class LatexSnippetCategory(val title: String, val snippets: List<LatexSnippet>) {
+private enum class LatexSnippetCategory(
+    val titleIt: String,
+    val titleEn: String,
+    val snippets: List<LatexSnippet>,
+) {
     BASE(
         "Base",
+        "Basic",
         listOf(
             LatexSnippet("a/b", "\\frac{}{}", 6),
             LatexSnippet("√x", "\\sqrt{}", 6),
@@ -87,6 +94,7 @@ private enum class LatexSnippetCategory(val title: String, val snippets: List<La
     ),
     CALCULUS(
         "Calcolo",
+        "Calculus",
         listOf(
             LatexSnippet("∫", "\\int_{}^{} ", 6),
             LatexSnippet("∑", "\\sum_{i=1}^{n} ", 15),
@@ -102,6 +110,7 @@ private enum class LatexSnippetCategory(val title: String, val snippets: List<La
     ),
     GREEK(
         "Greco",
+        "Greek",
         listOf(
             LatexSnippet("α", "\\alpha "),
             LatexSnippet("β", "\\beta "),
@@ -122,9 +131,10 @@ private enum class LatexSnippetCategory(val title: String, val snippets: List<La
     ),
     MATRICES(
         "Matrici & Logica",
+        "Matrices & Logic",
         listOf(
-            LatexSnippet("Matrice 2×2", "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}"),
-            LatexSnippet("Sistema", "\\begin{cases} x & x \\ge 0 \\\\ -x & x < 0 \\end{cases}"),
+            LatexSnippet("Matrice 2×2", "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}", labelEn = "2×2 Matrix"),
+            LatexSnippet("Sistema", "\\begin{cases} x & x \\ge 0 \\\\ -x & x < 0 \\end{cases}", labelEn = "System"),
             LatexSnippet("v⃗", "\\vec{}", 5),
             LatexSnippet("û", "\\hat{}", 5),
             LatexSnippet("x̄", "\\overline{}", 10),
@@ -208,7 +218,7 @@ internal fun FormulaEditorDialog(
         modifier = Modifier.widthIn(min = 360.dp, max = 560.dp),
         title = {
             Text(
-                text = if (isEditing) "Modifica formula LaTeX" else "Nuova formula LaTeX",
+                text = if (isEditing) l10n("Modifica formula LaTeX", "Edit LaTeX formula") else l10n("Nuova formula LaTeX", "New LaTeX formula"),
                 fontWeight = FontWeight.SemiBold,
             )
         },
@@ -242,18 +252,21 @@ internal fun FormulaEditorDialog(
                         val bmp = previewBitmap
                         when {
                             tfv.text.isBlank() -> Text(
-                                text = "Anteprima live (es. \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a})",
+                                text = l10n(
+                                    "Anteprima live (es. \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a})",
+                                    "Live preview (e.g. \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a})",
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isDarkPreviewText) Color(0xFFB0B8C5) else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             bmp != null && !bmp.isRecycled -> Image(
                                 bitmap = bmp.asImageBitmap(),
-                                contentDescription = "Anteprima formula",
+                                contentDescription = l10n("Anteprima formula", "Formula preview"),
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.heightIn(max = 120.dp),
                             )
                             previewError != null -> Text(
-                                text = "Errore LaTeX: $previewError",
+                                text = l10n("Errore LaTeX: $previewError", "LaTeX error: $previewError"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error,
                             )
@@ -265,7 +278,7 @@ internal fun FormulaEditorDialog(
                 OutlinedTextField(
                     value = tfv,
                     onValueChange = { tfv = it },
-                    label = { Text("Codice LaTeX") },
+                    label = { Text(l10n("Codice LaTeX", "LaTeX code")) },
                     placeholder = { Text("\\int_0^\\infty e^{-x^2}\\,dx") },
                     textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                     minLines = 2,
@@ -286,7 +299,7 @@ internal fun FormulaEditorDialog(
                         FilterChip(
                             selected = selectedCategory == cat,
                             onClick = { selectedCategory = cat },
-                            label = { Text(cat.title, style = MaterialTheme.typography.labelMedium) },
+                            label = { Text(l10n(cat.titleIt, cat.titleEn), style = MaterialTheme.typography.labelMedium) },
                         )
                     }
                 }
@@ -307,7 +320,7 @@ internal fun FormulaEditorDialog(
                                 .clickable { insertSnippet(snippet) },
                         ) {
                             Text(
-                                text = snippet.label,
+                                text = l10n(snippet.labelIt, snippet.labelEn),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -323,7 +336,7 @@ internal fun FormulaEditorDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Dimensione", style = MaterialTheme.typography.labelMedium)
+                        Text(l10n("Dimensione", "Size"), style = MaterialTheme.typography.labelMedium)
                         Text(
                             "${fontSize.roundToInt()} pt",
                             style = MaterialTheme.typography.labelMedium,
@@ -344,7 +357,7 @@ internal fun FormulaEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Colore", style = MaterialTheme.typography.labelMedium)
+                    Text(l10n("Colore", "Color"), style = MaterialTheme.typography.labelMedium)
                     Spacer(Modifier.weight(1f))
                     FORMULA_COLOR_PALETTE.forEach { argb ->
                         val selected = colorArgb == argb
@@ -375,12 +388,12 @@ internal fun FormulaEditorDialog(
                 enabled = tfv.text.isNotBlank() && previewError == null,
                 modifier = Modifier.testTag("formula-confirm-button"),
             ) {
-                Text(if (isEditing) "Salva" else "Inserisci")
+                Text(if (isEditing) l10n("Salva", "Save") else l10n("Inserisci", "Insert"))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Annulla")
+                Text(l10n("Annulla", "Cancel"))
             }
         },
     )

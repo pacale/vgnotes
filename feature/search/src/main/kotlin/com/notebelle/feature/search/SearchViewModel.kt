@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.notebelle.core.data.OrganizationRepository
 import com.notebelle.core.data.SearchRepository
 import com.notebelle.core.model.SearchResult
+import com.notebelle.core.model.l10nText
 import com.notebelle.engine.document.DocumentStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -17,12 +18,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class SearchSourceFilter(val label: String, val ftsSource: String?) {
-    ALL("Tutto", null),
-    NOTES("Note (testo)", OrganizationRepository.SOURCE_TYPED),
-    HANDWRITING("Scrittura a mano", OrganizationRepository.SOURCE_HWR),
-    PDF("PDF", OrganizationRepository.SOURCE_OCR),
-    TRANSCRIPTS("Trascrizioni", OrganizationRepository.SOURCE_TRANSCRIPT),
+enum class SearchSourceFilter(
+    private val itLabel: String,
+    private val enLabel: String,
+    val ftsSource: String?,
+) {
+    ALL("Tutto", "All", null),
+    NOTES("Note (testo)", "Notes (text)", OrganizationRepository.SOURCE_TYPED),
+    HANDWRITING("Scrittura a mano", "Handwriting", OrganizationRepository.SOURCE_HWR),
+    PDF("PDF", "PDF", OrganizationRepository.SOURCE_OCR),
+    TRANSCRIPTS("Trascrizioni", "Transcripts", OrganizationRepository.SOURCE_TRANSCRIPT);
+
+    val label: String get() = l10nText(it = itLabel, en = enLabel)
 }
 
 data class SearchUiState(

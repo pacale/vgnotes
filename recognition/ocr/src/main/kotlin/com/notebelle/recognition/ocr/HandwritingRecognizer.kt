@@ -12,6 +12,7 @@ import com.notebelle.core.model.BrushType
 import com.notebelle.core.model.ObjectPayload
 import com.notebelle.core.model.Scene
 import com.notebelle.core.model.SceneObject
+import com.notebelle.core.model.l10nText
 import java.io.File
 import kotlin.coroutines.coroutineContext
 import kotlin.coroutines.resume
@@ -64,10 +65,11 @@ data class HwrRecognitionResult(
  */
 object HandwritingRecognizer {
 
-    val SUPPORTED_LANGUAGES: List<HwrLanguageOption> = listOf(
-        HwrLanguageOption(tag = "it-IT", label = "Italiano", approxSizeLabel = "~20 MB"),
-        HwrLanguageOption(tag = "en-US", label = "Inglese", approxSizeLabel = "~20 MB"),
-    )
+    val SUPPORTED_LANGUAGES: List<HwrLanguageOption>
+        get() = listOf(
+            HwrLanguageOption(tag = "it-IT", label = l10nText(it = "Italiano", en = "Italian"), approxSizeLabel = "~20 MB"),
+            HwrLanguageOption(tag = "en-US", label = l10nText(it = "Inglese", en = "English"), approxSizeLabel = "~20 MB"),
+        )
 
     private val _state = MutableStateFlow(HwrModelsState())
     val state: StateFlow<HwrModelsState> = _state.asStateFlow()
@@ -122,7 +124,7 @@ object HandwritingRecognizer {
 
     suspend fun downloadLanguage(langTag: String): Boolean {
         val model = modelFor(langTag) ?: run {
-            _state.update { it.copy(error = "Lingua non supportata: $langTag") }
+            _state.update { it.copy(error = l10nText(it = "Lingua non supportata: $langTag", en = "Unsupported language: $langTag")) }
             return false
         }
         cancelledTags.remove(langTag)
@@ -156,7 +158,10 @@ object HandwritingRecognizer {
             _state.update {
                 it.copy(
                     downloadingTag = null,
-                    error = "Download scaduto: verifica la connessione di rete e riprova",
+                    error = l10nText(
+                        it = "Download scaduto: verifica la connessione di rete e riprova",
+                        en = "Download timed out: check your network connection and try again",
+                    ),
                 )
             }
             false
@@ -169,7 +174,10 @@ object HandwritingRecognizer {
             _state.update {
                 it.copy(
                     downloadingTag = null,
-                    error = err.message ?: "Impossibile scaricare il pacchetto lingua",
+                    error = err.message ?: l10nText(
+                        it = "Impossibile scaricare il pacchetto lingua",
+                        en = "Unable to download language pack",
+                    ),
                 )
             }
             false
