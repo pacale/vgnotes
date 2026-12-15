@@ -114,7 +114,7 @@ class AiStudioClientTest {
         val ds = models.first { it.id == "deepseek/deepseek-r1:free" }
         assertTrue(ds.isFree)
         assertFalse(ds.supportsVision)
-        assertEquals("Gratis", ds.priceLabel)
+        assertEquals(com.notebelle.core.model.l10nText("Gratis", "Free"), ds.priceLabel)
         assertEquals(64000, ds.contextLength)
 
         val gpt = models.first { it.id == "openai/gpt-4o-mini" }
@@ -179,7 +179,8 @@ class AiStudioClientTest {
         assertEquals(2, ollama.size)
         assertTrue(ollama.first { it.id == "qwen2.5vl:7b" }.supportsVision)
         assertFalse(ollama.first { it.id == "qwen2.5:14b" }.supportsVision)
-        assertTrue(ollama.all { it.isFree && it.priceLabel == "Locale" })
+        val expectedLocal = com.notebelle.core.model.l10nText("Locale", "Local")
+        assertTrue(ollama.all { it.isFree && it.priceLabel == expectedLocal })
     }
 
     @Test
@@ -190,7 +191,11 @@ class AiStudioClientTest {
         assertEquals("https://duck.ai", AiWebServicePref.CUSTOM.resolvedUrl(" https://duck.ai "))
         assertEquals(AiResponseStyle.EXAM_SCHEMA, AiResponseStyle.fromId("exam_schema"))
         assertEquals(AiResponseStyle.BALANCED, AiResponseStyle.fromId("nope"))
-        assertTrue(AiResponseStyle.EXAM_SCHEMA.promptDirective.contains("schema", ignoreCase = true))
+        val directive = AiResponseStyle.EXAM_SCHEMA.promptDirective
+        assertTrue(
+            directive.contains("schema", ignoreCase = true) ||
+                directive.contains("outline", ignoreCase = true),
+        )
 
         val legacyState = AiNoteStudioState(
             chatMessages = listOf(AiChatMessage("user", "Spiega mutex")),

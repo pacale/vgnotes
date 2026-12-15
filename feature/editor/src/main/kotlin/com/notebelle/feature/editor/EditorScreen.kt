@@ -1394,13 +1394,16 @@ private fun CanvasArea(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "Trascina per ritagliare lo Sticker",
+                        text = com.notebelle.core.designsystem.locale.l10n(
+                            "Trascina per ritagliare lo Sticker",
+                            "Drag to crop Sticker",
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     TextButton(onClick = { vm.setCropStickerMode(false) }) {
-                        Text("Annulla")
+                        Text(com.notebelle.core.designsystem.locale.l10n("Annulla", "Cancel"))
                     }
                 }
             }
@@ -1411,6 +1414,30 @@ private fun CanvasArea(
             InlineTextEditor(ed, state, density, topOverlayDp, vm, onEditingText)
         }
         if (!state.focusMode && !state.presentationMode) {
+            val pageDisplay = remember(
+                state.canvasType,
+                state.pageCount,
+                state.panX,
+                state.panY,
+                state.zoom,
+                state.viewportWidthPx,
+                state.viewportHeightPx,
+                state.pageLayoutMode,
+                state.gridColumns,
+                state.renderObjects,
+            ) {
+                vm.currentPageDisplay()
+            }
+            val zoomPct = (state.zoom * 100).toInt()
+            val statusLabel = if (pageDisplay != null) {
+                val (curPage, totalPages) = pageDisplay
+                com.notebelle.core.designsystem.locale.l10n(
+                    "Pag. $curPage / $totalPages · $zoomPct%",
+                    "Page $curPage / $totalPages · $zoomPct%",
+                )
+            } else {
+                "$zoomPct%"
+            }
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
@@ -1420,7 +1447,7 @@ private fun CanvasArea(
                     .padding(top = topOverlayDp + 10.dp, end = 12.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.editor_status, state.strokeCount, (state.zoom * 100).toInt()),
+                    text = statusLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier

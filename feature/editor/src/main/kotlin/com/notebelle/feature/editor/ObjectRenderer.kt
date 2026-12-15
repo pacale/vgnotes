@@ -42,6 +42,7 @@ internal interface PdfPageSource {
     fun load(assetId: String, pageIndex: Int, worldWidth: Float, scalePxPerWorld: Float): Bitmap?
     // Ultima bitmap cached per la pagina a QUALSIASI bucket (transienti zoom/pan).
     fun peekAny(assetId: String, pageIndex: Int): Bitmap?
+    fun prefetchAround(assetId: String, pageIndex: Int, worldWidth: Float, scalePxPerWorld: Float) {}
 }
 
 internal class ObjectRenderer(
@@ -194,40 +195,72 @@ internal class ObjectRenderer(
     ) {
         val src = pdfSource
         val bitmap = if (Looper.myLooper() == Looper.getMainLooper()) {
-            // Durante zoom/pan il bucket di scala cambia a ogni frame: un peek al
-            // bucket corrente mancherebbe → placeholder grigio = flicker. Uso l'ultima
-            // bitmap cached (scala stale) scalata finché il settle rigenera nitido.
-            src?.peek(payload.assetId, payload.pageIndex, scale)
-                ?: src?.peekAny(payload.assetId, payload.pageIndex)
-                ?: run {
-                    if (src != null) schedulePdfRender(payload, scale)
-                    null
-                }
+            // Durante zoom/pan il bucket di scala cambia a ogni frame: usa prima il
+            // bucket esatto, poi l'ultima bitmap cached (scala stale) senza mai mostrare
+            // flash di colore; intanto precarica le pagine adiacenti in background.
+            val exact = src?.peek(payload.assetId, payload.pageIndex, scale)?.takeIf { !it.isRecycled }
+            if (exact != null) {
+                schedulePdfPrefetch(payload, scale)
+                exact
+            } else {
+                val fallback = src?.peekAny(payload.assetId, payload.pageIndex)?.takeIf { !it.isRecycled }
+                if (src != null) schedulePdfRender(payload, scale)
+                fallback
+            }
         } else {
-            src?.peek(payload.assetId, payload.pageIndex, scale)
-                ?: src?.load(payload.assetId, payload.pageIndex, payload.width, scale)
+            val loaded = src?.peek(payload.assetId, payload.pageIndex, scale)?.takeIf { !it.isRecycled }
+                ?: src?.load(payload.assetId, payload.pageIndex, payload.width, scale)?.takeIf { !it.isRecycled }
+            if (loaded != null) schedulePdfPrefetch(payload, scale)
+            loaded
         }
         if (bitmap == null || bitmap.isRecycled) {
+            // Fondo bianco opaco identico alla carta del PDF (evita flash grigi/scuri o
+            // righe della carta sottostante mentre la pagina viene decodificata off-main).
             val placeholderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0x22888888
+                color = android.graphics.Color.WHITE
                 style = Paint.Style.FILL
             }
             canvas.drawRect(0f, 0f, payload.width, payload.height, placeholderPaint)
             return
         }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        canvas.drawBitmap(bitmap, null, RectF(0f, 0f, payload.width, payload.height), paint)
+        if (!bitmap.isRecycled) {
+            canvas.drawBitmap(bitmap, null, RectF(0f, 0f, payload.width, payload.height), paint)
+        }
     }
 
     private fun schedulePdfRender(payload: ObjectPayload.PdfPagePayload, scale: Float) {
+        if (disposed) return
         val key = "${payload.assetId}:${payload.pageIndex}"
         synchronized(inFlightAssets) {
             if (!inFlightAssets.add(key)) return
         }
         ioScope.launch {
             try {
-                pdfSource?.load(payload.assetId, payload.pageIndex, payload.width, scale)
-                withContext(Dispatchers.Main) { onAssetReady() }
+                val bmp = pdfSource?.load(payload.assetId, payload.pageIndex, payload.width, scale)
+                if (bmp != null && !disposed) {
+                    withContext(Dispatchers.Main) { onAssetReady() }
+                }
+                if (!disposed) {
+                    pdfSource?.prefetchAround(payload.assetId, payload.pageIndex, payload.width, scale)
+                }
+            } finally {
+                synchronized(inFlightAssets) { inFlightAssets.remove(key) }
+            }
+        }
+    }
+
+    private fun schedulePdfPrefetch(payload: ObjectPayload.PdfPagePayload, scale: Float) {
+        if (disposed) return
+        val key = "prefetch:${payload.assetId}:${payload.pageIndex}"
+        synchronized(inFlightAssets) {
+            if (!inFlightAssets.add(key)) return
+        }
+        ioScope.launch {
+            try {
+                if (!disposed) {
+                    pdfSource?.prefetchAround(payload.assetId, payload.pageIndex, payload.width, scale)
+                }
             } finally {
                 synchronized(inFlightAssets) { inFlightAssets.remove(key) }
             }

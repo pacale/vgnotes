@@ -87,6 +87,7 @@ private data class ObjectCacheKey(
     val panY: Float,
     val objectErasePreview: Set<String>,
     val darkPaper: Boolean,
+    val assetVersion: Int,
 )
 
 private data class PendingPatternStroke(
@@ -287,10 +288,14 @@ internal fun InkCanvas(
     val context = androidx.compose.ui.platform.LocalContext.current
     val inkRenderer = remember { InkRenderer(context.applicationContext.resources).apply { preloadTextures() } }
     var cacheVersion by remember { mutableIntStateOf(0) }
+    var assetVersion by remember { mutableIntStateOf(0) }
     val objectRenderer = remember {
         ObjectRenderer(
             assetFile = { assetId -> vm.assetFile(assetId) },
-            onAssetReady = { cacheVersion++ },
+            onAssetReady = {
+                assetVersion++
+                cacheVersion++
+            },
             pdfSource = vm.pdfSource,
         )
     }
@@ -622,6 +627,7 @@ internal fun InkCanvas(
                 panY = currentState.panY,
                 objectErasePreview = objErase,
                 darkPaper = currentState.paperColor == com.notebelle.core.model.PaperColor.DARK,
+                assetVersion = assetVersion,
             ) to viewportSize
         }.conflate().collect { (_, size) ->
             if (size.width == 0 || size.height == 0) return@collect
@@ -745,6 +751,7 @@ internal fun InkCanvas(
             }
 
             val isDarkPaper = latest.paperColor == com.notebelle.core.model.PaperColor.DARK
+            val snapAssetVersion = assetVersion
             val needsRegen = objectCache.bitmap == null ||
                 latest.renderObjects != objectCache.objectsRef ||
                 hasPreview != objectCache.previewActive ||
@@ -752,6 +759,7 @@ internal fun InkCanvas(
                 latestPreviewSel != objectCache.selection ||
                 latestObjErase != objectCache.erasePreview ||
                 isDarkPaper != objectCache.darkPaper ||
+                snapAssetVersion != objectCache.assetVersion ||
                 latest.zoom != objectCache.zoom ||
                 objectCache.width != curViewportSize.width ||
                 objectCache.height != curViewportSize.height ||
@@ -805,6 +813,7 @@ internal fun InkCanvas(
                 objectCache.selection = snapPreviewSel
                 objectCache.erasePreview = snapObjErase
                 objectCache.darkPaper = snapDarkPaper
+                objectCache.assetVersion = snapAssetVersion
                 cacheVersion++
             } catch (ce: kotlinx.coroutines.CancellationException) {
                 producedObj?.takeIf { !it.isRecycled }?.recycle()

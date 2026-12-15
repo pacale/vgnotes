@@ -1382,9 +1382,69 @@ class EditorViewModel @Inject constructor(
 
     fun currentPageDisplay(): Pair<Int, Int>? {
         val st = _uiState.value
-        if (st.canvasType == CanvasType.INFINITE || st.pageCount <= 0) return null
-        val cur = (currentExportPageIndex() + 1).coerceIn(1, st.pageCount)
-        return cur to st.pageCount
+        val (cx, cy) = currentViewportWorldCenter()
+        if (st.canvasType != CanvasType.INFINITE && st.pageCount > 0) {
+            val setup = st.pageSetup ?: com.notebelle.core.model.PageSetup()
+            val columns = if (st.gridColumns > 0) st.gridColumns
+                else PageLayout.gridColumns(st.viewportWidthPx, 1f, screenDensity, setup)
+            var bestIdx = 0
+            var bestDist = Float.POSITIVE_INFINITY
+            for (i in 0 until st.pageCount) {
+                val rect = PageLayout.pageRect(st.pageLayoutMode, setup, i, columns)
+                if (rect.contains(cx, cy)) {
+                    return (i + 1) to st.pageCount
+                }
+                val dx = when {
+                    cx < rect.minX -> rect.minX - cx
+                    cx > rect.maxX -> cx - rect.maxX
+                    else -> 0f
+                }
+                val dy = when {
+                    cy < rect.minY -> rect.minY - cy
+                    cy > rect.maxY -> cy - rect.maxY
+                    else -> 0f
+                }
+                val d = dx * dx + dy * dy
+                if (d < bestDist) {
+                    bestDist = d
+                    bestIdx = i
+                }
+            }
+            return (bestIdx + 1).coerceIn(1, st.pageCount) to st.pageCount
+        }
+        // Tela infinita con PDF importato: mostra comunque pagina corrente / totale PDF.
+        val pdfPages = st.renderObjects
+            .filter { !it.hidden && it.payload is ObjectPayload.PdfPagePayload }
+            .sortedWith(compareBy<SceneObject> { it.transform.ty }.thenBy { it.transform.tx })
+        if (pdfPages.isEmpty()) return null
+        var bestIdx = 0
+        var bestDist = Float.POSITIVE_INFINITY
+        pdfPages.forEachIndexed { idx, obj ->
+            val p = obj.payload as ObjectPayload.PdfPagePayload
+            val minX = obj.transform.tx
+            val minY = obj.transform.ty
+            val maxX = minX + p.width
+            val maxY = minY + p.height
+            if (cx in minX..maxX && cy in minY..maxY) {
+                return (idx + 1) to pdfPages.size
+            }
+            val dy = when {
+                cy < minY -> minY - cy
+                cy > maxY -> cy - maxY
+                else -> 0f
+            }
+            val dx = when {
+                cx < minX -> minX - cx
+                cx > maxX -> cx - maxX
+                else -> 0f
+            }
+            val d = dx * dx + dy * dy
+            if (d < bestDist) {
+                bestDist = d
+                bestIdx = idx
+            }
+        }
+        return (bestIdx + 1) to pdfPages.size
     }
 
     private fun renderPreviewBitmap(scene: Scene): Bitmap? {
@@ -4110,6 +4170,13 @@ class EditorViewModel @Inject constructor(
 
         override fun peekAny(assetId: String, pageIndex: Int): android.graphics.Bitmap? =
             pdfCache.peekAny(assetId, pageIndex)
+
+        override fun prefetchAround(assetId: String, pageIndex: Int, worldWidth: Float, scalePxPerWorld: Float) {
+            val file = store.assets.file(documentId, assetId)
+            if (!file.exists()) return
+            val count = pdfManager.handle(assetId, file)?.pageCount ?: return
+            pdfCache.prefetch(assetId, file, pageIndex, count, worldWidth, scalePxPerWorld)
+        }
     }
 
     // ---- M4b: testo in ricerca, link, import annotazioni ---------------------

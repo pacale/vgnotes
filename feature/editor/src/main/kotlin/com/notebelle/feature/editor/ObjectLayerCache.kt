@@ -35,6 +35,7 @@ internal class ObjectLayerCache {
     var selection: Set<String> = emptySet()
     var erasePreview: Set<String> = emptySet()
     var darkPaper = false
+    var assetVersion = 0
     var rendering = false
 
     fun commitBitmap(next: Bitmap): Bitmap? {
@@ -78,7 +79,7 @@ internal class ObjectLayerCache {
     }
 
     companion object {
-        const val MARGIN_PX = 256
+        const val MARGIN_PX = 320
 
         fun renderLayer(
             objects: List<SceneObject>,

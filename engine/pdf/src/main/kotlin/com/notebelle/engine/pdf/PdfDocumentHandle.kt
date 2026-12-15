@@ -329,8 +329,9 @@ class PdfDocumentHandle private constructor(
 
     companion object {
         private const val MAX_RENDER_EDGE_PX = 2560
-        // ~16 MB per pagina (ARGB_8888 = 4 byte/px): evita OOM e crash HWUI su zoom estremi
-        private const val MAX_RENDER_PIXELS = 4_200_000L
+        // ~12 MB per pagina (ARGB_8888 = 4 byte/px): nitido su tablet (~1450x2060)
+        // e permette alla cache LRU di tenere 6-10 pagine contemporaneamente senza eviction/flicker.
+        private const val MAX_RENDER_PIXELS = 3_000_000L
 
         fun open(file: File): PdfDocumentHandle {
             val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)

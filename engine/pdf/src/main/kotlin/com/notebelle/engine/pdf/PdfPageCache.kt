@@ -34,30 +34,54 @@ class PdfPageCache(
         override fun entryRemoved(evicted: Boolean, key: String, oldValue: Bitmap, newValue: Bitmap?) {
             if (oldValue !== newValue) {
                 val pageKey = key.substringBeforeLast(":")
-                if (!evicted && latest[pageKey] === oldValue) latest.remove(pageKey)
-                scheduleRecycle(
-                    bitmap = oldValue,
-                    delayMs = if (evicted) 2000L else 200L,
-                    pageKeyToRemove = if (evicted) pageKey else null,
-                )
+                if (!evicted) {
+                    latest.remove(pageKey, oldValue)
+                    scheduleRecycle(bitmap = oldValue, detachDelayMs = 0L, recycleGraceMs = 500L)
+                } else {
+                    // Mantiene `oldValue` in `latest` per 1.5s durante scroll avanti/indietro,
+                    // poi lo scollega PRIMA di riciclarlo (1s dopo) così nessun thread può
+                    // mai iniziare un draw su una bitmap in corso di recycle.
+                    scheduleRecycle(
+                        bitmap = oldValue,
+                        detachDelayMs = 1500L,
+                        recycleGraceMs = 1000L,
+                        pageKeyToRemove = pageKey,
+                    )
+                }
             }
         }
     }
 
-    private fun scheduleRecycle(bitmap: Bitmap, delayMs: Long = 200L, pageKeyToRemove: String? = null) {
+    private fun scheduleRecycle(
+        bitmap: Bitmap,
+        detachDelayMs: Long = 0L,
+        recycleGraceMs: Long = 500L,
+        pageKeyToRemove: String? = null,
+    ) {
         if (bitmap.isRecycled) return
-        if (delayMs <= 0L) {
+        if (detachDelayMs <= 0L && recycleGraceMs <= 0L) {
+            if (pageKeyToRemove != null) latest.remove(pageKeyToRemove, bitmap)
             pendingRecycle.remove(bitmap)
             if (!bitmap.isRecycled) bitmap.recycle()
-            if (pageKeyToRemove != null && latest[pageKeyToRemove] === bitmap) latest.remove(pageKeyToRemove)
             return
         }
         pendingRecycle.add(bitmap)
-        recycleHandler.postDelayed({
+        val doRecycle = {
             pendingRecycle.remove(bitmap)
-            if (!bitmap.isRecycled) bitmap.recycle()
-            if (pageKeyToRemove != null && latest[pageKeyToRemove] === bitmap) latest.remove(pageKeyToRemove)
-        }, delayMs)
+            val stillInLatest = pageKeyToRemove != null && latest[pageKeyToRemove] === bitmap
+            if (!stillInLatest && !bitmap.isRecycled) {
+                bitmap.recycle()
+            }
+        }
+        if (detachDelayMs > 0L) {
+            recycleHandler.postDelayed({
+                if (pageKeyToRemove != null) latest.remove(pageKeyToRemove, bitmap)
+                recycleHandler.postDelayed(doRecycle, recycleGraceMs)
+            }, detachDelayMs)
+        } else {
+            if (pageKeyToRemove != null) latest.remove(pageKeyToRemove, bitmap)
+            recycleHandler.postDelayed(doRecycle, recycleGraceMs)
+        }
     }
 
     private fun bucket(scalePxPerWorld: Float): Int =
@@ -90,10 +114,11 @@ class PdfPageCache(
         return bitmap
     }
 
-    // Prefetch ±1 pagina alla scala corrente (best-effort, off-main).
+    // Prefetch ±2 pagine (dalle più vicine alle più lontane) alla scala corrente (best-effort, off-main).
     fun prefetch(assetId: String, file: java.io.File, centerPage: Int, pageCount: Int, worldWidth: Float, scalePxPerWorld: Float) {
-        for (p in (centerPage - 1)..(centerPage + 1)) {
-            if (p < 0 || p >= pageCount || p == centerPage) continue
+        val order = intArrayOf(centerPage + 1, centerPage - 1, centerPage + 2, centerPage - 2)
+        for (p in order) {
+            if (p < 0 || p >= pageCount) continue
             if (peek(assetId, p, scalePxPerWorld) != null) continue
             runCatching { load(assetId, file, p, worldWidth, scalePxPerWorld) }
         }
@@ -102,7 +127,7 @@ class PdfPageCache(
     fun evictAsset(assetId: String) {
         cache.snapshot().keys.filter { it.startsWith("$assetId:") }.forEach { cache.remove(it) }
         latest.entries.filter { it.key.startsWith("$assetId:") }.forEach { (k, bmp) ->
-            if (latest.remove(k, bmp)) scheduleRecycle(bmp, delayMs = 200L)
+            if (latest.remove(k, bmp)) scheduleRecycle(bmp, detachDelayMs = 0L, recycleGraceMs = 400L)
         }
     }
 
@@ -118,7 +143,7 @@ class PdfPageCache(
             pendingRecycle.clear()
             remaining.forEach { if (!it.isRecycled) it.recycle() }
         } else {
-            remaining.forEach { scheduleRecycle(it, delayMs = graceMs) }
+            remaining.forEach { scheduleRecycle(it, detachDelayMs = 0L, recycleGraceMs = graceMs) }
         }
     }
 
@@ -129,8 +154,9 @@ class PdfPageCache(
 
         fun adaptiveMaxBytes(): Long {
             val maxHeap = Runtime.getRuntime().maxMemory()
-            // Tablet 4 GB (heap tipico 256 MB) → 20 MB; tablet 6–12 GB (heap >= 512 MB) → 32 MB
-            return if (maxHeap in 1L..320L * 1024 * 1024) 20L * 1024 * 1024 else 32L * 1024 * 1024
+            // Tablet 4 GB (heap tipico 256 MB) → 48 MB; tablet 6–12 GB (heap >= 512 MB) → 80 MB
+            // Così la cache tiene 6–10 pagine PDF intere contemporaneamente evitando eviction durante lo scroll.
+            return if (maxHeap in 1L..320L * 1024 * 1024) 48L * 1024 * 1024 else 80L * 1024 * 1024
         }
     }
 }
