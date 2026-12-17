@@ -15,7 +15,7 @@ const IT = {
   hero_h1: "App di appunti per tablet Android",
   hero_lead: "Very Good Notes per tablet Android 13+: inchiostro a bassa latenza, annotazione PDF, audio sincronizzato e backup cifrati offline. Libera sotto GNU GPLv3, 58,9 MB.",
   hero_secondary: "Vedi codice sorgente",
-  hero_proof: "v1.0.0-beta.3 · tablet arm64-v8a · Zero telemetria, nessun account.",
+  hero_proof: "v1.0.0-beta.4 · tablet arm64-v8a · Zero telemetria, nessun account.",
   screens_h2: "Libreria quaderni e doppio foglio affiancato",
   screens_lead: "Organizza quaderni a pagine, tele infinite, cartelle e tag con anteprime dal vivo. Apri due documenti affiancati in Split Screen mentre la Pen Box flottante si adatta automaticamente.",
   screens_link: "Scarica sul tuo tablet",

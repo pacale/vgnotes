@@ -1,18 +1,33 @@
 package com.notebelle.feature.editor
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.Message
+import android.provider.MediaStore
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import java.io.File
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -115,6 +130,23 @@ private fun quickChatPrompts(): List<String> = listOf(
     l10n("Collega i concetti", "Connect concepts"),
 )
 
+internal interface AiWebViewHost {
+    fun onProgress(progress: Int)
+    fun onCanGoBackChange(canGoBack: Boolean)
+    fun onPermissionRequest(request: PermissionRequest)
+    fun onPermissionRequestCanceled(request: PermissionRequest)
+    fun onShowFileChooser(
+        filePathCallback: ValueCallback<Array<Uri>>,
+        fileChooserParams: WebChromeClient.FileChooserParams?,
+    ): Boolean
+    fun onDownload(
+        url: String,
+        userAgent: String?,
+        contentDisposition: String?,
+        mimeType: String?,
+    )
+}
+
 /**
  * Mantiene vive in memoria le istanze WebView per tutta la permanenza nella nota corrente:
  * - Nascondere/ridurre la Chat stacca la WebView dal contenitore SENZA chiamare `destroy()`.
@@ -124,6 +156,17 @@ private fun quickChatPrompts(): List<String> = listOf(
 internal class AiWebViewSessionCache {
     private val views = LinkedHashMap<String, WebView>()
     private val loadedUrls = HashMap<String, String>()
+    private val hosts = HashMap<String, AiWebViewHost>()
+
+    fun bindHost(key: String, host: AiWebViewHost) {
+        hosts[key] = host
+    }
+
+    fun unbindHost(key: String, host: AiWebViewHost) {
+        if (hosts[key] === host) {
+            hosts.remove(key)
+        }
+    }
 
     private fun sanitizeWebUrl(raw: String): String {
         val trimmed = raw.trim()
@@ -145,8 +188,6 @@ internal class AiWebViewSessionCache {
         context: Context,
         key: String,
         url: String,
-        onProgress: (Int) -> Unit,
-        onCanGoBackChange: (Boolean) -> Unit,
     ): WebView? {
         val safeUrl = sanitizeWebUrl(url)
         val existing = views[key]
@@ -156,7 +197,7 @@ internal class AiWebViewSessionCache {
                 loadedUrls[key] = safeUrl
                 existing.loadUrl(safeUrl)
             }
-            onCanGoBackChange(existing.canGoBack())
+            hosts[key]?.onCanGoBackChange(existing.canGoBack())
             return existing
         }
 
@@ -168,6 +209,8 @@ internal class AiWebViewSessionCache {
                 )
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                settings.databaseEnabled = true
+                settings.mediaPlaybackRequiresUserGesture = false
                 settings.allowFileAccess = false
                 settings.allowContentAccess = false
                 settings.javaScriptCanOpenWindowsAutomatically = true
@@ -183,9 +226,13 @@ internal class AiWebViewSessionCache {
                     cm.setAcceptThirdPartyCookies(this, true)
                 }
 
+                setDownloadListener { downloadUrl, userAgent, contentDisposition, mimetype, _ ->
+                    hosts[key]?.onDownload(downloadUrl, userAgent, contentDisposition, mimetype)
+                }
+
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, pageUrl: String?) {
-                        onCanGoBackChange(view?.canGoBack() == true)
+                        hosts[key]?.onCanGoBackChange(view?.canGoBack() == true)
                         runCatching { CookieManager.getInstance().flush() }
                     }
 
@@ -197,7 +244,37 @@ internal class AiWebViewSessionCache {
 
                 webChromeClient = object : WebChromeClient() {
                     override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                        onProgress(newProgress)
+                        hosts[key]?.onProgress(newProgress)
+                    }
+
+                    override fun onPermissionRequest(request: PermissionRequest?) {
+                        if (request == null) return
+                        val originStr = request.origin?.toString().orEmpty()
+                        if (sanitizeWebUrl(originStr).isBlank()) {
+                            request.deny()
+                            return
+                        }
+                        val activeHost = hosts[key]
+                        if (activeHost != null) {
+                            activeHost.onPermissionRequest(request)
+                        } else {
+                            request.deny()
+                        }
+                    }
+
+                    override fun onPermissionRequestCanceled(request: PermissionRequest?) {
+                        if (request != null) {
+                            hosts[key]?.onPermissionRequestCanceled(request)
+                        }
+                    }
+
+                    override fun onShowFileChooser(
+                        webView: WebView?,
+                        filePathCallback: ValueCallback<Array<Uri>>?,
+                        fileChooserParams: FileChooserParams?,
+                    ): Boolean {
+                        if (filePathCallback == null) return false
+                        return hosts[key]?.onShowFileChooser(filePathCallback, fileChooserParams) ?: false
                     }
 
                     override fun onCreateWindow(
@@ -258,6 +335,7 @@ internal class AiWebViewSessionCache {
 
     fun destroyAll() {
         runCatching { CookieManager.getInstance().flush() }
+        hosts.clear()
         views.values.forEach { wv ->
             runCatching { (wv.parent as? ViewGroup)?.removeView(wv) }
             runCatching { wv.destroy() }
@@ -1099,6 +1177,38 @@ private fun ApiMultiSessionChatPane(
     }
 }
 
+private class WebAiInteractionBridge {
+    var pendingFileCallback: ValueCallback<Array<Uri>>? = null
+    var pendingCameraUri: Uri? = null
+    var pendingCameraFile: File? = null
+    var pendingPermissionRequest: PermissionRequest? = null
+
+    fun clearPendingFileChooser() {
+        pendingFileCallback?.onReceiveValue(null)
+        pendingFileCallback = null
+        cleanupEmptyCameraFile()
+        pendingCameraUri = null
+        pendingCameraFile = null
+    }
+
+    fun cleanupEmptyCameraFile() {
+        val f = pendingCameraFile
+        if (f != null && f.exists() && f.length() == 0L) {
+            runCatching { f.delete() }
+        }
+    }
+
+    fun clearPendingPermission() {
+        runCatching { pendingPermissionRequest?.deny() }
+        pendingPermissionRequest = null
+    }
+
+    fun clearAll() {
+        clearPendingFileChooser()
+        clearPendingPermission()
+    }
+}
+
 @Composable
 private fun PersistentWebAiChatPane(
     service: AiWebServicePref,
@@ -1114,10 +1224,208 @@ private fun PersistentWebAiChatPane(
     val appInstalled = remember(service) { isNativeAiAppInstalled(context, service) }
     var canGoBack by remember(service.id) { mutableStateOf(webViewCache.peek(service.id)?.canGoBack() == true) }
     var loadProgress by remember(service.id) { mutableIntStateOf(0) }
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
+    val bridge = remember(service.id) { WebAiInteractionBridge() }
+
+    val audioPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        val pending = bridge.pendingPermissionRequest
+        bridge.pendingPermissionRequest = null
+        if (pending == null) return@rememberLauncherForActivityResult
+        if (granted) {
+            runCatching { pending.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) }
+        } else {
+            runCatching { pending.deny() }
+            Toast.makeText(
+                context,
+                l10nText(
+                    "Permesso microfono necessario per usare la voce nella chat AI.",
+                    "Microphone permission is required for voice input in AI chat.",
+                ),
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
+
+    val fileChooserLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val callback = bridge.pendingFileCallback
+        val cameraUri = bridge.pendingCameraUri
+        val cameraFile = bridge.pendingCameraFile
+        bridge.pendingFileCallback = null
+        bridge.pendingCameraUri = null
+        bridge.pendingCameraFile = null
+        if (callback == null) {
+            if (cameraFile != null && cameraFile.exists() && cameraFile.length() == 0L) {
+                runCatching { cameraFile.delete() }
+            }
+            return@rememberLauncherForActivityResult
+        }
+        val uris = if (result.resultCode == Activity.RESULT_OK) {
+            AiWebFileChooserHelper.extractResultUris(result.data, cameraUri, cameraFile)
+        } else {
+            null
+        }
+        if (uris == null || uris.none { it == cameraUri }) {
+            if (cameraFile != null && cameraFile.exists() && cameraFile.length() == 0L) {
+                runCatching { cameraFile.delete() }
+            }
+        }
+        runCatching { callback.onReceiveValue(uris) }
+    }
+
+    val webHost = remember(service.id, context, audioPermissionLauncher, fileChooserLauncher) {
+        object : AiWebViewHost {
+            override fun onProgress(progress: Int) {
+                loadProgress = progress
+            }
+
+            override fun onCanGoBackChange(canGoBackValue: Boolean) {
+                canGoBack = canGoBackValue
+            }
+
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val handle = Runnable {
+                    val requested = request.resources ?: emptyArray()
+                    val wantsAudio = PermissionRequest.RESOURCE_AUDIO_CAPTURE in requested
+                    val wantsVideo = PermissionRequest.RESOURCE_VIDEO_CAPTURE in requested
+                    if (!wantsAudio) {
+                        runCatching { request.deny() }
+                        if (wantsVideo) {
+                            Toast.makeText(
+                                context,
+                                l10nText(
+                                    "Per il video in diretta usa \"Apri app ↗\". Puoi comunque allegare foto con +.",
+                                    "For live video use \"Open app ↗\". You can still attach photos with +.",
+                                ),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                        return@Runnable
+                    }
+                    val hasMic = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.RECORD_AUDIO,
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (hasMic) {
+                        runCatching { request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) }
+                    } else {
+                        bridge.clearPendingPermission()
+                        bridge.pendingPermissionRequest = request
+                        runCatching {
+                            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                        }.onFailure {
+                            bridge.clearPendingPermission()
+                        }
+                    }
+                }
+                if (Looper.myLooper() == Looper.getMainLooper()) handle.run() else mainHandler.post(handle)
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                if (bridge.pendingPermissionRequest == request) {
+                    bridge.pendingPermissionRequest = null
+                }
+            }
+
+            override fun onShowFileChooser(
+                filePathCallback: ValueCallback<Array<Uri>>,
+                fileChooserParams: WebChromeClient.FileChooserParams?,
+            ): Boolean {
+                bridge.clearPendingFileChooser()
+                bridge.pendingFileCallback = filePathCallback
+
+                val filter = AiWebFileChooserHelper.resolveMimeTypes(fileChooserParams?.acceptTypes)
+                val allowMultiple = fileChooserParams?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
+
+                val docIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = filter.primaryType
+                    if (filter.extraMimeTypes.isNotEmpty()) {
+                        putExtra(Intent.EXTRA_MIME_TYPES, filter.extraMimeTypes.toTypedArray())
+                    }
+                    if (allowMultiple) {
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    }
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+
+                var cameraIntent: Intent? = null
+                if (filter.acceptsImages) {
+                    runCatching {
+                        val scanDir = File(context.cacheDir, "scans").apply { mkdirs() }
+                        val photoFile = File(scanDir, "ai_capture_${System.currentTimeMillis()}.jpg")
+                        val authority = "${context.packageName}.fileprovider"
+                        val photoUri = FileProvider.getUriForFile(context, authority, photoFile)
+                        val candidate = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                            putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
+                            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        if (candidate.resolveActivity(context.packageManager) != null) {
+                            bridge.pendingCameraUri = photoUri
+                            bridge.pendingCameraFile = photoFile
+                            cameraIntent = candidate
+                        }
+                    }
+                }
+
+                val launchIntent = when {
+                    fileChooserParams?.isCaptureEnabled == true && cameraIntent != null -> cameraIntent!!
+                    cameraIntent != null -> Intent.createChooser(
+                        docIntent,
+                        l10nText("Allega file o media", "Attach file or media"),
+                    ).apply {
+                        putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cameraIntent!!))
+                    }
+                    else -> docIntent
+                }
+
+                return runCatching {
+                    fileChooserLauncher.launch(launchIntent)
+                    true
+                }.getOrElse {
+                    bridge.clearPendingFileChooser()
+                    Toast.makeText(
+                        context,
+                        l10nText("Nessun selettore file disponibile.", "No file picker available."),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                    false
+                }
+            }
+
+            override fun onDownload(
+                url: String,
+                userAgent: String?,
+                contentDisposition: String?,
+                mimeType: String?,
+            ) {
+                AiWebFileChooserHelper.downloadFromWebView(
+                    context = context,
+                    url = url,
+                    userAgent = userAgent,
+                    contentDisposition = contentDisposition,
+                    mimeType = mimeType,
+                )
+            }
+        }
+    }
+
+    // Collega subito l'host prima che AndroidView invochi factory/loadUrl, così microfono,
+    // selettore file e barra di avanzamento sono attivi dal frame 0 anche dopo minimizzazione.
+    remember(service.id, webHost) {
+        webViewCache.bindHost(service.id, webHost)
+        true
+    }
 
     // Quando il pannello viene nascosto/ridotto, stacca SOLO la vista senza chiamare destroy()!
-    DisposableEffect(service.id) {
+    DisposableEffect(service.id, webHost) {
+        webViewCache.bindHost(service.id, webHost)
         onDispose {
+            bridge.clearAll()
+            webViewCache.unbindHost(service.id, webHost)
             webViewCache.detach(service.id)
         }
     }
@@ -1210,8 +1518,6 @@ private fun PersistentWebAiChatPane(
                             context = ctx,
                             key = service.id,
                             url = targetUrl,
-                            onProgress = { loadProgress = it },
-                            onCanGoBackChange = { canGoBack = it },
                         ) ?: android.widget.TextView(ctx).apply {
                             text = l10nText(
                                 "Android System WebView non disponibile su questo dispositivo.\nUsa la Chat API integrata o apri il servizio nel browser.",

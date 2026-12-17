@@ -29,7 +29,9 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.withMatrix
@@ -285,6 +287,7 @@ internal fun InkCanvas(
         }
     }
     val density = LocalDensity.current.density
+    val haptic = LocalHapticFeedback.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val inkRenderer = remember { InkRenderer(context.applicationContext.resources).apply { preloadTextures() } }
     var cacheVersion by remember { mutableIntStateOf(0) }
@@ -1070,6 +1073,7 @@ internal fun InkCanvas(
                     var pdfLongPressTriggered = false
                     var rulerPrevPos = down.position
                     var rulerPrevAngle = 0f
+                    var straightSnapAxis = StraightSnapAxis.NONE
                     val lasso = mutableListOf(startWorld)
                     var marqueeEndWorld = startWorld
 
@@ -1092,6 +1096,7 @@ internal fun InkCanvas(
                         lassoPoints = emptyList()
                         marqueeRect = null
                         straightPreview = null
+                        straightSnapAxis = StraightSnapAxis.NONE
                         pdfLongPressJob?.cancel()
                     pdfLongPressJob = null
                     rulerPreview = null
@@ -1220,6 +1225,7 @@ internal fun InkCanvas(
                                 // Rubber-banding: linea dritta fin dal primo tocco.
                                 if (down.type == PointerType.Touch) down.consume()
                                 mode = GestureMode.HL_STRAIGHT
+                                straightSnapAxis = StraightSnapAxis.NONE
                                 straightPreview = Pair(startScreen, startScreen)
                             } else if (canDrawDown && currentState.shapeRecognitionEnabled) {
                                 // Freehand con hold-to-shape: il wet ink è renderizzato da
@@ -1582,9 +1588,23 @@ internal fun InkCanvas(
                             }
                             GestureMode.HL_STRAIGHT -> {
                                 val change = pressed.firstOrNull() ?: continue
-                                // Linea dritta live: ancorata al punto di tocco,
-                                // lunghezza/inclinazione regolabili trascinando.
-                                straightPreview = Pair(startScreen, change.position)
+                                // Linea dritta live con aggancio magnetico a 0°/90°:
+                                // si blocca quando è dritta rispetto all'inizio, ma si libera
+                                // appena si supera la soglia angolare.
+                                val prevAxis = straightSnapAxis
+                                val snapped = StraightLineSnapper.snap(
+                                    startX = startScreen.x,
+                                    startY = startScreen.y,
+                                    rawEndX = change.position.x,
+                                    rawEndY = change.position.y,
+                                    currentAxis = prevAxis,
+                                    minDistancePx = 10f * density,
+                                )
+                                straightSnapAxis = snapped.axis
+                                if (snapped.axis != StraightSnapAxis.NONE && snapped.axis != prevAxis) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                                straightPreview = Pair(startScreen, Offset(snapped.endX, snapped.endY))
                             }
                             GestureMode.INK_FREEHAND -> {
                                 // Accumula i punti mondo per il riconoscimento hold-to-shape
@@ -1833,7 +1853,15 @@ internal fun InkCanvas(
                             vm.addRulerStroke(startWorld.x, startWorld.y, endW.x, endW.y)
                         }
                         GestureMode.HL_STRAIGHT -> {
-                            val endW = toWorld(lastPosition)
+                            val finalSnapped = StraightLineSnapper.snap(
+                                startX = startScreen.x,
+                                startY = startScreen.y,
+                                rawEndX = lastPosition.x,
+                                rawEndY = lastPosition.y,
+                                currentAxis = straightSnapAxis,
+                                minDistancePx = 10f * density,
+                            )
+                            val endW = toWorld(Offset(finalSnapped.endX, finalSnapped.endY))
                             vm.addStraightHighlighter(startWorld.x, startWorld.y, endW.x, endW.y)
                         }
                         GestureMode.SHAPE_HOLD -> commitHeldPreview()
